@@ -1752,3 +1752,477 @@ code {
 .replay {
   border-top-color: var(--border);
 }
+
+/* ---------- Veritas identity. One universe with the attack screen: its typefaces (Sora, Martian
+   Mono), its ground and its cyan signal. Colour does jobs only: cyan = live or released,
+   green = proven, red = contradicted or blocked, amber = needs attention. Crisp 1px lines,
+   mono micro-labels, fingerprints in view. Sentence case for reading text. ---------- */
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./attack/fonts/sora-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./attack/fonts/martian-mono-400-latin.woff2') format('woff2');
+}
+
+:root {
+  --bg: #02060c;
+  --surface: rgba(10, 18, 30, 0.72);
+  --border: rgba(125, 249, 255, 0.16);
+  --text: #f4f8fb;
+  --text-muted: #9cb4c4;
+  --mist: rgba(125, 249, 255, 0.05);
+  --water: #7df9ff;
+  --deep: #1fb6ff;
+  --accent: #7df9ff;
+  --radius: 10px;
+  --font-ui: 'Sora', system-ui, sans-serif;
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-mono: 'Martian Mono', 'Geist Mono', ui-monospace, monospace;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  background:
+    radial-gradient(1000px 560px at 78% -12%, rgba(31, 182, 255, 0.16), transparent 62%),
+    radial-gradient(700px 500px at -8% 30%, rgba(31, 182, 255, 0.08), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(125, 249, 255, 0.3);
+  color: #fff;
+}
+
+/* Type */
+.brand {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.brand::after {
+  content: none;
+}
+
+.eyebrow,
+.lane-role,
+.chip,
+.tranche-state,
+.integrity-key,
+.orbit-label,
+.step-text span {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.eyebrow {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.amount,
+.money,
+code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+code {
+  background: rgba(125, 249, 255, 0.08);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.82em;
+  color: var(--water);
+}
+
+.quiet {
+  color: var(--text-muted);
+}
+
+/* Surfaces: crisp line, corner ticks like a HUD frame */
+.card {
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--water), var(--water)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--water), var(--water)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--water), var(--water)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--water), var(--water)) bottom right / 1px 14px no-repeat,
+    var(--surface);
+}
+
+.chip {
+  font-size: 10.5px;
+  border-radius: 4px;
+  padding: 5px 9px;
+  color: var(--text-muted);
+}
+
+.nav-link {
+  border-radius: 4px;
+  border-color: var(--water);
+  color: var(--water);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+}
+
+.primary,
+.secondary {
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.primary {
+  background: var(--water);
+  box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.5), 0 0 34px rgba(31, 182, 255, 0.4);
+}
+
+.primary:not(:disabled):hover {
+  background: #b6fcff;
+}
+
+/* Landing: copy on the left, the vault and its four layers on the right */
+.hero {
+  text-align: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  column-gap: calc(var(--space) * 5);
+  align-items: center;
+  padding: calc(var(--space) * 4) 0 calc(var(--space) * 5);
+  overflow: visible;
+}
+
+.hero > * {
+  grid-column: 1;
+}
+
+.hero .orbit {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  max-width: 480px;
+  justify-self: end;
+}
+
+.hero .principles {
+  grid-column: 1 / -1;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 4.4vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 14px 0 18px;
+  max-width: none;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--water);
+  text-shadow: 0 0 38px rgba(31, 182, 255, 0.55);
+}
+
+.hero .lede {
+  margin: 0;
+  font-size: 18px;
+  max-width: 30em;
+}
+
+.orbit-ring {
+  fill: none;
+  stroke: rgba(125, 249, 255, 0.28);
+  stroke-width: 1;
+}
+
+.orbit-node {
+  fill: var(--water);
+  filter: drop-shadow(0 0 6px var(--water));
+}
+
+.orbit-spin {
+  transform-origin: 280px 280px;
+  animation: orbit 26s linear infinite;
+}
+
+.orbit-spin.s1 {
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+
+.orbit-spin.s2 {
+  animation-duration: 15s;
+}
+
+.orbit-spin.s3 {
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-label {
+  font-size: 10px;
+  fill: #9cc9dc;
+}
+
+.orbit-core {
+  fill: rgba(31, 182, 255, 0.1);
+  stroke: var(--water);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 22px rgba(31, 182, 255, 0.55));
+}
+
+.orbit-lock {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.orbit-held {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text);
+}
+
+.principles strong {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.principles li {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.principles li::before {
+  font-family: var(--font-mono);
+  content: "0" counter(principle);
+}
+
+/* Deal page */
+.deal-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.integrity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 calc(var(--space) * 3);
+}
+
+.integrity li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 26px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  position: relative;
+  background: rgba(10, 18, 30, 0.6);
+}
+
+/* a small padlock drawn in CSS */
+.integrity li::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 9px;
+  height: 7px;
+  margin-top: -1px;
+  border-radius: 1.5px;
+  background: var(--confirmed);
+}
+
+.integrity li::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -6px;
+  border: 1.5px solid var(--confirmed);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.integrity-key {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.integrity code {
+  background: none;
+  padding: 0;
+  font-size: 12px;
+}
+
+.step {
+  border-radius: 6px;
+}
+
+.step-text span {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.step-num {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+
+.money {
+  font-size: 46px;
+  letter-spacing: -0.03em;
+}
+
+.money-bar {
+  border-radius: var(--radius);
+}
+
+.tranche {
+  border-radius: 8px;
+}
+
+.tranche-state {
+  font-size: 10.5px;
+}
+
+.tranche-amount {
+  font-size: 19px;
+}
+
+/* Agent lanes read like a console */
+.lane {
+  border-radius: 8px;
+  background: rgba(2, 6, 12, 0.6);
+  border-color: var(--border);
+}
+
+.lane-head strong {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.lane-role {
+  font-size: 9.5px;
+}
+
+.lane-msg {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.lane-msg::before {
+  content: "› ";
+  color: var(--water);
+}
+
+.evidence-panel .claim-text {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.quote {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.termcheck {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.audit-num,
+.tick {
+  border-radius: 4px;
+}
+
+.audit-actor {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--water);
+}
+
+.audit-event {
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero .orbit {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+    max-width: 320px;
+  }
+}
+
+.termrow-line code {
+  background: none;
+  padding: 0;
+}
+
+.hero .eyebrow {
+  font-size: 11px;
+}
+
+.orbit-held {
+  font-size: 13px;
+}
+
+.orbit-label {
+  font-size: 11px;
+}

@@ -30,6 +30,7 @@ import type {
   Milestone,
   Payout,
   ProposalWithGate,
+  SourceKind,
 } from '../types'
 
 // Display of the term sheet's share. The amount actually paid always comes from the
@@ -133,6 +134,30 @@ function EvidencePanel({ deal, milestone, verdict }: { deal: DealView; milestone
         </ul>
       )}
     </section>
+  )
+}
+
+// What the latest check pinned: each source's SHA-256 from the audit log, and the log's size.
+// Shown so the reader sees that the quotes come from fixed, fingerprinted documents.
+function Integrity({ events }: { events: AuditEvent[] | null }) {
+  if (!events || events.length === 0) return null
+  const read = [...events].reverse().find((e) => e.type === 'sources_read')
+  const sources = Array.isArray(read?.payload.sources)
+    ? (read.payload.sources as { kind?: SourceKind; sha256?: string }[]).filter((s) => s.kind && s.sha256)
+    : []
+  return (
+    <ul className="integrity" aria-label="Integrity of the evidence">
+      {sources.map((s) => (
+        <li key={s.sha256}>
+          <span className="integrity-key">{SOURCE_LABEL[s.kind!]}</span>
+          <code>sha256 {s.sha256!.slice(0, 12)}…</code>
+        </li>
+      ))}
+      <li>
+        <span className="integrity-key">Audit log</span>
+        <code>{events.length} events · append-only</code>
+      </li>
+    </ul>
   )
 }
 
@@ -287,6 +312,8 @@ export function DealPage({
         {deal.seller.name} · funded by {deal.investor.name} · payee{' '}
         <code>{deal.payee_account_id}</code>
       </p>
+
+      <Integrity events={audit} />
 
       <Steps done={stage} running={run === 'running'} />
 
