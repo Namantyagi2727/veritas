@@ -250,3 +250,136 @@ code {
   color: var(--text);
   font-weight: 600;
 }
+
+/* Buttons */
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary:disabled {
+  background: var(--locked);
+  cursor: default;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* The one quiet line of agent activity */
+.run-line {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.agent-line {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-line strong {
+  color: var(--text);
+}
+
+.notice {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--unproven);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+/* Payout checklist */
+.payout-panel {
+  margin-top: calc(var(--space) * 3);
+}
+
+.payout-row {
+  display: flex;
+  gap: calc(var(--space) * 2);
+  align-items: start;
+  padding: calc(var(--space) * 2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.payout-rows {
+  margin-top: calc(var(--space) * 2);
+}
+
+.payout-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.payout-side {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: var(--space);
+}
+
+.tick {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.tick.done {
+  background: var(--confirmed);
+  border-color: var(--confirmed);
+}
+
+.amount-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--locked);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.amount-link.released {
+  color: var(--released);
+}
+
+.blocked-text {
+  color: var(--contradicted);
+  font-size: 14px;
+}
+
+.checks {
+  margin-top: var(--space);
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.check > span:first-child {
+  color: var(--confirmed);
+}
+
+.check.failed > span:first-child {
+  color: var(--contradicted);
+}

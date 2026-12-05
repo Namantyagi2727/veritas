@@ -1,29 +1,126 @@
-// One place for all data access. Fixtures by default; set VITE_USE_API=1 to read
-// the backend (docs/CONTRACT.md). If the backend fails we fall back to fixtures,
-// so the screen never shows a raw error.
-// The fixtures are the backend's own stub files (fixtures/stub/, owner: Naman),
-// so both sides read the same data.
+// One place for all data access (docs/CONTRACT.md).
+//
+// Two modes:
+// - Demo data (default): everything comes from the backend's own stub files in
+//   fixtures/stub/ (owner: Naman), so both sides show the same data.
+// - Live backend (VITE_USE_API=1): calls http://localhost:8000.
+//
+// Reading the deal list falls back to demo data if the backend is down. Actions that
+// move money or start work (investigate, propose, approve) never fall back: if they
+// fail, they throw a FriendlyError, so the screen cannot show a release that didn't happen.
 import dealsFixture from '../../fixtures/stub/deals.json'
-import type { DealView } from './types'
+import eventsFixture from '../../fixtures/stub/events.json'
+import payoutFixture from '../../fixtures/stub/payout.json'
+import proposalsFixture from '../../fixtures/stub/proposals.json'
+import type { AgentEvent, DealView, Payout, ProposalWithGate } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 const USE_API = import.meta.env.VITE_USE_API === '1'
+const FIXTURE_EVENT_DELAY_MS = 400
 
 export type DataSource = 'fixtures' | 'api'
 export type Loaded<T> = { data: T; source: DataSource }
 
-async function load<T>(path: string, fallback: T): Promise<Loaded<T>> {
-  if (!USE_API) return { data: fallback, source: 'fixtures' }
+// The only error the screens ever see. `message` is safe to show as is.
+export class FriendlyError extends Error {}
+
+const MESSAGES: Record<string, string> = {
+  not_found: 'That deal or payout is no longer available. Nothing was changed.',
+  gate_failed: 'The gate blocked this release. Nothing was paid.',
+  invalid_request: 'That request was not accepted. Nothing was changed.',
+}
+const UNREACHABLE = "We couldn't reach the server. Nothing was changed. Please try again."
+
+async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  let res: Response
   try {
-    const res = await fetch(`${API_BASE}${path}`)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return { data: (await res.json()) as T, source: 'api' }
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
   } catch (err) {
-    console.warn(`[veritas] ${path} failed, using fixtures`, err)
-    return { data: fallback, source: 'fixtures' }
+    console.warn(`[veritas] ${method} ${path} did not reach the server`, err)
+    throw new FriendlyError(UNREACHABLE)
+  }
+  if (!res.ok) {
+    const code = await res
+      .json()
+      .then((j) => String(j?.error?.code ?? ''))
+      .catch(() => '')
+    console.warn(`[veritas] ${method} ${path} answered ${res.status} ${code}`)
+    throw new FriendlyError(MESSAGES[code] ?? 'Something went wrong on the server. Nothing was changed.')
+  }
+  try {
+    return (await res.json()) as T
+  } catch {
+    throw new FriendlyError('The server sent an answer we could not read. Nothing was changed.')
   }
 }
 
-export function getDeals(): Promise<Loaded<DealView[]>> {
-  return load('/deals', dealsFixture as DealView[])
+export async function getDeals(): Promise<Loaded<DealView[]>> {
+  const fallback = { data: dealsFixture as DealView[], source: 'fixtures' as const }
+  if (!USE_API) return fallback
+  try {
+    return { data: await call<DealView[]>('GET', '/deals'), source: 'api' }
+  } catch {
+    return fallback
+  }
+}
+
+export async function startInvestigation(dealId: string): Promise<void> {
+  if (USE_API) await call('POST', `/deals/${dealId}/investigate`)
+}
+
+export async function proposePayouts(dealId: string): Promise<ProposalWithGate[]> {
+  if (!USE_API) {
+    return (proposalsFixture as ProposalWithGate[]).filter((p) => p.proposal.deal_id === dealId)
+  }
+  return call('POST', `/deals/${dealId}/payouts/propose`)
+}
+
+export async function approvePayout(proposalId: string, approvedBy: string): Promise<Payout> {
+  if (!USE_API) {
+    const payout = payoutFixture as Payout
+    if (payout.proposal_id !== proposalId) throw new FriendlyError(MESSAGES.not_found)
+    return { ...payout, approved_by: approvedBy }
+  }
+  return call('POST', `/payouts/${proposalId}/approve`, { approved_by: approvedBy })
+}
+
+// Streams AgentEvents for one investigation run. Calls onDone(true) when the run
+// finished, onDone(false) if the stream broke. Returns a function that stops it.
+export function streamAgentEvents(
+  dealId: string,
+  onEvent: (event: AgentEvent) => void,
+  onDone: (completed: boolean) => void,
+): () => void {
+  if (!USE_API) {
+    const events = (eventsFixture as AgentEvent[]).filter((e) => e.deal_id === dealId)
+    const timers = events.map((e, i) => setTimeout(() => onEvent(e), i * FIXTURE_EVENT_DELAY_MS))
+    timers.push(setTimeout(() => onDone(true), events.length * FIXTURE_EVENT_DELAY_MS))
+    return () => timers.forEach(clearTimeout)
+  }
+
+  const source = new EventSource(`${API_BASE}/deals/${dealId}/events`)
+  let finished = false
+  const finish = (completed: boolean) => {
+    if (finished) return
+    finished = true
+    source.close() // otherwise the browser reconnects and replays the run
+    onDone(completed)
+  }
+  source.onmessage = (msg) => {
+    try {
+      onEvent(JSON.parse(msg.data) as AgentEvent)
+    } catch {
+      console.warn('[veritas] skipped an agent event that was not valid JSON')
+    }
+  }
+  source.addEventListener('done', () => finish(true))
+  source.onerror = () => finish(false)
+  return () => {
+    finished = true
+    source.close()
+  }
 }

@@ -1,17 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { FriendlyError, approvePayout, proposePayouts, startInvestigation, streamAgentEvents } from '../api'
+import { PayoutPanel } from '../components/PayoutPanel'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
-import type { ClaimVerdict, DealView, Fact, Milestone } from '../types'
+import type { AgentEvent, ClaimVerdict, DealView, Fact, Milestone, Payout, ProposalWithGate } from '../types'
 
 // Display of the term sheet's share. The amount actually paid always comes from the
 // backend's payout engine (PayoutProposal / Payout), never from this number.
 const shareAmount = (deal: DealView, m: Milestone) => (deal.total_amount_usd * m.share_pct) / 100
 
-function MoneyBar({ deal, releasedUsd }: { deal: DealView; releasedUsd: number }) {
-  const provenUsd = deal.milestones
-    .filter((m) => deal.verdicts.some((v) => v.milestone_id === m.id && v.verdict === 'confirmed'))
-    .reduce((sum, m) => sum + shareAmount(deal, m), 0)
-  const awaitingUsd = Math.max(provenUsd - releasedUsd, 0)
+const LANE_LABEL: Record<AgentEvent['lane'], string> = {
+  investigator: 'Investigator',
+  extractor_a: 'Extractor A',
+  extractor_b: 'Extractor B',
+  skeptic: 'Skeptic',
+  gate: 'Gate',
+  payout: 'Payout engine',
+}
+
+const friendly = (err: unknown) =>
+  err instanceof FriendlyError ? err.message : 'Something went wrong. Nothing was changed.'
+
+function MoneyBar({
+  deal,
+  releasedUsd,
+  awaitingUsd,
+}: {
+  deal: DealView
+  releasedUsd: number
+  awaitingUsd: number
+}) {
   return (
     <section className="money-bar card" aria-label="Funding status">
       <p className="money-line">
@@ -23,7 +41,7 @@ function MoneyBar({ deal, releasedUsd }: { deal: DealView; releasedUsd: number }
       </p>
       <p className="quiet">
         {awaitingUsd > 0
-          ? `${usd(awaitingUsd)} is proven from the official record and waits for the investor's approval.`
+          ? `${usd(awaitingUsd)} is ready and waits for the investor's approval.`
           : 'Funding is released only when a milestone is proven from the official record.'}{' '}
         Sandbox ledger, no real money.
       </p>
@@ -67,10 +85,85 @@ function EvidencePanel({ milestone, verdict }: { milestone: Milestone; verdict?:
   )
 }
 
-export function DealPage({ deal, onBack }: { deal: DealView; onBack: () => void }) {
+type RunState = 'idle' | 'running' | 'done'
+
+export function DealPage({
+  deal,
+  onBack,
+  onRefresh,
+}: {
+  deal: DealView
+  onBack: () => void
+  onRefresh: () => Promise<void>
+}) {
   const [selectedId, setSelectedId] = useState(deal.milestones[0]?.id)
+  const [run, setRun] = useState<RunState>('idle')
+  const [lastEvent, setLastEvent] = useState<AgentEvent | null>(null)
+  const [proposals, setProposals] = useState<ProposalWithGate[] | null>(null)
+  const [payouts, setPayouts] = useState<Record<string, Payout>>({})
+  const [approvingId, setApprovingId] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const stopStream = useRef<(() => void) | null>(null)
+  const evidenceRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => () => stopStream.current?.(), [])
+
   const selected = deal.milestones.find((m) => m.id === selectedId)
   const verdictFor = (id: string) => deal.verdicts.find((v) => v.milestone_id === id)
+
+  const releasedUsd = Object.values(payouts)
+    .filter((p) => p.status === 'sent')
+    .reduce((sum, p) => sum + p.amount_usd, 0)
+  const awaitingUsd = (proposals ?? [])
+    .filter((p) => p.gate.passed && payouts[p.proposal.id]?.status !== 'sent')
+    .reduce((sum, p) => sum + p.proposal.amount_usd, 0)
+
+  async function runCheck() {
+    setNotice(null)
+    setRun('running')
+    setLastEvent(null)
+    try {
+      await startInvestigation(deal.id)
+    } catch (err) {
+      setRun('idle')
+      setNotice(friendly(err))
+      return
+    }
+    stopStream.current?.()
+    stopStream.current = streamAgentEvents(deal.id, setLastEvent, async (completed) => {
+      if (!completed) {
+        setRun('idle')
+        setNotice('The live update stopped before the check finished. Please run it again.')
+        return
+      }
+      try {
+        await onRefresh()
+        setProposals(await proposePayouts(deal.id))
+        setRun('done')
+      } catch (err) {
+        setRun('idle')
+        setNotice(friendly(err))
+      }
+    })
+  }
+
+  async function approve(proposalId: string) {
+    setNotice(null)
+    setApprovingId(proposalId)
+    try {
+      const payout = await approvePayout(proposalId, deal.investor.id)
+      setPayouts((prev) => ({ ...prev, [proposalId]: payout }))
+    } catch (err) {
+      setNotice(friendly(err))
+    } finally {
+      setApprovingId(null)
+    }
+  }
+
+  function showEvidence(milestoneId: string) {
+    setSelectedId(milestoneId)
+    evidenceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
 
   return (
     <>
@@ -83,8 +176,28 @@ export function DealPage({ deal, onBack }: { deal: DealView; onBack: () => void 
         <code>{deal.payee_account_id}</code>
       </p>
 
-      {/* Released stays $0 until Stage 2 wires in payouts from the backend. */}
-      <MoneyBar deal={deal} releasedUsd={0} />
+      <MoneyBar deal={deal} releasedUsd={releasedUsd} awaitingUsd={awaitingUsd} />
+
+      <div className="run-line">
+        <button className="primary" onClick={runCheck} disabled={run === 'running'}>
+          {run === 'running' ? 'Checking…' : run === 'done' ? 'Check again' : 'Check claims against the record'}
+        </button>
+        <p className="agent-line quiet" aria-live="polite">
+          {run === 'idle' && !lastEvent && 'Agents search and quote the official record. Code decides the money.'}
+          {run === 'running' && !lastEvent && 'Starting the check…'}
+          {lastEvent && (
+            <>
+              <strong>{LANE_LABEL[lastEvent.lane] ?? lastEvent.lane}:</strong> {lastEvent.msg}
+            </>
+          )}
+        </p>
+      </div>
+
+      {notice && (
+        <p className="notice" role="alert">
+          {notice}
+        </p>
+      )}
 
       <div className="deal-columns">
         <section>
@@ -109,8 +222,19 @@ export function DealPage({ deal, onBack }: { deal: DealView; onBack: () => void 
             ))}
           </ul>
         </section>
-        {selected && <EvidencePanel milestone={selected} verdict={verdictFor(selected.id)} />}
+        <div ref={evidenceRef}>
+          {selected && <EvidencePanel milestone={selected} verdict={verdictFor(selected.id)} />}
+        </div>
       </div>
+
+      <PayoutPanel
+        deal={deal}
+        proposals={proposals}
+        payouts={payouts}
+        approvingId={approvingId}
+        onApprove={approve}
+        onShowEvidence={showEvidence}
+      />
     </>
   )
 }

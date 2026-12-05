@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getDeals, type DataSource } from './api'
 import { DealList } from './screens/DealList'
 import { DealPage } from './screens/DealPage'
@@ -21,12 +21,15 @@ export default function App() {
   const [source, setSource] = useState<DataSource>('fixtures')
   const { dealId } = useRoute()
 
-  useEffect(() => {
-    getDeals().then(({ data, source }) => {
-      setDeals(data)
-      setSource(source)
-    })
+  const refresh = useCallback(async () => {
+    const { data, source } = await getDeals()
+    setDeals(data)
+    setSource(source)
   }, [])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
 
   const deal = deals?.find((d) => d.id === dealId)
 
@@ -46,7 +49,7 @@ export default function App() {
         ) : dealId === null ? (
           <DealList deals={deals} onOpen={(id) => (window.location.hash = `#/deals/${id}`)} />
         ) : deal ? (
-          <DealPage key={deal.id} deal={deal} onBack={() => (window.location.hash = '#/')} />
+          <DealPage key={deal.id} deal={deal} onBack={() => (window.location.hash = '#/')} onRefresh={refresh} />
         ) : (
           <p className="quiet">
             That deal isn't listed. <a href="#/">Back to all deals</a>
