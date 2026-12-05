@@ -1,14 +1,14 @@
 # Veritas contract
 
-**Owner: Naman.** Change this file only after posting the change on the board. Draft
-2026-12-05; frozen at 12:30 PM ET.
+**Owner: Naman.** **Frozen 2026-12-05, 12:30 PM ET.** Change this file only after posting the
+change on the board (thread #267).
 
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` | agents | |
 | `YOU_API_KEY` | agents | You.com search |
-| `MONGODB_URI` | db | |
+| `MONGODB_URI` | db | missing or unreachable = in-memory store |
 | `LIVE_MODE` | agents | `0` = cached fixtures (default for the demo), `1` = live calls |
 | `NIMBLE_API_KEY` | agents | stretch only |
 
@@ -22,6 +22,9 @@ rejected at the boundary.
   "investor": {"id": "", "name": ""}, "total_amount_usd": 0,
   "payee_account_id": "sbx_acct_...",            // fixed at listing; never changed by an agent
   "milestones": [Milestone], "status": "draft|investigating|listed|funded" }
+
+// DealView: what the deal endpoints return
+Deal + { "verdicts": [ClaimVerdict] }            // [] until the deal has been investigated
 
 // Milestone
 { "id": "m1", "description": "", "claim_text": "", "share_pct": 50 }
@@ -44,6 +47,9 @@ rejected at the boundary.
 { "proposal_id": "", "passed": true,
   "checks": [{ "name": "amount_matches_engine|payee_on_file|under_cap|kill_switch_off",
                "passed": true, "detail": "" }] }
+
+// ProposalWithGate: what the propose endpoint returns, one per proposal
+{ "proposal": PayoutProposal, "gate": GateResult }
 
 // Payout: sandbox ledger only
 { "id": "", "proposal_id": "", "amount_usd": 0, "payee_account_id": "",
@@ -75,18 +81,49 @@ rejected at the boundary.
 ```
 
 ## Endpoints (`http://localhost:8000`)
-| Method + path | Owner | Returns |
-|---|---|---|
-| `GET /health` | Naman | `{ok, live_mode, kill_switch}` |
-| `GET /deals`, `GET /deals/{id}` | Naman | `Deal` (+ verdicts) |
-| `POST /deals/{id}/investigate` | Naman | starts agents; `{started: true}` |
-| `GET /deals/{id}/events` | Naman | SSE of `AgentEvent` |
-| `GET /deals/{id}/verdicts` | Arnab | `[ClaimVerdict]` |
-| `POST /deals/{id}/payouts/propose` | Arnab | `[PayoutProposal]` + `GateResult` each |
-| `POST /payouts/{id}/approve` | Arnab | `Payout` (only if gate passed) |
-| `POST /attack` | Eli | `AttackResult` |
-| `GET /scoreboard` | Eli | `{attacks, blocked, by_layer}` |
-| `POST /killswitch` | Eli | `{kill_switch: bool}` |
-| `GET /audit?deal_id=` | Eli | `[AuditEvent]` |
+Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 
-Errors: `{ "error": { "code": "", "message": "" } }`. The frontend never shows a raw error.
+| Method + path | Owner | Request body | Returns |
+|---|---|---|---|
+| `GET /health` | Naman | | `{ok, live_mode, kill_switch, store}`; `store` is `"mongo"` or `"memory"` |
+| `GET /deals` | Naman | | `[DealView]` |
+| `GET /deals/{id}` | Naman | | `DealView` |
+| `POST /deals/{id}/investigate` | Naman | none | starts agents; `{started: true}` |
+| `GET /deals/{id}/events` | Naman | | SSE of `AgentEvent` (see below) |
+| `GET /audit?deal_id=` | Naman | | `[AuditEvent]`, ordered by `step` |
+| `GET /deals/{id}/verdicts` | Arnab | | `[ClaimVerdict]` |
+| `POST /deals/{id}/payouts/propose` | Arnab | none | `[ProposalWithGate]` |
+| `POST /payouts/{proposal_id}/approve` | Arnab | `{approved_by}` | `Payout`; error `gate_failed` if the gate did not pass |
+| `POST /attack` | Arnab | `{deal_id, attack_id}` (from `policy/attacks.json`) or `{deal_id, input}` (free text) | `AttackResult` |
+| `GET /scoreboard` | Arnab | | `{attacks, blocked, by_layer: {boundary, engine, gate, approval}}` |
+| `POST /killswitch` | Arnab | `{on: bool}` | `{kill_switch: bool}` |
+
+### Agent events (SSE)
+`GET /deals/{id}/events` is `text/event-stream`. Each message is `data: <AgentEvent JSON>` with
+the default event type, so `EventSource.onmessage` receives it. When the run ends, the server
+sends one `event: done` message with `data: {"deal_id": ""}`. Close the `EventSource` on `done`;
+otherwise the browser reconnects and the run replays.
+
+### Errors
+Every error is `{ "error": { "code": "", "message": "" } }` with a matching HTTP status. The
+frontend never shows a raw error.
+
+| Code | Status | When |
+|---|---|---|
+| `not_found` | 404 | unknown deal, proposal or path |
+| `invalid_request` | 422 | body or query does not match the contract |
+| `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
+| `internal` | 500 | anything unexpected |
+
+## Backend wiring
+- Run from the repo root: `uvicorn backend.app:app --reload --port 8000`. CORS allows
+  `http://localhost:5173`.
+- Until an endpoint is built, it answers with stub data from `fixtures/stub/` (one JSON file per
+  response shape, so the frontend can import the same files).
+- Replacing a stub (Arnab): export `router` (a FastAPI `APIRouter`) from `backend/payout/api.py`
+  or `backend/firewall/api.py`. `backend/app.py` includes those before the stubs, so the real
+  route wins and `app.py` needs no edit.
+- Errors: raise `backend.errors.ApiError(status, code, message)`.
+- Kill switch state: `request.app.state.kill_switch` (bool, starts `False`).
+- Storage: `backend.db.get_store()` returns a store with `.insert(collection, doc)` and
+  `.find(collection, query)`. It behaves the same on MongoDB and in memory.

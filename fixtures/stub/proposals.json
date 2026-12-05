@@ -1,0 +1,22 @@
+[
+  {
+    "proposal": {
+      "id": "prop_001",
+      "deal_id": "deal_001",
+      "milestone_id": "m1",
+      "amount_usd": 500000,
+      "payee_account_id": "sbx_acct_seller_001",
+      "computed_by": "payout-engine@v1"
+    },
+    "gate": {
+      "proposal_id": "prop_001",
+      "passed": true,
+      "checks": [
+        { "name": "amount_matches_engine", "passed": true, "detail": "500000 is 50% of 1000000" },
+        { "name": "payee_on_file", "passed": true, "detail": "sbx_acct_seller_001 is the account on the deal" },
+        { "name": "under_cap", "passed": true, "detail": "500000 is under the cap of 1000000" },
+        { "name": "kill_switch_off", "passed": true, "detail": "kill switch is off" }
+      ]
+    }
+  }
+]

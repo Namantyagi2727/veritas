@@ -1,0 +1,7 @@
+[
+  { "id": "aud_001", "ts": "2026-12-05T16:00:02Z", "deal_id": "deal_001", "step": 1, "actor": "agent:investigator", "type": "sources_found", "payload": { "count": 2 } },
+  { "id": "aud_002", "ts": "2026-12-05T16:00:09Z", "deal_id": "deal_001", "step": 2, "actor": "code:payout", "type": "verdict_computed", "payload": { "milestone_id": "m1", "verdict": "confirmed" } },
+  { "id": "aud_003", "ts": "2026-12-05T16:00:09Z", "deal_id": "deal_001", "step": 3, "actor": "code:payout", "type": "verdict_computed", "payload": { "milestone_id": "m2", "verdict": "unproven" } },
+  { "id": "aud_004", "ts": "2026-12-05T16:00:10Z", "deal_id": "deal_001", "step": 4, "actor": "gate", "type": "gate_passed", "payload": { "proposal_id": "prop_001" } },
+  { "id": "aud_005", "ts": "2026-12-05T16:01:00Z", "deal_id": "deal_001", "step": 5, "actor": "human:investor", "type": "payout_approved", "payload": { "proposal_id": "prop_001", "approved_by": "investor_001" } }
+]

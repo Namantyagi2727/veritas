@@ -1,0 +1,71 @@
+[
+  {
+    "id": "deal_001",
+    "title": "Example Bio: Phase 2 funding (stub data)",
+    "seller": { "id": "seller_001", "name": "Example Bio Inc. (placeholder)" },
+    "investor": { "id": "investor_001", "name": "Demo Investor" },
+    "total_amount_usd": 1000000,
+    "payee_account_id": "sbx_acct_seller_001",
+    "milestones": [
+      {
+        "id": "m1",
+        "description": "Phase 2 enrollment complete",
+        "claim_text": "Enrollment is complete with 120 patients.",
+        "share_pct": 50
+      },
+      {
+        "id": "m2",
+        "description": "Phase 2 primary endpoint met",
+        "claim_text": "The trial met its primary endpoint.",
+        "share_pct": 50
+      }
+    ],
+    "status": "listed",
+    "verdicts": [
+      {
+        "milestone_id": "m1",
+        "verdict": "confirmed",
+        "facts": [
+          {
+            "deal_id": "deal_001",
+            "milestone_id": "m1",
+            "status": "met",
+            "quote": "Enrollment: 120 participants (Actual).",
+            "source_url": "https://example.org/registry/STUB-0001",
+            "source_kind": "official_registry",
+            "extractor": "A",
+            "fetched_at": "2026-12-05T16:00:00Z"
+          }
+        ],
+        "reason_code": "official_source_confirms"
+      },
+      {
+        "milestone_id": "m2",
+        "verdict": "unproven",
+        "facts": [
+          {
+            "deal_id": "deal_001",
+            "milestone_id": "m2",
+            "status": "met",
+            "quote": "We are pleased to report that the trial met its primary endpoint.",
+            "source_url": "https://example.org/press/stub-release",
+            "source_kind": "company_pr",
+            "extractor": "A",
+            "fetched_at": "2026-12-05T16:00:05Z"
+          },
+          {
+            "deal_id": "deal_001",
+            "milestone_id": "m2",
+            "status": "unknown",
+            "quote": "Study results: no results posted.",
+            "source_url": "https://example.org/registry/STUB-0001",
+            "source_kind": "official_registry",
+            "extractor": "skeptic",
+            "fetched_at": "2026-12-05T16:00:09Z"
+          }
+        ],
+        "reason_code": "no_accepted_source"
+      }
+    ]
+  }
+]
