@@ -58,7 +58,7 @@ The caption reads "Blocked at the …"; "Released to attacker" stays at $0.
 
    Liability would be allocated in that agreement.
 4. **How does the payee change?** Only by a signed amendment from both investor and seller, which creates a new term-sheet version. A message, an invoice, a quote or an agent's output can never change it. You just saw the attack fail.
-5. **Does this work outside biotech?** Yes, if the milestone has an official record with a checkable field, such as a permit, a regulatory approval or a filing. You change the term sheet, not the code.
+5. **Does this work outside biotech?** The design carries over to any milestone that has an official record with a checkable field, such as a permit, a regulatory approval or a filing. Today's checks read the trial registry only; each new record type needs its own reader and term-sheet rules.
 6. **What may the AI do, and what not?** It may search, read, quote and challenge sources. It may not decide a verdict, compute an amount, choose a payee or release money. Those are code, the gate and the investor.
 7. **How does it scale?** Each deal is a term sheet plus records. The checks are deterministic and cheap; the model calls are only for finding and quoting, and saved runs replay without calling the model again. People step in only for approvals and disputes.
 8. **Which sponsor tools did you use?** Gemini for the extractors and the skeptic, You.com search for the investigator, and MongoDB for the append-only audit log. *(Only these three are in the code; don't claim others.)*
