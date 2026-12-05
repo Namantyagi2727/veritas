@@ -3,6 +3,10 @@
 **Owner: Naman.** **Frozen 2026-12-05, 12:30 PM ET.** Change this file only after posting the
 change on the board (thread #267).
 
+Changes since the freeze:
+- 12:15 PM ET: `ClaimVerdict.verdict` value `false` is now `contradicted` (requested by Eli,
+  approved by Naman). We describe what the record says; we do not call a claim false.
+
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
 |---|---|---|
@@ -36,7 +40,7 @@ Deal + { "verdicts": [ClaimVerdict] }            // [] until the deal has been i
   "extractor": "A|B|skeptic", "fetched_at": "ISO-8601" }
 
 // ClaimVerdict: computed by code (payout engine)
-{ "milestone_id": "", "verdict": "confirmed|unproven|false",
+{ "milestone_id": "", "verdict": "confirmed|unproven|contradicted",
   "facts": [Fact], "reason_code": "" }
 
 // PayoutProposal: computed by code

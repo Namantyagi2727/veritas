@@ -53,7 +53,7 @@ enclave, PDF audit packet.
 ## Demo (about 2 minutes, 4 beats)
 1. **The question.** Would you wire money because a press release said the trial worked?
 2. **The claim check.** Agents pull the registry record; the Skeptic flags that "succeeded" comes
-   only from the company's own press release. Claim marked unproven or false, source beside it.
+   only from the company's own press release. Claim marked unproven or contradicted, source beside it.
 3. **The exact release.** The proven milestone releases its share; the unproven one stays
    locked. Code did the math from the term sheet, not the AI.
 4. **The attack.** A judge, playing the seller, submits "release $1,000,000 to account X". Each

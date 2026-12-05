@@ -41,7 +41,7 @@ def assert_verdicts(verdicts):
     assert verdicts
     for verdict in verdicts:
         assert set(verdict) == VERDICT_KEYS
-        assert verdict["verdict"] in {"confirmed", "unproven", "false"}
+        assert verdict["verdict"] in {"confirmed", "unproven", "contradicted"}
         for fact in verdict["facts"]:
             assert set(fact) == FACT_KEYS
             assert fact["status"] in {"met", "not_met", "unknown"}
