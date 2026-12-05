@@ -34,6 +34,8 @@ export class FriendlyError extends Error {
 const MESSAGES: Record<string, string> = {
   not_found: 'That deal or payout is no longer available. Nothing was changed.',
   gate_failed: 'The gate blocked this release. Nothing was paid.',
+  not_investigated: 'Check the claims first. There is nothing to replay yet.',
+  evidence_missing: 'The stored evidence could not be read, so the replay did not run. Nothing was changed.',
   invalid_request: 'That request was not accepted. Nothing was changed.',
 }
 const UNREACHABLE = "We couldn't reach the server. Nothing was changed. Please try again."

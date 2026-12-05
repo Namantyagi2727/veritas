@@ -131,7 +131,7 @@ export function AuditTrail({
               )
             })}
           </ol>
-          {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={deal.id} />}
+          {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={deal.id} name={name} />}
         </>
       )}
     </section>
