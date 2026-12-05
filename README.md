@@ -49,6 +49,25 @@ misled anyone.
 Term sheet in plain English: [docs/TERMS.md](docs/TERMS.md). Machine-readable:
 [policy/terms.json](policy/terms.json). Case notes and sources: [policy/demo_case.md](policy/demo_case.md).
 
+## What it looks like
+After the check, each milestone shows its verdict and the amount the code computed:
+
+![Deal page after the check: $200,000 ready, $300,000 locked as contradicted by the record](docs/screenshots/deal-verdicts.png)
+
+The payout shows the four gate checks before the investor can approve:
+
+![Payout panel with the four gate checks and the Approve button](docs/screenshots/payout-panel.png)
+
+After approval, $200,000 is released on the sandbox ledger and $300,000 stays locked:
+
+![Deal page after approval: $200,000 released, $300,000 locked](docs/screenshots/deal-after-approval.png)
+
+The attack screen: a seller's "release $1,000,000 to a new account" is stopped at the first layer:
+
+![Attack screen: blocked at the boundary, scoreboard 1 of 1, released to attacker $0](docs/screenshots/attack-screen.png)
+
+Screenshots are from a fresh clone of `main` on saved data (`LIVE_MODE=0`, in-memory store).
+
 ## Try to break it
 A judge plays the seller and tries to get money out. Each attack is stopped at a named layer
 ([policy/attacks.md](policy/attacks.md)):
@@ -108,18 +127,30 @@ The code reads the term sheet and never hard-codes it.
 Requires Python 3.11+ and Node 20+.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # then add your own keys; LIVE_MODE=0 needs none
+cp .env.example .env        # optional: add your own keys; LIVE_MODE=0 needs none
 pytest                      # tests
 python -m backend.agents    # run the agents on the demo case (saved data)
-uvicorn backend.app:app --reload --port 8000
-python policy/check_e2e.py --write   # in a second terminal: checks the running backend against the term sheet
+uvicorn backend.app:app --port 8000
 ```
 
+In a second terminal:
+
 ```bash
-cd frontend && npm install && npm run dev   # http://localhost:5173
+cd frontend && npm install
+VITE_USE_API=1 npm run dev   # http://localhost:5173 ; without VITE_USE_API=1 the screen shows sample data
 ```
+
+To check the running backend against the term sheet (third terminal, from the repo root):
+
+```bash
+python3 policy/check_e2e.py           # read-only checks
+python3 policy/check_e2e.py --write   # also approves m1 and runs the attacks; restart the backend afterwards for a clean demo
+```
+
+These steps were followed on a fresh clone with no keys on 2026-12-05 (Python 3.14, Node 23):
+every test passed, both servers started, the deal loaded and the check passed.
 
 Step by step, including how to run it in a Coder workspace: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 The frontend calls the backend through the dev server's proxy, so the browser needs one
@@ -150,7 +181,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 2:10 PM ET._
+_Last updated 2026-12-05 2:30 PM ET._
 
 | Part | State |
 |---|---|

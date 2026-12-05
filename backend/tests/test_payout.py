@@ -256,3 +256,15 @@ def test_the_gate_copes_with_a_term_sheet_without_milestone_caps(verdicts):
               "payee_account_id": "sbx_acct_seller_001", "computed_by": "payout-engine@v1"}
     assert failed(gate.check(forged, DEAL, terms, verdicts, [], False)) == [
         "amount_matches_engine", "under_cap"]
+
+
+# --- from the screen review -------------------------------------------------------------------
+
+def test_gate_details_show_money_as_dollars(own, verdicts):
+    details = " ".join(c["detail"] for c in gate.check(own, DEAL, TERMS, verdicts, [], False)["checks"])
+    assert "$200,000" in details and "$500,000" in details
+    assert "200000" not in details and "500000" not in details
+    over = gate.check({**own, "amount_usd": 500000}, DEAL, TERMS, verdicts, [], False)
+    assert "$500,000 is over the m1 cap of $200,000" in " ".join(c["detail"] for c in over["checks"])
+    odd = gate.check({**own, "amount_usd": "lots"}, DEAL, TERMS, verdicts, [], False)
+    assert odd["passed"] is False  # and no crash on a value that is not a number

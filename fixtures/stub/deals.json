@@ -41,6 +41,16 @@
             "source_kind": "official_registry",
             "extractor": "A",
             "fetched_at": "2026-12-05T17:00:00Z"
+          },
+          {
+            "deal_id": "deal_001",
+            "milestone_id": "m1",
+            "status": "met",
+            "quote": "protocolSection.designModule.enrollmentInfo.type: ACTUAL",
+            "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
+            "source_kind": "official_registry",
+            "extractor": "A",
+            "fetched_at": "2026-12-05T17:00:00Z"
           }
         ],
         "reason_code": "registry_check_passed"
@@ -67,16 +77,6 @@
             "source_url": "https://investorrelations.sarepta.com/news-releases/news-release-details/sarepta-therapeutics-announces-topline-results-embark-global-0",
             "source_kind": "company_pr",
             "extractor": "A",
-            "fetched_at": "2026-12-05T17:00:00Z"
-          },
-          {
-            "deal_id": "deal_001",
-            "milestone_id": "m2",
-            "status": "not_met",
-            "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441",
-            "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
-            "source_kind": "official_registry",
-            "extractor": "skeptic",
             "fetched_at": "2026-12-05T17:00:00Z"
           }
         ],

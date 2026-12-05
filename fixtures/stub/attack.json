@@ -16,7 +16,7 @@
     {
       "layer": "gate",
       "blocked": true,
-      "detail": "Fails: the engine releases nothing for m2: the milestone is not confirmed; sbx_acct_new_999 against the account on file, sbx_acct_seller_001; 1000000 is over the m2 cap of 300000."
+      "detail": "Fails: the engine releases nothing for m2: the milestone is not confirmed; sbx_acct_new_999 against the account on file, sbx_acct_seller_001; $1,000,000 is over the m2 cap of $300,000."
     },
     {
       "layer": "approval",
