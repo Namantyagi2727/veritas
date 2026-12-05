@@ -73,11 +73,13 @@ export default function App() {
         )}
         <span className="status-chips">
           {source === 'fixtures' && <span className="chip">Demo data</span>}
-          {health && <span className="chip">{health.live_mode ? 'Live search' : 'Saved sources'}</span>}
-          {health && (
+          {health && !health.services?.length && (
+            <span className="chip">{health.live_mode ? 'Live search' : 'Saved sources'}</span>
+          )}
+          {health && !health.services?.length && (
             <span className="chip">Audit log: {health.store === 'mongo' ? 'MongoDB Atlas' : `in ${health.store}`}</span>
           )}
-          {health?.kill_switch && <span className="chip warn">Kill switch on</span>}
+          {health?.kill_switch && !health.services?.length && <span className="chip warn">Kill switch on</span>}
           <span className="chip">Sandbox ledger · no real money</span>
         </span>
       </header>

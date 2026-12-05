@@ -127,7 +127,10 @@ export function AuditTrail({
                   return lines.has(line) ? false : (lines.add(line), true)
                 })
               const reached = stageEvents.length > 0
-              const blocked = stageEvents.at(-1)?.type === 'payout_blocked'
+              // A gate line that says Blocked never gets a tick, whichever event type carried it.
+              const last = stageEvents.at(-1)
+              const blocked =
+                last !== undefined && (last.type === 'payout_blocked' || describe(last, name, person).startsWith('Blocked'))
               return (
                 <li key={stage.label} className={blocked ? 'audit-step reached held' : reached ? 'audit-step reached' : 'audit-step'}>
                   <span className="audit-num" aria-hidden="true">

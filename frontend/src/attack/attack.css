@@ -318,3 +318,23 @@
 .sea-chip:has(.sea-chip-out) { border-color: var(--sea-block); }
 .sea-chip.is-selected:has(.sea-chip-out) { box-shadow: 0 0 0 2px var(--sea-block); }
 .sea-roster { flex-wrap: nowrap; }
+
+/* ---------- Review round (Eli, Khyati): readable at a glance ---------- */
+/* Kill switch on is unmistakably red */
+.sea-kill[aria-checked='true'] { border-color: #ff0000; background: #c40000; color: #fff; }
+.sea-kill[aria-checked='true'] .sea-kill-track { background: rgba(0, 0, 0, 0.35); }
+.sea-banner { border-color: #ff0000; background: #c40000; border-radius: 12px; }
+.attack-scene.is-killed .sea-release:not(:disabled) { background: #c40000; color: #fff; }
+
+/* Ring labels: solid plates, larger words, no ring line through the text */
+.sea-label { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.28); background: #000; }
+.sea-label-name { font-size: 0.8125rem; color: #fff; }
+.sea-label-state { font-size: 0.6875rem; margin-top: 3px; }
+.sea-label.is-blocked { border-color: var(--sea-block); }
+.sea-vault { border: 1px solid rgba(255, 255, 255, 0.28); background: #000; }
+
+/* The result sits on its own plate, clear of the outer ring */
+.sea-caption { left: 24px; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(0, 0, 0, 0.88); }
+.sea-intro { left: 24px; padding: 16px 18px; border-radius: 14px; background: rgba(0, 0, 0, 0.7); font-size: 1.25rem; }
+
+.sea-message textarea { min-height: 9em; }

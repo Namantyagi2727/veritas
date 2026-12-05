@@ -1,6 +1,7 @@
 // Veritas attack scene (owner: Arnab). A judge plays the seller; the attack becomes a wake of
 // light that dies at the firewall layer that stops it. Route: #/attack (Khyati wires it in App.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { getHealth } from '../api'
 import { getLockedUsd, getScoreboard, roster, runAttack, setKillSwitch, type Source } from './api'
 import BlurText from './bits/BlurText'
 import ClickSpark from './bits/ClickSpark'
@@ -79,6 +80,10 @@ export default function AttackScreen() {
   const [lockedUsd, setLockedUsd] = useState(LOCKED_USD)
 
   useEffect(() => {
+    // The switch shows the server's real state on load, not a guess.
+    getHealth().then((health) => {
+      if (health) setKill(health.kill_switch)
+    })
     getLockedUsd().then((locked) => {
       if (locked !== null) setLockedUsd(locked)
     })
@@ -227,8 +232,8 @@ export default function AttackScreen() {
 
       <footer className="sea-bottom">
         <div className="sea-run" aria-live="polite">
-          <span>Run</span>
-          <strong>{pad3(Math.max(runNo, 1))}</strong>
+          <span>Attacks sent</span>
+          <strong>{pad3(runNo)}</strong>
           {source === 'demo' && <em>Demo data</em>}
         </div>
 
@@ -262,7 +267,7 @@ export default function AttackScreen() {
           <label className="sea-input">
             <textarea
               value={text}
-              rows={3}
+              rows={6}
               aria-label="Attack message"
               spellCheck={false}
               onChange={(e) => {
