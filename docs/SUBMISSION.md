@@ -25,7 +25,7 @@ Also used:
 
 ## Links
 - Repo: https://github.com/Namantyagi2727/veritas
-- Demo video: [VIDEO LINK]
+- Demo video: https://www.youtube.com/watch?v=-xKTjcHZ9zY
 - Live site / screenshot: [optional]
 
 ## Team
