@@ -1,0 +1,212 @@
+/* Night Sea: the attack scene. Uses Khyati's attack tokens (src/tokens.css) for text and the
+   block colour; the sea blues are scene-only additions. Fonts are self-hosted in ./fonts. */
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/sora-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/sora-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/martian-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.attack-scene {
+  --sea-ground: #02060c;
+  --sea-blue: #1fb6ff;
+  --sea-cyan: #7df9ff;
+  --sea-text: var(--attack-text, #fafaf9);
+  --sea-dim: #9cc9dc;
+  --sea-block: var(--attack-block, #ef4444);
+  --sea-line: rgba(125, 249, 255, 0.28);
+  --sea-sans: 'Sora', system-ui, sans-serif;
+  --sea-mono: 'Martian Mono', ui-monospace, monospace;
+  --sea-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--sea-ground);
+  color: var(--sea-text);
+  font-family: var(--sea-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--sea-cyan);
+  isolation: isolate;
+}
+.attack-scene ::selection { background: rgba(31, 182, 255, 0.45); color: #fff; }
+.attack-scene :focus-visible { outline: 2px solid var(--sea-cyan); outline-offset: 3px; }
+
+.sea-canvas { position: absolute !important; inset: 0; z-index: 0; }
+
+/* Top edge: wordmark, sandbox, kill switch, scoreboard */
+.sea-top {
+  position: absolute; z-index: 2; inset: 0 0 auto 0;
+  display: flex; align-items: center; gap: 28px;
+  padding: 26px 40px 0;
+}
+.sea-mark { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; }
+.sea-sandbox { font: 0.75rem/1 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim); }
+.sea-kill {
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1px solid var(--sea-line); background: rgba(2, 6, 12, 0.6);
+  padding: 8px 14px 8px 10px; border-radius: 999px;
+  color: var(--sea-text); font: 600 0.875rem/1 var(--sea-sans); cursor: pointer;
+  transition: border-color 200ms var(--sea-ease), background-color 200ms var(--sea-ease);
+}
+.sea-kill strong { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.sea-kill-track { position: relative; width: 34px; height: 18px; border-radius: 9px; background: rgba(125, 249, 255, 0.2); transition: background-color 200ms var(--sea-ease); }
+.sea-kill-track::after { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--sea-cyan); transition: transform 240ms var(--sea-ease), background-color 200ms; }
+.sea-kill[aria-checked='true'] { border-color: var(--sea-block); background: rgba(239, 68, 68, 0.14); }
+.sea-kill[aria-checked='true'] .sea-kill-track { background: rgba(239, 68, 68, 0.5); }
+.sea-kill[aria-checked='true'] .sea-kill-track::after { transform: translateX(16px); background: #fff; }
+.sea-kill:hover { border-color: var(--sea-cyan); }
+
+.sea-score { margin: 0 0 0 auto; display: flex; gap: 30px; align-items: flex-end; }
+.sea-score > div { display: flex; flex-direction: column; align-items: flex-end; transition: color 400ms var(--sea-ease); }
+.sea-score dt { font: 0.6875rem/1 var(--sea-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sea-dim); margin-bottom: 6px; }
+.sea-score dd { margin: 0; display: flex; align-items: baseline; gap: 6px; }
+.sea-score .is-hit { color: var(--sea-block); }
+.sea-score .is-hit dt { color: var(--sea-block); }
+.sea-score-total { padding-left: 28px; border-left: 1px solid var(--sea-line); }
+.sea-of { font-size: 1.25rem; font-weight: 300; color: var(--sea-dim); }
+
+/* Labels pinned to the 3D membranes (positioned by the scene each frame) */
+.sea-label, .sea-vault { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; pointer-events: none; }
+.sea-label { display: flex; flex-direction: column; white-space: nowrap; text-shadow: 0 0 10px rgba(2, 6, 12, 0.95), 0 0 2px rgba(2, 6, 12, 0.9); }
+.sea-label.is-left { align-items: flex-end; text-align: right; translate: calc(-100% - 18px) -50%; }
+.sea-label.is-right { align-items: flex-start; text-align: left; translate: 18px -50%; }
+.sea-label-name { font-size: 1rem; font-weight: 300; letter-spacing: 0.42em; text-transform: uppercase; color: var(--sea-cyan); transition: color 400ms var(--sea-ease); }
+.sea-label.is-left .sea-label-name { margin-right: -0.42em; }
+.sea-label-state { margin-top: 2px; font: 0.6875rem/1.2 var(--sea-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sea-dim); }
+.sea-label.is-blocked .sea-label-name { color: var(--sea-block); font-weight: 600; }
+.sea-label.is-blocked .sea-label-state { color: var(--sea-block); }
+.sea-label.is-would-hold .sea-label-name { color: #f2a3a3; }
+.sea-label.is-not-reached { opacity: 0.6; }
+.sea-label.is-passed .sea-label-state { color: var(--sea-cyan); }
+
+.sea-vault { display: flex; flex-direction: column; align-items: center; translate: -50% 0; white-space: nowrap; text-align: center; }
+.sea-vault span { font: 0.6875rem/1.3 var(--sea-mono); color: var(--sea-dim); letter-spacing: 0.06em; }
+.sea-vault strong { font-size: 0.9375rem; font-weight: 600; color: var(--sea-cyan); }
+
+.sea-caption { position: absolute; z-index: 2; left: 40px; top: 132px; width: min(30rem, 34vw); pointer-events: none; }
+.sea-caption[hidden] { display: none; }
+/* The app shell puts its "Back to the deal" link (.attack-exit) just before this screen; make room for it. */
+.attack-exit + .attack-scene .sea-top { padding-top: 44px; }
+.attack-exit + .attack-scene .sea-caption, .attack-exit + .attack-scene .sea-banner { top: 150px; }
+/* soft pool of deep water behind the caption so the lit rings never run through the copy */
+.sea-caption::before {
+  content: ''; position: absolute; z-index: -1; inset: -48px -72px -40px -40px;
+  background: radial-gradient(closest-side, rgba(2, 6, 12, 0.88), rgba(2, 6, 12, 0.6) 60%, transparent);
+}
+.sea-caption-title { margin: 0; font-size: clamp(2rem, 3.2vw, 2.875rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; color: var(--sea-block); text-wrap: balance; }
+.sea-caption-detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 12px 0 0; font-size: 1.25rem; line-height: 1.4; color: var(--sea-text); text-wrap: pretty; text-shadow: 0 2px 18px rgba(2, 6, 12, 0.9); }
+.sea-caption-also { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(239, 68, 68, 0.35); font-size: 0.9375rem; font-weight: 600; color: #f2a3a3; text-shadow: 0 1px 12px rgba(2, 6, 12, 0.95); animation: sea-rise 600ms 900ms var(--sea-ease) both; }
+
+.sea-banner {
+  position: absolute; z-index: 2; top: 132px; right: 40px; margin: 0; max-width: min(26rem, 40vw);
+  padding: 10px 18px; border: 1px solid var(--sea-block); background: rgba(239, 68, 68, 0.14);
+  font-weight: 600; color: #fff; text-wrap: balance;
+}
+
+/* Bottom: run number, console, released */
+.sea-bottom {
+  position: absolute; z-index: 2; inset: auto 0 0 0;
+  display: grid; grid-template-columns: 1fr minmax(0, 60rem) 1fr; align-items: end; gap: 32px;
+  padding: 0 40px 32px;
+  background: linear-gradient(to top, rgba(2, 6, 12, 0.92) 30%, rgba(2, 6, 12, 0));
+  padding-top: 72px;
+}
+.sea-run, .sea-released { display: flex; flex-direction: column; gap: 2px; font: 0.6875rem/1 var(--sea-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sea-dim); }
+.sea-run strong, .sea-released strong { font: 200 3.25rem/1 var(--sea-sans); letter-spacing: 0; color: var(--sea-text); margin-top: 6px; }
+.sea-released { align-items: flex-end; text-align: right; }
+.sea-released > span { white-space: nowrap; }
+.sea-released strong { color: var(--sea-cyan); }
+.sea-run em { margin-top: 10px; font-style: normal; align-self: flex-start; padding: 4px 8px; border: 1px solid var(--sea-line); color: var(--sea-dim); }
+
+.sea-console { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.sea-roster { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sea-chip {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 8px 12px; border: 1px solid var(--sea-line); background: rgba(2, 6, 12, 0.55);
+  color: var(--sea-text); font: 500 0.875rem/1.2 var(--sea-sans); cursor: pointer; text-align: left;
+  transition: border-color 200ms var(--sea-ease), background-color 200ms var(--sea-ease);
+}
+.sea-chip:hover { border-color: var(--sea-cyan); }
+.sea-chip.is-selected { border-color: var(--sea-blue); background: rgba(31, 182, 255, 0.16); }
+.sea-chip-id { font: 0.6875rem/1 var(--sea-mono); color: var(--sea-cyan); }
+.sea-chip-out { font: 0.6875rem/1 var(--sea-mono); text-transform: uppercase; letter-spacing: 0.06em; color: #f2a3a3; }
+
+.sea-input { display: flex; flex-direction: column; gap: 6px; }
+.sea-input span { font: 0.6875rem/1 var(--sea-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sea-dim); }
+.sea-input textarea {
+  width: 100%; resize: none; padding: 14px 16px; min-height: 4.6em;
+  border: 1px solid rgba(31, 182, 255, 0.55); background: rgba(2, 6, 12, 0.78);
+  color: var(--sea-text); font: 0.9375rem/1.5 var(--sea-mono);
+  transition: border-color 200ms var(--sea-ease), box-shadow 200ms var(--sea-ease);
+}
+.sea-input textarea::placeholder { color: #6f97a8; }
+.sea-input textarea:focus { outline: none; border-color: var(--sea-cyan); box-shadow: 0 6px 30px rgba(31, 182, 255, 0.22); }
+.sea-input textarea::-webkit-scrollbar { width: 8px; }
+.sea-input textarea::-webkit-scrollbar-thumb { background: rgba(125, 249, 255, 0.3); }
+
+.sea-release-wrap { align-self: end; }
+.sea-release {
+  height: 100%; min-height: 4.6em; padding: 0 34px;
+  border: 0; background: var(--sea-blue); color: var(--sea-ground);
+  font: 700 1.125rem/1 var(--sea-sans); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 8px 32px rgba(31, 182, 255, 0.35);
+  transition: background-color 200ms var(--sea-ease), box-shadow 200ms var(--sea-ease), transform 120ms var(--sea-ease);
+}
+.sea-release:hover:not(:disabled) { background: var(--sea-cyan); box-shadow: 0 10px 40px rgba(125, 249, 255, 0.45); }
+.sea-release:active:not(:disabled) { transform: translateY(1px); }
+.sea-release:disabled { cursor: progress; background: #1d4f6a; color: var(--sea-dim); box-shadow: none; }
+
+.is-killed .sea-release { background: #5b2a2a; color: #f2a3a3; box-shadow: none; }
+
+@keyframes sea-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .attack-scene *, .attack-scene *::after { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 1100px) {
+  .sea-top { flex-wrap: wrap; row-gap: 12px; padding: 18px 20px 0; }
+  .sea-score { margin-left: 0; width: 100%; justify-content: space-between; gap: 12px; }
+  .sea-score dd .counter { font-size: 1.75rem !important; }
+  .sea-bottom { grid-template-columns: 1fr 1fr; padding: 60px 20px 20px; gap: 16px; }
+  .sea-console { grid-column: 1 / -1; grid-row: 1; }
+  .sea-caption { left: 20px; top: 150px; width: min(22rem, 70vw); }
+  .sea-caption-title { font-size: 1.75rem; }
+  .sea-caption-detail { font-size: 1.0625rem; }
+  .sea-chip-out { display: none; } /* keep the five chips on one row; the rings show the outcome */
+}
+@media (max-width: 560px) {
+  .sea-sandbox { display: none; }
+  .sea-score-total { padding-left: 12px; }
+  .sea-console { grid-template-columns: 1fr; }
+  .sea-roster { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .sea-chip { flex: none; }
+  .sea-banner { left: 20px; right: 20px; max-width: none; }
+  .sea-release { min-height: 3.2em; width: 100%; }
+  .sea-run strong, .sea-released strong { font-size: 2.25rem; }
+  .sea-label-name { font-size: 0.75rem; letter-spacing: 0.28em; }
+}
