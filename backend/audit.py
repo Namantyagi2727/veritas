@@ -20,6 +20,7 @@ TYPES = {
     "gate_checked",                                                             # the gate
     "payout_approved", "payout_sent", "payout_blocked",                         # approval, ledger
     "attack_blocked", "attack_passed",                                          # attacks
+    "kill_switch_changed",                                                      # the kill switch
     "replay_checked",                                                           # replay (stretch)
 }
 _lock = threading.Lock()
