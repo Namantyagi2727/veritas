@@ -1,0 +1,29 @@
+{
+  "id": "deal_001",
+  "title": "Hypothetical two-tranche funding keyed to a public trial record (EMBARK, NCT05096221)",
+  "seller": {
+    "id": "seller_001",
+    "name": "Demo Seller (hypothetical)"
+  },
+  "investor": {
+    "id": "investor_001",
+    "name": "Demo Investor"
+  },
+  "total_amount_usd": 500000,
+  "payee_account_id": "sbx_acct_seller_001",
+  "milestones": [
+    {
+      "id": "m1",
+      "description": "Trial enrollment complete",
+      "claim_text": "Seller's claim (hypothetical): enrollment in the EMBARK trial is complete.",
+      "share_pct": 40
+    },
+    {
+      "id": "m2",
+      "description": "Primary endpoint met, as posted in the registry results",
+      "claim_text": "Seller's claim (hypothetical): the EMBARK trial met its primary endpoint.",
+      "share_pct": 60
+    }
+  ],
+  "status": "listed"
+}
