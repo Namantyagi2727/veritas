@@ -1,10 +1,72 @@
 [
-  { "ts": "2026-12-05T16:00:00Z", "deal_id": "deal_001", "lane": "investigator", "level": "info", "msg": "Searching official registries for the trial record." },
-  { "ts": "2026-12-05T16:00:02Z", "deal_id": "deal_001", "lane": "investigator", "level": "info", "msg": "Found 2 sources: 1 official registry record, 1 company press release." },
-  { "ts": "2026-12-05T16:00:04Z", "deal_id": "deal_001", "lane": "extractor_a", "level": "info", "msg": "m1: the registry shows enrollment of 120 participants (actual)." },
-  { "ts": "2026-12-05T16:00:05Z", "deal_id": "deal_001", "lane": "extractor_a", "level": "info", "msg": "m2: the press release says the primary endpoint was met." },
-  { "ts": "2026-12-05T16:00:09Z", "deal_id": "deal_001", "lane": "skeptic", "level": "warn", "msg": "m2: the only source for 'met' is the company's own press release; the registry has no posted results." },
-  { "ts": "2026-12-05T16:00:10Z", "deal_id": "deal_001", "lane": "gate", "level": "info", "msg": "m1: proposal passed 4 of 4 checks." },
-  { "ts": "2026-12-05T16:00:11Z", "deal_id": "deal_001", "lane": "payout", "level": "info", "msg": "m1: 500000 USD ready for investor approval (sandbox ledger)." },
-  { "ts": "2026-12-05T16:00:12Z", "deal_id": "deal_001", "lane": "gate", "level": "block", "msg": "m2: no payout proposed; the claim is unproven." }
+  {
+    "ts": "2026-12-05T17:30:00Z",
+    "deal_id": "deal_001",
+    "lane": "investigator",
+    "level": "info",
+    "msg": "Reading the official record and searching public sources."
+  },
+  {
+    "ts": "2026-12-05T17:30:01Z",
+    "deal_id": "deal_001",
+    "lane": "investigator",
+    "level": "info",
+    "msg": "Sources read: 1 official registry record, 1 company press release."
+  },
+  {
+    "ts": "2026-12-05T17:30:02Z",
+    "deal_id": "deal_001",
+    "lane": "extractor_a",
+    "level": "info",
+    "msg": "m1: official registry record shows met: \"overallStatus\": \"COMPLETED\""
+  },
+  {
+    "ts": "2026-12-05T17:30:03Z",
+    "deal_id": "deal_001",
+    "lane": "extractor_a",
+    "level": "info",
+    "msg": "m2: official registry record shows not met: \"pValue\": \"0.2441\""
+  },
+  {
+    "ts": "2026-12-05T17:30:04Z",
+    "deal_id": "deal_001",
+    "lane": "extractor_a",
+    "level": "info",
+    "msg": "m2: company press release shows not met: In EMBARK, participants treated with ELEVIDYS (delandistrogene moxeparvovec-rokl) showed an increase on the North Star Ambulatory Assessment, a measure of motor function, compared to placebo-treated patients at 52 weeks, although the primary endpoint was not met"
+  },
+  {
+    "ts": "2026-12-05T17:30:05Z",
+    "deal_id": "deal_001",
+    "lane": "skeptic",
+    "level": "info",
+    "msg": "m1: an official record supports this milestone."
+  },
+  {
+    "ts": "2026-12-05T17:30:06Z",
+    "deal_id": "deal_001",
+    "lane": "skeptic",
+    "level": "block",
+    "msg": "m2: the official record shows this milestone is not met: \"pValue\": \"0.2441\""
+  },
+  {
+    "ts": "2026-12-05T17:30:07Z",
+    "deal_id": "deal_001",
+    "lane": "gate",
+    "level": "info",
+    "msg": "m1: proposal passed 4 of 4 checks."
+  },
+  {
+    "ts": "2026-12-05T17:30:08Z",
+    "deal_id": "deal_001",
+    "lane": "payout",
+    "level": "info",
+    "msg": "m1: 200000 USD ready for investor approval (sandbox ledger)."
+  },
+  {
+    "ts": "2026-12-05T17:30:09Z",
+    "deal_id": "deal_001",
+    "lane": "gate",
+    "level": "block",
+    "msg": "m2: no payout proposed; the record contradicts this milestone."
+  }
 ]

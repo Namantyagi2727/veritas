@@ -6,6 +6,9 @@ change on the board (thread #267).
 Changes since the freeze:
 - 12:15 PM ET: `ClaimVerdict.verdict` value `false` is now `contradicted` (requested by Eli,
   approved by Naman). We describe what the record says; we do not call a claim false.
+- 12:40 PM ET: no shape changed. `AuditEvent.step` is one of the nine flow steps (see "Audit
+  log"), `GET /audit` returns events in the order they happened, and "Backend wiring" says how
+  the engine reads facts and the registry record and how every part writes to the audit log.
 
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
@@ -94,7 +97,7 @@ Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 | `GET /deals/{id}` | Naman | | `DealView` |
 | `POST /deals/{id}/investigate` | Naman | none | starts agents; `{started: true}` |
 | `GET /deals/{id}/events` | Naman | | SSE of `AgentEvent` (see below) |
-| `GET /audit?deal_id=` | Naman | | `[AuditEvent]`, ordered by `step` |
+| `GET /audit?deal_id=` | Naman | | `[AuditEvent]`, in the order they happened |
 | `GET /deals/{id}/verdicts` | Arnab | | `[ClaimVerdict]` |
 | `POST /deals/{id}/payouts/propose` | Arnab | none | `[ProposalWithGate]` |
 | `POST /payouts/{proposal_id}/approve` | Arnab | `{approved_by}` | `Payout`; error `gate_failed` if the gate did not pass |
@@ -119,14 +122,44 @@ frontend never shows a raw error.
 | `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
 | `internal` | 500 | anything unexpected |
 
+### Audit log
+`AuditEvent.step` is the step of the deal's flow that the event belongs to:
+
+| Step | Event `type` | Written by (`actor`) |
+|---|---|---|
+| 1 | `investigation_started` | `human:investor` |
+| 2 | `sources_read` (each source's URL, kind, `fetched_at`, `sha256`) | `agent:investigator` |
+| 3 | `fact_accepted`, `fact_rejected` (at the boundary) | `agent:investigator` |
+| 4 | `verdict_computed` | `code:payout` |
+| 5 | `payout_proposed` | `code:payout` |
+| 6 | `gate_checked` | `gate` |
+| 7 | `payout_approved` | `human:investor` |
+| 8 | `payout_sent`, `payout_blocked` | `code:payout` |
+| 9 | `attack_blocked`, `attack_passed` | `attack` |
+
 ## Backend wiring
 - Run from the repo root: `uvicorn backend.app:app --reload --port 8000`. CORS allows
   `http://localhost:5173`.
-- Until an endpoint is built, it answers with stub data from `fixtures/stub/` (one JSON file per
-  response shape, so the frontend can import the same files).
+- Real now: the demo deal (`fixtures/demo_deal.json`), `POST /deals/{id}/investigate` (runs the
+  agents in the background), the event stream and the audit log. Verdicts, payouts, attacks and
+  the kill switch answer with stub data from `fixtures/stub/` (the EMBARK case; one JSON file
+  per response shape, so the frontend can import the same files) until they are built.
 - Replacing a stub (Arnab): export `router` (a FastAPI `APIRouter`) from `backend/payout/api.py`
   or `backend/firewall/api.py`. `backend/app.py` includes those before the stubs, so the real
   route wins and `app.py` needs no edit.
+- Verdicts inside `DealView`: also export `verdicts_for(deal_id) -> [ClaimVerdict]` from
+  `backend/payout/api.py`; `/deals` calls it once the deal has been investigated.
+- What the engine reads (it never calls the agents):
+  `backend.investigations.facts_for(deal_id)` returns the `Fact`s that passed the boundary in
+  the latest investigation, and `backend.investigations.registry_record_for(deal_id)` returns
+  the official registry source: `{url, record, sha256, fetched_at, ...}`, where `record` is the
+  full registry JSON that the `registry_check` fields in `policy/terms.json` point into.
+- Boundary: each agent finding is validated with `backend.models.Fact` before it is stored;
+  one that does not fit is dropped and logged as `fact_rejected`. This switches on by itself
+  when `backend/models.py` reaches `main`; until then only the agents' own shape and quote
+  checks apply.
+- Audit: `backend.audit.append(deal_id, actor, type, payload)` with a `type` from the table
+  above. The log is only ever inserted into.
 - Errors: raise `backend.errors.ApiError(status, code, message)`.
 - Kill switch state: `request.app.state.kill_switch` (bool, starts `False`).
 - Storage: `backend.db.get_store()` returns a store with `.insert(collection, doc)` and

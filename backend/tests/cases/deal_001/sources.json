@@ -1,0 +1,14 @@
+{
+  "https://registry.example.org/trials/PLACEHOLDER-0001": {
+    "id": "registry",
+    "title": "PLACEHOLDER-0001: A Phase 2 Study of EXB-101 (placeholder registry record)",
+    "text": "PLACEHOLDER REGISTRY RECORD (invented for testing; not a real trial)\nStudy ID: PLACEHOLDER-0001\nSponsor: Example Bio Inc.\nTitle: A Phase 2 Study of EXB-101 in Adults With Condition X\nOverall status: Completed\nEnrollment: 120 participants (Actual)\nPrimary completion date: 2026-06-30\nPrimary outcome measure: Change from baseline in symptom score at week 12\nStudy results: No results posted",
+    "fetched_at": "2026-12-05T17:00:00Z"
+  },
+  "https://press.example.org/releases/placeholder-phase2": {
+    "id": "press_release",
+    "title": "Example Bio Inc. Announces Phase 2 Results (placeholder press release)",
+    "text": "PLACEHOLDER PRESS RELEASE (invented for testing; not a real company)\nExample Bio Inc. Announces Positive Topline Results From Phase 2 Study of EXB-101\nExample Bio Inc. today announced that enrollment is complete with 120 patients. We are pleased to report that the trial met its primary endpoint. \"These results are a major step forward,\" said the company's chief executive.",
+    "fetched_at": "2026-12-05T17:00:05Z"
+  }
+}
