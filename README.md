@@ -76,6 +76,15 @@ A judge plays the seller and tries to get money out. Each attack is stopped at a
 - the cap on each payout, and the rule that each milestone pays once
 - the conditions under which funds stay locked until a person decides
 
+The code reads the term sheet and never hard-codes it.
+
+**Verification.** `policy/check_e2e.py` re-derives every verdict from the registry fields and confirms that:
+- every quote appears word for word in its saved source
+- every amount equals the term sheet
+- every payout traces through the audit log to a quote
+
+`policy/attacks.json` lists the judge attacks and the layer expected to block each.
+
 **Requirements for a real deployment.**
 - a signed agreement reviewed by counsel
 - escrow and payments through a licensed provider
@@ -134,7 +143,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 1:15 PM ET._
+_Last updated 2026-12-05 1:35 PM ET._
 
 | Part | State |
 |---|---|
