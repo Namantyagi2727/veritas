@@ -3,7 +3,7 @@
 // Two modes:
 // - Demo data (default): everything comes from the backend's own stub files in
 //   fixtures/stub/ (owner: Naman), so both sides show the same data.
-// - Live backend (VITE_USE_API=1): calls http://localhost:8000.
+// - Live backend (VITE_USE_API=1): calls the backend through the Vite proxy (default localhost:8000).
 //
 // Reading the deal list falls back to demo data if the backend is down. Actions that
 // move money or start work (investigate, propose, approve) never fall back: if they
@@ -15,7 +15,8 @@ import payoutFixture from '../../fixtures/stub/payout.json'
 import proposalsFixture from '../../fixtures/stub/proposals.json'
 import type { AgentEvent, AuditEvent, DealView, Payout, ProposalWithGate, ReplayResult } from './types'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
+// Empty = same origin: the Vite dev/preview server proxies the backend routes (vite.config.ts).
+const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 const USE_API = import.meta.env.VITE_USE_API === '1'
 const FIXTURE_EVENT_DELAY_MS = 400
 
