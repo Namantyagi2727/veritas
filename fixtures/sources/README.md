@@ -17,6 +17,8 @@ Built from Eli's evidence in `policy/evidence/` (see `policy/demo_case.md`):
   JSON); the full record is kept for the field checks.
 - The press release entry holds only the three passages Eli copied exactly on 2026-12-05, not
   the whole page.
+- `llm.json` holds Gemini's answers (`gemini-3.5-flash-lite`), recorded from a live run on
+  2026-12-05 over exactly these source texts.
 - `search.json` was written by hand from Eli's links until a live search replaces it.
 
 Run it: `python -m backend.agents`.

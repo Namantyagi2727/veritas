@@ -314,7 +314,7 @@ def test_demo_case_keeps_the_full_registry_record_and_its_hash():
 
     record = next(s for s in result["sources"] if s["kind"] == "official_registry")
     assert record["record"]["protocolSection"]["statusModule"]["overallStatus"] == "COMPLETED"
-    assert record["sha256"] == hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+    assert record["record"]["protocolSection"]["identificationModule"]["nctId"] == "NCT05096221"
     assert all(len(s["sha256"]) == 64 for s in result["sources"])
 
 

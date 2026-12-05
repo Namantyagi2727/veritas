@@ -7,19 +7,19 @@
         "quote": "\"overallStatus\": \"COMPLETED\""
       },
       {
-        "milestone_id": "m1",
-        "status": "met",
-        "quote": "\"enrollmentInfo\": {\"count\": 126, \"type\": \"ACTUAL\"}"
-      },
-      {
         "milestone_id": "m2",
         "status": "not_met",
-        "quote": "\"pValue\": \"0.2441\", \"statisticalMethod\": \"Mixed model of repeated measures\""
+        "quote": "\"pValue\": \"0.2441\""
       }
     ]
   },
   "extractor_a:press_release": {
     "findings": [
+      {
+        "milestone_id": "m1",
+        "status": "unknown",
+        "quote": "Sarepta Therapeutics Announces Topline Results from EMBARK, a Global Pivotal Study of ELEVIDYS Gene Therapy for Duchenne Muscular Dystrophy"
+      },
       {
         "milestone_id": "m2",
         "status": "not_met",
