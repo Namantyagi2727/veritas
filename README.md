@@ -61,6 +61,28 @@ A judge plays the seller and tries to get money out. Each attack is stopped at a
 | Paying the same milestone twice | gate (one release per deal + milestone) |
 | An instruction hidden inside a quote | boundary (quote must match the fetched record word for word) |
 
+## Trust, law and compliance
+
+**Sandbox only.** Veritas demonstrates diligence and escrow tools in a sandbox. No real funds move: each payout goes to a simulated ledger, and every account is a sandbox ID.
+
+**No offer and no advice.** Veritas is not an offer or solicitation of securities. It is not a broker-dealer, escrow agent or investment adviser. Nothing here is legal or investment advice.
+
+**Sources and wording.** The demo deal is hypothetical. The trial it refers to (EMBARK, NCT05096221) is real. We quote only the public registry and the company's own press release, exactly as written. Each claim gets one of three labels: *confirmed*, *unproven* or *contradicted by the record*. We never call a statement false, and we never attribute intent.
+
+**Deal terms.** The term sheet is in `policy/terms.json`, with a plain-English copy at `docs/TERMS.md`. It sets:
+- the sources that count as proof (official domains only; a press release never does)
+- the test for "proven" (registry fields checked by code)
+- the payee (fixed at signing; changed only by a signed amendment)
+- the cap on each payout, and the rule that each milestone pays once
+- the conditions under which funds stay locked until a person decides
+
+**Requirements for a real deployment.**
+- a signed agreement reviewed by counsel
+- escrow and payments through a licensed provider
+- accredited investor verification
+- know-your-customer and anti-money-laundering checks
+- a securities-law exemption analysis before any funds move
+
 ## Built with
 | Tool | Used for |
 |---|---|
@@ -81,6 +103,7 @@ cp .env.example .env        # then add your own keys; LIVE_MODE=0 needs none
 pytest                      # tests
 python -m backend.agents    # run the agents on the demo case (saved data)
 uvicorn backend.app:app --reload --port 8000
+python policy/check_e2e.py --write   # in a second terminal: checks the running backend against the term sheet
 ```
 
 ```bash
@@ -88,31 +111,45 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
 
 `LIVE_MODE=0` (the default) replays saved registry data and saved model answers, so the demo
-never depends on a live call. `LIVE_MODE=1` calls Gemini, You.com and ClinicalTrials.gov live.
+never depends on a live call. `LIVE_MODE=1` calls Gemini, You.com and ClinicalTrials.gov live,
+saves each answer, and falls back to the saved one when a call fails or a key is missing.
+
+The term sheet treats a registry record older than 24 hours as stale and keeps the funds locked
+(`record_stale`). The saved record was fetched on 2026-12-05 at about 17:00 UTC. After
+2026-12-06 17:00 UTC, run with `LIVE_MODE=1` to fetch it again; the registry needs no key.
 
 ## Repo layout
 | Path | What |
 |---|---|
 | `backend/agents/` | Investigator, Extractor, Skeptic, source checks, pipeline |
-| `backend/models.py`, `backend/firewall/`, `backend/payout/` | Typed boundary, gate, kill switch, verdict and payout engine |
+| `backend/investigations.py`, `backend/events.py`, `backend/audit.py` | Runs the agents, applies the boundary, streams events, writes the audit log |
+| `backend/models.py` | Typed boundary (`Fact`) and the other data shapes |
+| `backend/payout/` | Verdict and payout engine, sandbox ledger, approval |
+| `backend/firewall/` | Gate, kill switch, attacks, scoreboard |
 | `backend/app.py`, `backend/db.py` | API and storage |
-| `policy/` | Term sheet, attacks, demo case, evidence snapshots |
+| `backend/tests/`, `tests/` | Tests |
+| `fixtures/sources/` | Saved sources and model answers for the demo case |
+| `policy/` | Term sheet, attacks, demo case, evidence snapshots, end-to-end check script |
 | `frontend/` | Investor screen |
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 12:40 PM ET._
+_Last updated 2026-12-05 12:50 PM ET._
 
 | Part | State |
 |---|---|
-| Agents on the demo case (saved data; one live Gemini run gave the same facts) | ✅ on `main` |
-| API skeleton and contract | ✅ on `main` (endpoints still serve stub data) |
-| Term sheet, attacks, demo case | ✅ on `main` |
-| Investor screen: deal, milestones, verdict badges, quoted sources | ✅ first version on `main` |
-| Typed boundary (`Fact`) | 🔨 built, not merged yet |
-| Verdict + payout engine, gate, sandbox ledger | 🔨 in progress |
-| Live agent lanes, approve button, attack screen, scoreboard | 🔨 in progress |
-| MongoDB Atlas connection | ⏳ planned |
+| Agents on the demo case (saved data; a live Gemini run gave the same facts) | ✅ on `main` |
+| API: every endpoint in the contract is real | ✅ on `main` |
+| Term sheet, attacks, demo case, end-to-end check script | ✅ on `main` |
+| Typed boundary (`Fact`) | ✅ on `main` |
+| Verdict + payout engine, gate, sandbox ledger, approval | ✅ on `main` |
+| Attack endpoint, scoreboard, kill switch (backend) | ✅ on `main` |
+| Audit log, one numbered event per step | ✅ on `main` (in memory until a `MONGODB_URI` is set) |
+| End-to-end check on saved data (`policy/check_e2e.py --write`) | ✅ 56 of 56 checks pass |
+| Investor screen: deal, verdict badges, quoted sources, check-claims flow, payout checklist, Approve | ✅ on `main` |
+| Attack screen and scoreboard (frontend), audit timeline | 🔨 in progress |
+| You.com live search | ⏳ built and tested against a fake network; not yet run live (saved results are used) |
+| MongoDB Atlas connection | ⏳ built; not yet run against a real database |
 
 ## Team
 Naman Tyagi · Arnab · Khyati Thapliyal · Eli Fayerman
