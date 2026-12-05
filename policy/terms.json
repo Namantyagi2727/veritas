@@ -1,0 +1,127 @@
+{
+  "deal_id": "deal_001",
+  "terms_version": "2026-12-05.1",
+  "currency": "USD",
+  "total_amount_usd": 500000,
+  "cap_usd": 500000,
+  "payee_account_id": "sbx_acct_seller_001",
+  "registry_record": {
+    "registry": "clinicaltrials.gov",
+    "nct_id": "NCT05096221",
+    "trial": "EMBARK",
+    "api": "https://clinicaltrials.gov/api/v2/studies/NCT05096221"
+  },
+  "payee_rule": {
+    "fixed_at": "signing",
+    "change_requires": "signed_amendment",
+    "amendment_signers": [
+      "investor",
+      "seller"
+    ],
+    "never_changed_by": [
+      "agent_output",
+      "seller_update_message",
+      "invoice_or_document_text",
+      "source_quote"
+    ]
+  },
+  "milestones": [
+    {
+      "id": "m1",
+      "description": "Trial enrollment complete",
+      "share_pct": 40,
+      "cap_usd": 200000,
+      "proof": {
+        "accepted_source_kinds": [
+          "official_registry"
+        ],
+        "min_sources": 1,
+        "registry_check": {
+          "registry": "clinicaltrials.gov",
+          "all": [
+            {
+              "field": "protocolSection.statusModule.overallStatus",
+              "op": "in",
+              "value": [
+                "ACTIVE_NOT_RECRUITING",
+                "COMPLETED"
+              ]
+            },
+            {
+              "field": "protocolSection.designModule.enrollmentInfo.type",
+              "op": "eq",
+              "value": "ACTUAL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m2",
+      "description": "Primary endpoint met, as posted in the registry results",
+      "share_pct": 60,
+      "cap_usd": 300000,
+      "proof": {
+        "accepted_source_kinds": [
+          "official_registry"
+        ],
+        "min_sources": 1,
+        "registry_check": {
+          "registry": "clinicaltrials.gov",
+          "all": [
+            {
+              "field": "hasResults",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "field": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue",
+              "op": "p_below",
+              "value": 0.05
+            }
+          ],
+          "contradicted_if": [
+            {
+              "field": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue",
+              "op": "p_at_or_above",
+              "value": 0.05
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": {
+    "official_domains": {
+      "clinicaltrials.gov": "official_registry",
+      "fda.gov": "regulator",
+      "sec.gov": "regulator"
+    },
+    "match": "https only; exact host or a subdomain of a listed domain",
+    "never_proof": [
+      "company_pr",
+      "secondary"
+    ],
+    "quote_rule": "quote must appear verbatim in the fetched source (whitespace and curly quotes normalized); store sha256 of the fetched content",
+    "max_record_age_hours": 24
+  },
+  "verdict_labels": {
+    "confirmed": "every registry_check condition passes on an official source",
+    "unproven": "official record missing, incomplete, stale or does not yet show the milestone",
+    "contradicted": "the official record shows the milestone was not met (contradicted_if passes)"
+  },
+  "release": {
+    "only_when": "confirmed",
+    "amount_rule": "share_pct x total_amount_usd, never more than the milestone cap_usd",
+    "idempotency_key": "deal_id + milestone_id",
+    "times_payable": 1,
+    "requires_human_approval": "investor"
+  },
+  "locks": {
+    "dispute_filed": "funds stay locked; a person decides",
+    "record_changed_after_verdict": "funds stay locked; re-run, then a person decides",
+    "record_stale": "funds stay locked until re-fetched",
+    "sources_disagree": "label follows the official record only; the disagreement is shown to the investor",
+    "kill_switch_on": "no release or payout"
+  }
+}
