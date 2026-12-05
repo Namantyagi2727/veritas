@@ -2794,3 +2794,9 @@ code {
   animation: none;
   transform: rotateZ(-180deg);
 }
+
+/* Labels stay readable over the ring lines */
+.planet-tag {
+  background: #02060c;
+  box-shadow: 0 0 0 3px rgba(2, 6, 12, 0.9);
+}

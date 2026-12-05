@@ -138,7 +138,7 @@ export function Solar({
         </p>
         <p className="solar-legend">
           <span><i className="dot" /> Each ball is one tranche of the funding</span>
-          <span><i className="dot confirmed" /> proven</span>
+          <span><i className="dot confirmed" /> confirmed</span>
           <span><i className="dot contradicted" /> held</span>
           <span><i className="dot released" /> released</span>
         </p>

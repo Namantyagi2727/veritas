@@ -346,7 +346,7 @@ export function DealPage({
       : waiting
         ? {
             label: `Approve ${usd(waiting.proposal.amount_usd)}`,
-            hint: `Proven from the record. Press to release ${usd(waiting.proposal.amount_usd)} on the sandbox ledger.`,
+            hint: `Confirmed by the record. Press to release ${usd(waiting.proposal.amount_usd)} on the sandbox ledger.`,
             onClick: () => void approve(waiting.proposal.id),
             busy: approvingId !== null,
           }
