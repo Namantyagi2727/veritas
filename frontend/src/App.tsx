@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } from 'react'
 import { getDeals, getHealth, type DataSource, type Health } from './api'
+import { Dust } from './components/Dust'
 import { DealList } from './screens/DealList'
 import { DealPage } from './screens/DealPage'
 import type { DealView } from './types'
@@ -92,6 +93,7 @@ export default function App() {
           </p>
         )}
       </main>
+      <Dust />
     </div>
   )
 }
