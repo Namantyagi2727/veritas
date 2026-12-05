@@ -6,7 +6,8 @@ import scoreboardFixture from '../../../fixtures/stub/scoreboard.json'
 import type { AttackResult, Layer, RosterAttack, Scoreboard } from './types'
 import { LAYERS } from './types'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
+// Empty = same origin: the Vite dev/preview server proxies the backend routes (vite.config.ts).
+const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 const USE_API = import.meta.env.VITE_USE_API === '1'
 const DEAL_ID = 'deal_001'
 
