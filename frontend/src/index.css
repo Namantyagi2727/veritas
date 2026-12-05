@@ -3291,4 +3291,5 @@ body::before {
 .lane .lane-msg.lane-note {
   color: var(--text-muted);
   font-size: 11px;
+  -webkit-line-clamp: 6; /* room for the whole search line */
 }
