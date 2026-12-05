@@ -7,7 +7,7 @@ that rests only on a company press release, or on a second-hand source, is flagg
 from __future__ import annotations
 
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.facts import RULES, brief, listed, make_fact, milestones_block
+from backend.agents.facts import RULES, answer_schema, brief, listed, make_fact, milestones_block
 from backend.agents.sources import KIND_LABEL, OFFICIAL_KINDS, Source
 
 LANE = "skeptic"
@@ -59,7 +59,8 @@ def challenge(deal: dict, terms: dict | None, sources: list[Source], facts: list
         prompt = PROMPT.format(rules=RULES, milestones=milestones_block(deal, terms),
                                documents=documents)
         try:
-            answer = clients.generate("skeptic", prompt)
+            answer = clients.generate("skeptic", prompt, answer_schema(
+                "challenges", deal, ["not_met", "unknown"], [s.id for s in sources]))
         except NotSaved:
             emit(LANE, "warn", "No skeptic reading available; checking the sources by rule only.")
             answer = {}

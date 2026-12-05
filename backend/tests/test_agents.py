@@ -508,3 +508,29 @@ def test_the_skeptic_names_the_field_that_decides_not_just_any_quoted_field():
                                clients=Clients("deal_001", live=False))
     blocked = [e["msg"] for e in result["events"] if e["lane"] == "skeptic" and e["level"] == "block"]
     assert blocked == ["m2: the official record shows this milestone is not met: pValue: 0.2441"]
+
+
+def test_live_model_calls_carry_a_response_schema_that_lists_the_allowed_ids(deal, tmp_path, keys):
+    calls = []
+    run_investigation(deal, clients=Clients("deal_001", live=True, root=tmp_path,
+                                            http=live_network(calls)))
+    bodies = [json.loads(call.content) for call in calls if str(call.url) == GEMINI_URL]
+    assert bodies
+    milestone_ids = [m["id"] for m in deal["milestones"]]
+    for body in bodies:
+        config = body["generationConfig"]
+        assert config["responseMimeType"] == "application/json"
+        (name, rows), = config["responseSchema"]["properties"].items()
+        item = rows["items"]["properties"]
+        assert item["milestone_id"]["enum"] == milestone_ids
+        assert set(rows["items"]["required"]) >= {"milestone_id", "status", "quote"}
+        prompt = body["contents"][0]["parts"][0]["text"]
+        if name == "challenges":
+            assert item["status"]["enum"] == ["not_met", "unknown"]
+            assert item["source_id"]["enum"] and all(
+                f"document id: {source_id}" in prompt for source_id in item["source_id"]["enum"])
+        else:
+            assert name == "findings"
+            assert item["status"]["enum"] == ["met", "not_met", "unknown"]
+    assert {next(iter(b["generationConfig"]["responseSchema"]["properties"])) for b in bodies} == {
+        "findings", "challenges"}

@@ -140,9 +140,10 @@ class Clients:
         """A page as {id, title, text, fetched_at, sha256}, plus `record` for a registry record."""
         return self._answer("sources", url, lambda: self._fetch_page(url))
 
-    def generate(self, key: str, prompt: str) -> dict:
-        """The model's JSON answer to a prompt. `key` names the saved answer."""
-        return self._answer("llm", key, lambda: self._gemini(prompt))
+    def generate(self, key: str, prompt: str, schema: dict | None = None) -> dict:
+        """The model's JSON answer to a prompt. `key` names the saved answer. `schema` is sent
+        with a live call as Gemini's response schema, so the answer has that shape."""
+        return self._answer("llm", key, lambda: self._gemini(prompt, schema))
 
     def _you_search(self, query: str, domains: list[str] | None) -> list[dict]:
         body = {"query": query, "count": SEARCH_COUNT}
@@ -180,11 +181,12 @@ class Clients:
         return {**page, "title": html_to_text(title.group(1)) if title else "",
                 "text": html_to_text(response.text)[:MAX_PAGE_CHARS]}
 
-    def _gemini(self, prompt: str) -> dict:
+    def _gemini(self, prompt: str, schema: dict | None = None) -> dict:
+        config = {"responseMimeType": "application/json", "temperature": 0}
+        if schema:
+            config["responseSchema"] = schema
         response = self.http.post(
             GEMINI_URL, headers={"x-goog-api-key": require_key("GEMINI_API_KEY")},
-            json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"responseMimeType": "application/json",
-                                       "temperature": 0}})
+            json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config})
         response.raise_for_status()
         return json.loads(response.json()["candidates"][0]["content"]["parts"][0]["text"])

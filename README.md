@@ -125,7 +125,7 @@ What each one gave this project that a generic tool would not. Each line describ
 
 **You.com.** The official-sources search is restricted with `include_domains` to the same allow-list of registry and regulator domains the code uses to classify a source as official. The company's own announcement, the document the skeptic sets against the record, is found by You.com search, not from an address we typed in. The registry record itself is fetched directly from the address named in the term sheet. That is on purpose: a search result can add context, but it can never be the thing that releases money. On screen, the Investigator card lists each search hit's domain as "official" or "lead only" and says the search is limited to official domains for proof.
 
-**Gemini (Google DeepMind).** Three model calls per check (`gemini-3.5-flash-lite`, temperature 0, JSON output) take about 2 seconds in our runs, which is what lets a full check run inside a 3-minute demo. We built the system so the model is low-stakes: its status never decides a verdict, its quote of the registry must be a whole line of the fetched record, and code fills in the source. A wrong answer can only keep money locked, never release it.
+**Gemini (Google DeepMind).** Three model calls per check (`gemini-3.5-flash-lite`, temperature 0, JSON output with a response schema that lists the only milestone ids, statuses and document ids an answer may use) take about 2 seconds in our runs, which is what lets a full check run inside a 3-minute demo. We built the system so the model is low-stakes: its status never decides a verdict, its quote of the registry must be a whole line of the fetched record, and code fills in the source. A wrong answer can only keep money locked, never release it.
 
 **Archil.** The evidence snapshot (term sheet, accepted facts, the registry record as read, the evaluation time and the proposals) is written once to an Archil disk, outside the app's database. Its SHA-256 is kept in MongoDB. Replay reads the bytes back from the disk, checks them against that hash, and re-runs the payout engine. Evidence and its fingerprint sit in two different systems, so changing one without the other shows. The snapshot is written at the first replay. Without `ARCHIL_*` settings a local folder is used.
 
@@ -198,7 +198,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 3:45 PM ET._
+_Last updated 2026-12-05 4:00 PM ET._
 
 | Part | State |
 |---|---|
@@ -213,6 +213,8 @@ _Last updated 2026-12-05 3:45 PM ET._
 | Investor screen: deal, verdict badges, quoted sources, check-claims flow, payout checklist, Approve | ✅ on `main` |
 | Attack screen and scoreboard, audit trail on the deal page | ✅ on `main` |
 | Money-path code review (timing, stale records, wrong-trial records, odd attack input) | ✅ findings fixed, each with a test |
+| Audit packet: one JSON download per deal (verdicts, quotes, source hashes, ledger rows, audit log) | ✅ on `main` |
+| Kill switch flips written to the audit log; replay also checks each ledger row against the recomputed payout | ✅ on `main` |
 | Replay of a payout from a stored evidence snapshot | ✅ on `main`; the snapshot is stored on an Archil disk when `ARCHIL_*` is set, otherwise in a local folder |
 | You.com live search | ✅ run live: the search and a full live investigation returned the same verdict inputs as the saved data; the demo replays saved results |
 | MongoDB Atlas | ✅ the store was run against the Atlas cluster: writes, reads in insert order, data kept across a reconnect |

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.facts import RULES, brief, listed, make_fact, milestones_block
+from backend.agents.facts import RULES, answer_schema, brief, listed, make_fact, milestones_block
 from backend.agents.sources import KIND_LABEL, Source
 
 LANE = "extractor_a"
@@ -39,7 +39,8 @@ def extract(deal: dict, terms: dict | None, sources: list[Source], clients: Clie
         prompt = PROMPT.format(rules=RULES, milestones=milestones_block(deal, terms),
                                url=source.url, title=source.title, text=source.text)
         try:
-            answer = clients.generate(f"extractor_a:{source.id}", prompt)
+            answer = clients.generate(f"extractor_a:{source.id}", prompt, answer_schema(
+                "findings", deal, ["met", "not_met", "unknown"]))
         except NotSaved:
             emit(LANE, "warn", f"No reading available for {source.title}.")
             continue
