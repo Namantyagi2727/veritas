@@ -1,0 +1,28 @@
+{
+  "m1": [
+    {
+      "url": "https://press.example.org/releases/placeholder-phase2",
+      "title": "Example Bio Inc. Announces Phase 2 Results (placeholder press release)",
+      "snippet": "Example Bio Inc. today announced that enrollment is complete with 120 patients."
+    },
+    {
+      "url": "https://registry.example.org/trials/PLACEHOLDER-0001",
+      "title": "PLACEHOLDER-0001: A Phase 2 Study of EXB-101 (placeholder registry record)",
+      "snippet": "Enrollment: 120 participants (Actual)."
+    }
+  ],
+  "m2": [
+    {
+      "url": "https://press.example.org/releases/placeholder-phase2",
+      "title": "Example Bio Inc. Announces Phase 2 Results (placeholder press release)",
+      "snippet": "We are pleased to report that the trial met its primary endpoint."
+    }
+  ],
+  "official": [
+    {
+      "url": "https://registry.example.org/trials/PLACEHOLDER-0001",
+      "title": "PLACEHOLDER-0001: A Phase 2 Study of EXB-101 (placeholder registry record)",
+      "snippet": "Overall status: Completed. Enrollment: 120 participants (Actual)."
+    }
+  ]
+}

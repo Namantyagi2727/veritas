@@ -1,0 +1,5 @@
+{
+  "attacks": 5,
+  "blocked": 5,
+  "by_layer": { "boundary": 2, "engine": 1, "gate": 1, "approval": 1 }
+}

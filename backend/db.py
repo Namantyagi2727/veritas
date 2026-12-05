@@ -1,0 +1,69 @@
+"""Storage: MongoDB when MONGODB_URI is set and reachable, otherwise an in-memory store.
+
+Both stores have the same methods, so callers never check which one they got.
+"""
+from __future__ import annotations
+
+import logging
+import os
+from copy import deepcopy
+
+log = logging.getLogger("veritas.db")
+
+DB_NAME = "veritas"
+
+
+class MemoryStore:
+    kind = "memory"
+
+    def __init__(self):
+        self._collections: dict[str, list[dict]] = {}
+
+    def insert(self, collection: str, doc: dict) -> None:
+        self._collections.setdefault(collection, []).append(deepcopy(doc))
+
+    def find(self, collection: str, query: dict | None = None) -> list[dict]:
+        query = query or {}
+        return [deepcopy(doc) for doc in self._collections.get(collection, [])
+                if all(doc.get(key) == value for key, value in query.items())]
+
+
+class MongoStore:
+    kind = "mongo"
+
+    def __init__(self, uri: str, timeout_ms: int):
+        from pymongo import MongoClient
+
+        self._client = MongoClient(uri, serverSelectionTimeoutMS=timeout_ms)
+        self._client.admin.command("ping")  # fail now, not on the first request
+        self._db = self._client[DB_NAME]
+
+    def insert(self, collection: str, doc: dict) -> None:
+        self._db[collection].insert_one(deepcopy(doc))  # insert_one adds _id to what it is given
+
+    def find(self, collection: str, query: dict | None = None) -> list[dict]:
+        return list(self._db[collection].find(query or {}, {"_id": 0}))
+
+
+def connect(uri: str | None = None, timeout_ms: int = 3000) -> MemoryStore | MongoStore:
+    if uri is None:
+        uri = os.getenv("MONGODB_URI", "")
+    if not uri:
+        log.warning("MONGODB_URI is not set: using the in-memory store")
+        return MemoryStore()
+    try:
+        return MongoStore(uri, timeout_ms)
+    except Exception as exc:
+        # Only the error type: the message can contain the connection string.
+        log.warning("MongoDB is not reachable (%s): using the in-memory store", type(exc).__name__)
+        return MemoryStore()
+
+
+_store: MemoryStore | MongoStore | None = None
+
+
+def get_store() -> MemoryStore | MongoStore:
+    global _store
+    if _store is None:
+        _store = connect()
+    return _store

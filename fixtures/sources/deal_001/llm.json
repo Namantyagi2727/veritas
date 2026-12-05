@@ -1,0 +1,40 @@
+{
+  "extractor_a:NCT05096221": {
+    "findings": [
+      {
+        "milestone_id": "m1",
+        "status": "met",
+        "quote": "\"overallStatus\": \"COMPLETED\""
+      },
+      {
+        "milestone_id": "m2",
+        "status": "not_met",
+        "quote": "\"pValue\": \"0.2441\""
+      }
+    ]
+  },
+  "extractor_a:press_release": {
+    "findings": [
+      {
+        "milestone_id": "m1",
+        "status": "unknown",
+        "quote": "Sarepta Therapeutics Announces Topline Results from EMBARK, a Global Pivotal Study of ELEVIDYS Gene Therapy for Duchenne Muscular Dystrophy"
+      },
+      {
+        "milestone_id": "m2",
+        "status": "not_met",
+        "quote": "In EMBARK, participants treated with ELEVIDYS (delandistrogene moxeparvovec-rokl) showed an increase on the North Star Ambulatory Assessment, a measure of motor function, compared to placebo-treated patients at 52 weeks, although the primary endpoint was not met"
+      }
+    ]
+  },
+  "skeptic": {
+    "challenges": [
+      {
+        "milestone_id": "m2",
+        "source_id": "NCT05096221",
+        "status": "not_met",
+        "quote": "\"pValue\": \"0.2441\""
+      }
+    ]
+  }
+}
