@@ -26,7 +26,16 @@ export function useCountUp(value: number, ms = 700): number {
       else from.current = value
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    // Frames stop in a hidden tab, so the final value is also set by a timer: the number
+    // on screen can never stay behind the real one.
+    const settle = window.setTimeout(() => {
+      from.current = value
+      setShown(value)
+    }, ms + 100)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(settle)
+    }
   }, [value, ms])
   return shown
 }
