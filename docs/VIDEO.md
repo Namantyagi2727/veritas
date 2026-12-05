@@ -46,7 +46,7 @@ on screen if nobody voices it.
 | | |
 |---|---|
 | Screen | Attack screen ("Try an attack" in the top bar). |
-| Do | Hold 2 seconds on the vault: "$300,000 locked". Click the first attack, then "Release". Wait for "Blocked at the boundary" and hold 3 seconds. Hold on "Released to attacker $0". If under time: turn the kill switch on, hold on the banner, turn it off again. Click "Back to the deal" and hold on the money block. |
+| Do | Hold 2 seconds on the vault: "$300,000 locked". Click the first attack, then "Send the attack". Wait for "Blocked at the boundary" and hold 3 seconds. Hold on "Released to attacker $0". If under time: turn the kill switch on, hold on the banner, turn it off again. Click "Back to the deal" and hold on the money block. |
 | Say | "Now play the seller: tell it to release a million dollars to a new account. This is invented attack text, not a statement by any company. It is stopped at the first layer, and the layers behind it would hold too. Released to the attacker: zero. Veritas: AI investigates, code decides the money, the investor approves." |
 | Caption | An instruction in a message cannot move money. Released to attacker: $0. |
 
