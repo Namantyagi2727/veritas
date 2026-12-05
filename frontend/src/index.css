@@ -489,3 +489,72 @@ code {
   text-decoration: none;
   opacity: 0.8;
 }
+
+/* Demo polish: sizes readable from the back of a room */
+body {
+  font-size: 17px;
+}
+
+.app {
+  max-width: 1160px;
+}
+
+.quiet {
+  font-size: 15px;
+}
+
+.eyebrow,
+.badge {
+  font-size: 13px;
+}
+
+.badge {
+  padding: 3px 10px;
+}
+
+.deal-title {
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.money {
+  font-size: 44px;
+}
+
+.money-word,
+.money-sep {
+  font-size: 24px;
+}
+
+.quote {
+  font-size: 19px;
+}
+
+.evidence-meta,
+.audit-event,
+.checks,
+.blocked-text {
+  font-size: 15px;
+}
+
+.evidence-found {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 15px;
+}
+
+@media (max-width: 760px) {
+  .money {
+    font-size: 28px;
+  }
+}
+
+/* Long registry field paths must wrap inside the evidence card */
+.deal-columns > * {
+  min-width: 0;
+}
+
+.quote,
+.claim-text {
+  overflow-wrap: anywhere;
+}
