@@ -1,4 +1,4 @@
-"""Stage 0 stubs: endpoints that answer with the data in fixtures/stub/.
+"""Stubs for the endpoints that are not built yet: they answer with the data in fixtures/stub/.
 
 A stub is replaced by a real router with the same path (see the include order in app.py).
 """
@@ -13,7 +13,6 @@ from pydantic import BaseModel
 from backend.errors import ApiError
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "stub"
-EVENT_DELAY_S = 0.4  # pause between stub agent events, so the lanes fill in visibly
 
 
 def fixture(name: str):
@@ -82,8 +81,3 @@ def scoreboard():
 def killswitch(body: KillSwitchBody, request: Request):
     request.app.state.kill_switch = body.on
     return {"kill_switch": body.on}
-
-
-@router.get("/audit")
-def audit(deal_id: str | None = None):
-    return [event for event in fixture("audit") if deal_id in (None, event["deal_id"])]
