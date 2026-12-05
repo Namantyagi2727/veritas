@@ -6,7 +6,9 @@ evaluation and the proposals computed then. Every replay reads the snapshot back
 store, checks its sha256, runs the engine again on it (at the stored time) and compares the
 proposals. Same facts in must give the same dollars out.
 
-Stores: "local" (a folder) now; "archil" when ARCHIL_* settings are present (added separately).
+Stores: "archil" when ARCHIL_API_KEY and ARCHIL_DISK_ID are set and the archil package is
+installed; otherwise "local" (a folder). The Archil store uses the SDK calls documented at
+docs.archil.com (configure, get_disk, put_object, get_object).
 """
 from __future__ import annotations
 
@@ -53,7 +55,35 @@ class LocalStore:
         return path.read_bytes() if path.exists() else None
 
 
+class ArchilStore:
+    """Evidence snapshots on an Archil disk. Write-once like the local store."""
+    kind = "archil"
+
+    def __init__(self, disk_id: str, api_key: str, region: str):
+        import archil  # optional dependency: only needed when Archil is configured
+        archil.configure(api_key=api_key, region=region)
+        self.disk = archil.get_disk(disk_id)
+        self.disk_id = disk_id
+
+    def put(self, key: str, data: bytes) -> None:
+        if self.get(key) is None:
+            self.disk.put_object(f"evidence/{key}", data, "application/json")
+
+    def get(self, key: str) -> bytes | None:
+        try:
+            data = self.disk.get_object(f"evidence/{key}")
+        except Exception:  # the SDK's not-found error; any failure reads as "not stored"
+            return None
+        return data.encode() if isinstance(data, str) else bytes(data)
+
+
 def get_evidence_store():
+    key, disk = os.environ.get("ARCHIL_API_KEY"), os.environ.get("ARCHIL_DISK_ID")
+    if key and disk:
+        try:
+            return ArchilStore(disk, key, os.environ.get("ARCHIL_REGION", "aws-us-east-1"))
+        except ImportError:
+            pass
     return LocalStore()
 
 
@@ -113,3 +143,6 @@ def replay(deal_id: str, store=None) -> dict:
 @router.post("/deals/{deal_id}/replay")
 def replay_endpoint(deal_id: str):
     return replay(deal_id)
+
+
+_real_get_evidence_store = get_evidence_store  # kept for tests that patch the store

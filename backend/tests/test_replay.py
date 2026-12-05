@@ -56,3 +56,41 @@ def test_a_changed_snapshot_does_not_match(client, tmp_path):
     r = client.post("/deals/deal_001/replay").json()
     assert r["matches_original"] is False
     assert r["proposals"][0]["amount_usd"] == 50000           # the edit changes the dollars, and it shows
+
+
+class FakeDisk:
+    """Stands in for archil.get_disk(): the documented put_object / get_object calls."""
+    def __init__(self):
+        self.objects = {}
+
+    def put_object(self, key, data, content_type=None):
+        self.objects[key] = data if isinstance(data, bytes) else data.encode()
+
+    def get_object(self, key):
+        if key not in self.objects:
+            raise KeyError(key)
+        return self.objects[key]
+
+
+def test_archil_store_is_used_when_configured(client, monkeypatch):
+    import sys
+    import types
+    disk = FakeDisk()
+    fake = types.SimpleNamespace(configure=lambda **kw: None, get_disk=lambda disk_id: disk)
+    monkeypatch.setitem(sys.modules, "archil", fake)
+    monkeypatch.setenv("ARCHIL_API_KEY", "test")
+    monkeypatch.setenv("ARCHIL_DISK_ID", "dsk-test")
+    monkeypatch.setattr(replay, "get_evidence_store", replay.__dict__["_real_get_evidence_store"])
+    investigate(client)
+    r = client.post("/deals/deal_001/replay").json()
+    assert r["evidence"]["store"] == "archil" and r["evidence"]["disk_id"] == "dsk-test"
+    assert r["matches_original"] is True and list(disk.objects) == [next(iter(disk.objects))]
+    assert next(iter(disk.objects)).startswith("evidence/deal_001/")
+
+
+def test_without_the_archil_package_it_falls_back_to_local(monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "archil", None)       # import archil -> ImportError
+    monkeypatch.setenv("ARCHIL_API_KEY", "test")
+    monkeypatch.setenv("ARCHIL_DISK_ID", "dsk-test")
+    assert replay.get_evidence_store().kind == "local"
