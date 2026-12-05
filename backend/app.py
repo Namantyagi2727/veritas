@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
-from importlib import import_module
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
@@ -15,16 +14,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException
 
-from backend import audit, db, events, investigations, stubs
+from backend import audit, db, events, investigations
 from backend.agents.clients import live_mode
 from backend.errors import ApiError
+from backend.firewall import api as firewall_api
+from backend.payout import api as payout_api
 
 load_dotenv()  # values from .env; variables that are already set win
 
 log = logging.getLogger("veritas.app")
-
-# Routers that replace stubs. Each module exports `router`; until it exists, the stub answers.
-OWNER_ROUTERS = ("backend.payout.api", "backend.firewall.api")
 
 HTTP_ERROR_CODES = {404: "not_found", 405: "method_not_allowed"}
 
@@ -73,35 +71,10 @@ async def on_unexpected_error(request: Request, exc: Exception):
     return error_response(500, "internal", "Something went wrong on the server.")
 
 
-def include_owner_router(module_name: str):
-    try:
-        module = import_module(module_name)
-    except ModuleNotFoundError as exc:
-        # Skip only when the module itself is not written yet; a missing import inside it is a bug.
-        if exc.name and (module_name == exc.name or module_name.startswith(exc.name + ".")):
-            return None
-        raise
-    app.include_router(module.router)
-    return module
-
-
-owner_modules = [include_owner_router(name) for name in OWNER_ROUTERS]
-
-
-def verdicts_for(deal_id: str) -> list[dict]:
-    """The deal's verdicts: [] until it has been investigated, then the payout engine's
-    (verdicts_for in backend/payout/api.py), or the stub's until the engine is there."""
-    if investigations.latest(deal_id) is None:
-        return []
-    for module in owner_modules:
-        if hasattr(module, "verdicts_for"):
-            return module.verdicts_for(deal_id)
-    return next((deal["verdicts"] for deal in stubs.fixture("deals") if deal["id"] == deal_id), [])
-
-
 def deal_view(deal: dict) -> dict:
     status = "investigating" if events.running(deal["id"]) else deal["status"]
-    return {**deal, "status": status, "verdicts": verdicts_for(deal["id"])}
+    return {**deal, "status": status,
+            "verdicts": payout_api.verdicts_for(deal["id"], wait=False)}
 
 
 @app.get("/health")
@@ -138,4 +111,5 @@ def audit_log(deal_id: str | None = None):
     return audit.events_for(deal_id)
 
 
-app.include_router(stubs.router)  # last, so a real route with the same path wins
+app.include_router(payout_api.router)    # verdicts, proposals, approval
+app.include_router(firewall_api.router)  # kill switch, attacks, scoreboard

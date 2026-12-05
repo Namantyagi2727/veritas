@@ -24,6 +24,8 @@ log = logging.getLogger("veritas.investigations")
 DEMO_DEAL = Path(__file__).resolve().parent.parent / "fixtures" / "demo_deal.json"
 COLLECTION = "investigations"
 LANE_OF = {"A": "extractor_a", "B": "extractor_b", "skeptic": "skeptic"}
+FACT_FIELDS = {"deal_id", "milestone_id", "status", "quote", "source_url", "source_kind",
+               "extractor", "fetched_at"}
 
 try:  # Arnab's strict model is the boundary; until it is on main, agents/facts.py's check stands
     from backend.models import Fact as FactModel
@@ -44,8 +46,11 @@ def find_deal(deal_id: str) -> dict:
 
 def boundary_error(fact: dict) -> str | None:
     """Why a fact may not cross the boundary, or None when it may."""
+    if not isinstance(fact, dict):
+        return "not a Fact"
     if FactModel is None:
-        return None
+        odd = sorted(set(fact) ^ FACT_FIELDS)
+        return f"fields do not match the Fact shape: {', '.join(odd)}" if odd else None
     try:
         FactModel.model_validate(fact)
     except ValueError as exc:  # pydantic's ValidationError is a ValueError
@@ -98,7 +103,14 @@ def _investigate(deal: dict, run: events.Run) -> None:
         run.publish({"ts": now_iso(), "deal_id": deal_id, "lane": "investigator",
                      "level": "block", "msg": "The investigation stopped on an internal error."})
     finally:
-        run.done = True
+        run.finished.set()
+
+
+def wait(deal_id: str, timeout_s: float = 90) -> None:
+    """Block until the deal's running investigation, if any, has finished."""
+    run = events.current(deal_id)
+    if run is not None:
+        run.finished.wait(timeout_s)
 
 
 def latest(deal_id: str) -> dict | None:

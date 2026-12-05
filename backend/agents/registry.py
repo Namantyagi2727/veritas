@@ -1,8 +1,9 @@
 """ClinicalTrials.gov records, read from the registry's own API as JSON.
 
-The agents see an excerpt of the record: the fields a milestone can depend on, printed as the
-registry's JSON, so a quote is a field and its value exactly as the registry reports them.
-The full record is kept beside it for the code that checks fields against the term sheet.
+The agents see an excerpt of the record: the fields a milestone can depend on, one per line as
+`field path: value`, with the same paths the term sheet's registry_check uses. A quote is then
+a field and its value exactly as the registry reports them. The full record is kept beside the
+excerpt for the code that checks fields against the term sheet.
 """
 from __future__ import annotations
 
@@ -19,30 +20,52 @@ def api_url_for(url: str) -> str | None:
     return API_URL.format(nct_id=match.group(1)) if match else None
 
 
+def _pick(source: dict, keys: tuple[str, ...]) -> dict:
+    return {key: source[key] for key in keys if key in source}
+
+
 def excerpt(study: dict) -> dict:
+    """The fields a milestone can depend on, nested exactly as in the registry record."""
     protocol = study.get("protocolSection") or {}
-    identification = protocol.get("identificationModule") or {}
+    status = {key: value for key, value in (protocol.get("statusModule") or {}).items()
+              if key != "expandedAccessInfo"}
     measures = ((study.get("resultsSection") or {}).get("outcomeMeasuresModule") or {}).get(
         "outcomeMeasures") or []
     return {
-        "nctId": identification.get("nctId"),
-        "briefTitle": identification.get("briefTitle"),
-        "acronym": identification.get("acronym"),
-        "leadSponsor": (protocol.get("sponsorCollaboratorsModule") or {}).get("leadSponsor"),
-        "statusModule": protocol.get("statusModule"),
-        "enrollmentInfo": (protocol.get("designModule") or {}).get("enrollmentInfo"),
-        "primaryOutcomes": [
-            {"measure": outcome.get("measure"), "timeFrame": outcome.get("timeFrame")}
-            for outcome in (protocol.get("outcomesModule") or {}).get("primaryOutcomes") or []],
+        "protocolSection": {
+            "identificationModule": _pick(protocol.get("identificationModule") or {},
+                                          ("nctId", "briefTitle", "acronym")),
+            "statusModule": status,
+            "sponsorCollaboratorsModule": _pick(protocol.get("sponsorCollaboratorsModule") or {},
+                                                ("leadSponsor",)),
+            "designModule": _pick(protocol.get("designModule") or {}, ("enrollmentInfo",)),
+            "outcomesModule": {"primaryOutcomes": [
+                _pick(outcome, ("measure", "timeFrame"))
+                for outcome in (protocol.get("outcomesModule") or {}).get("primaryOutcomes") or []]},
+        },
         "hasResults": study.get("hasResults"),
-        "primaryOutcomeResults": [
-            {key: measure.get(key) for key in ("type", "title", "timeFrame", "analyses")}
-            for measure in measures if measure.get("type") == "PRIMARY"],
+        "resultsSection": {"outcomeMeasuresModule": {"outcomeMeasures": [
+            _pick(measure, ("type", "title", "timeFrame", "analyses"))
+            for measure in measures if measure.get("type") == "PRIMARY"]}},
     }
 
 
+def _lines(value, path: str):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from _lines(item, f"{path}.{key}" if path else key)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            first_measure = (index == 0 and path.endswith("outcomeMeasures")
+                             and isinstance(item, dict) and "type" in item)
+            yield from _lines(item, f"{path}[type={item['type']}]" if first_measure
+                              else f"{path}[{index}]")
+    else:
+        yield f"{path}: {value if isinstance(value, str) else json.dumps(value)}"
+
+
 def excerpt_text(study: dict) -> str:
-    return json.dumps(excerpt(study), indent=1, ensure_ascii=False)
+    return "\n".join(_lines(excerpt(study), ""))
 
 
 def title_of(study: dict) -> str:

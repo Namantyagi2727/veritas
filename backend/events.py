@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 
 EVENT_DELAY_S = 0.4  # pause between events on the stream, so the lanes fill in visibly
 POLL_S = 0.1
@@ -13,7 +14,11 @@ class Run:
 
     def __init__(self):
         self.events: list[dict] = []
-        self.done = False
+        self.finished = threading.Event()
+
+    @property
+    def done(self) -> bool:
+        return self.finished.is_set()
 
     def publish(self, event: dict) -> None:
         self.events.append(event)
