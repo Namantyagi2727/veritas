@@ -10,6 +10,8 @@ Changes since the freeze:
   order they happened (this replaces the 12:40 note that tied `step` to nine flow stages; the
   stage is in `type`). `ClaimVerdict.reason_code` values, the attack layers and the error code
   `no_terms` are listed below. Every endpoint is now real; nothing answers from stub data.
+- 1:00 PM ET: added the stretch endpoint `POST /deals/{id}/replay` (shape proposed by Khyati in
+  board #287, approved by Naman in #289). It is not built yet.
 
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
@@ -105,6 +107,7 @@ Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 | `POST /attack` | Arnab | `{deal_id, attack_id}` (from `policy/attacks.json`) or `{deal_id, input}` (free text) | `AttackResult` |
 | `GET /scoreboard` | Arnab | | `{attacks, blocked, by_layer: {boundary, engine, gate, approval}}` |
 | `POST /killswitch` | Arnab | `{on: bool}` | `{kill_switch: bool}` |
+| `POST /deals/{id}/replay` (stretch) | Eli | none | `Replay` (see below); `not_found` (404) until it is built, so the screen hides the button |
 
 ### Agent events (SSE)
 `GET /deals/{id}/events` is `text/event-stream`. Each message is `data: <AgentEvent JSON>` with
@@ -123,6 +126,16 @@ frontend never shows a raw error.
 | `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
 | `no_terms` | 409 | the deal has no term sheet in `policy/terms.json` |
 | `internal` | 500 | anything unexpected |
+
+### Replay (stretch)
+`POST /deals/{id}/replay` re-runs the engine on the stored facts and the saved evidence
+snapshot. Code steps only, never the agents: the same facts in must give the same dollars out.
+
+```jsonc
+// Replay
+{ "deal_id": "", "evidence": { "store": "archil|local", "disk_id": "", "sha256": "" },
+  "proposals": [PayoutProposal], "matches_original": true }
+```
 
 ### Verdicts
 `ClaimVerdict.verdict` comes from the term sheet's `registry_check` applied by code to the
