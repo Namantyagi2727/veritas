@@ -1,8 +1,9 @@
+import { auditPacketUrl } from '../api'
 import { SOURCE_LABEL, usd } from '../format'
 import { Replay } from './Replay'
 import type { AuditEvent, DealView } from '../types'
 
-// The nine stages of a deal's flow, and the audit event types that belong to each
+// The stages of a deal's flow, and the audit event types that belong to each
 // ("Audit log" table in docs/CONTRACT.md). AuditEvent.step is only a running number.
 const STAGES: { label: string; types: string[] }[] = [
   { label: 'Investigation started', types: ['investigation_started'] },
@@ -103,6 +104,7 @@ export function AuditTrail({
 }) {
   const run = latestRun(events ?? [])
   const all = events ?? []
+  const packetUrl = auditPacketUrl(deal.id)
   const person = (id: unknown) => (id === deal.investor.id ? deal.investor.name : str(id))
   const name = (milestoneId: unknown) =>
     deal.milestones.find((m) => m.id === milestoneId)?.description ?? str(milestoneId)
@@ -152,6 +154,14 @@ export function AuditTrail({
             })}
           </ol>
           {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={deal.id} name={name} />}
+          {packetUrl && all.length > 0 && (
+            <p className="audit-download">
+              <a href={packetUrl} download={`veritas-audit-${deal.id}.json`}>
+                Download audit packet
+              </a>{' '}
+              <span className="quiet">One JSON file: verdicts, quotes, source hashes, ledger rows and this log.</span>
+            </p>
+          )}
         </>
       )}
     </section>

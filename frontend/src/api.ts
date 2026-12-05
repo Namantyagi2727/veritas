@@ -21,6 +21,10 @@ const USE_API = import.meta.env.VITE_USE_API === '1'
 const FIXTURE_EVENT_DELAY_MS = 400
 
 export type DataSource = 'fixtures' | 'api'
+
+// Where the audit packet of a deal downloads from. null on demo data: there is no backend to ask.
+export const auditPacketUrl = (dealId: string): string | null =>
+  USE_API ? `${API_BASE}/deals/${encodeURIComponent(dealId)}/audit-packet` : null
 export type Loaded<T> = { data: T; source: DataSource }
 
 // The only error the screens ever see. `message` is safe to show as is.

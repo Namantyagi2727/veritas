@@ -591,3 +591,37 @@ def test_flipping_the_kill_switch_is_written_to_the_audit_log(client):
     assert [e["payload"] for e in flips] == [{"on": True}, {"on": False}]
     assert all(e["actor"] == "human:investor" and set(e) == AUDIT_KEYS for e in flips)
     assert [e["step"] for e in log] == list(range(1, len(log) + 1))
+
+
+def test_the_audit_packet_is_one_file_with_the_whole_trail(client):
+    investigate(client)
+    client.post("/deals/deal_001/payouts/propose")
+    payout = client.post("/payouts/prop_deal_001_m1/approve", json={"approved_by": "investor_001"}).json()
+    log = client.get("/audit", params={"deal_id": "deal_001"}).json()
+
+    response = client.get("/deals/deal_001/audit-packet")
+    assert response.status_code == 200
+    assert response.headers["content-disposition"] == 'attachment; filename="veritas-audit-deal_001.json"'
+    packet = response.json()
+    assert set(packet) == {"deal", "verdicts", "facts", "sources", "ledger", "audit", "generated_at"}
+    assert packet["deal"]["id"] == "deal_001"
+    assert_verdicts(packet["verdicts"])
+    assert packet["verdicts"] == client.get("/deals/deal_001/verdicts").json()
+    assert packet["facts"] and all(set(fact) == FACT_KEYS for fact in packet["facts"])
+    assert packet["sources"]
+    for source in packet["sources"]:
+        assert set(source) == {"id", "url", "kind", "fetched_at", "sha256"}
+        assert len(source["sha256"]) == 64
+    assert packet["ledger"] == [payout]
+    assert packet["audit"] == log
+    # Reading the packet writes nothing.
+    assert client.get("/audit", params={"deal_id": "deal_001"}).json() == log
+
+
+def test_the_audit_packet_before_any_investigation_is_empty_not_an_error(client):
+    packet = client.get("/deals/deal_001/audit-packet").json()
+    assert packet["facts"] == [] and packet["sources"] == [] and packet["ledger"] == []
+
+
+def test_the_audit_packet_of_an_unknown_deal_is_not_found(client):
+    assert_error(client.get("/deals/nope/audit-packet"), 404, "not_found")

@@ -17,10 +17,11 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException
 
 from backend import audit, db, events, investigations
-from backend.agents.clients import GEMINI_MODEL, live_mode
+from backend.agents.clients import GEMINI_MODEL, live_mode, now_iso
 from backend.errors import ApiError
 from backend.firewall import api as firewall_api
 from backend.payout import api as payout_api
+from backend.payout import ledger
 from backend import replay as replay_api
 
 load_dotenv()  # values from .env; variables that are already set win
@@ -143,6 +144,30 @@ async def deal_events(deal_id: str):
 @app.get("/audit")
 def audit_log(deal_id: str | None = None):
     return audit.events_for(deal_id)
+
+
+PACKET_SOURCE_FIELDS = ("id", "url", "kind", "fetched_at", "sha256")
+
+
+@app.get("/deals/{deal_id}/audit-packet")
+def audit_packet(deal_id: str):
+    """Everything behind a deal's payouts in one downloadable file: the deal, the verdicts,
+    the quoted facts, which sources were read (hash only, not the content), the sandbox ledger
+    rows and the audit log. Read-only: it writes no audit event."""
+    deal = investigations.find_deal(deal_id)
+    run = investigations.latest(deal_id) or {}
+    packet = {
+        "deal": deal,
+        "verdicts": payout_api.verdicts_for(deal_id, wait=False),
+        "facts": run.get("facts", []),
+        "sources": [{field: source.get(field) for field in PACKET_SOURCE_FIELDS}
+                    for source in run.get("sources", [])],
+        "ledger": [ledger.as_payout(row) for row in ledger.sent(deal_id)],
+        "audit": audit.events_for(deal_id),
+        "generated_at": now_iso(),
+    }
+    return JSONResponse(packet, headers={
+        "Content-Disposition": f'attachment; filename="veritas-audit-{deal["id"]}.json"'})
 
 
 app.include_router(payout_api.router)    # verdicts, proposals, approval

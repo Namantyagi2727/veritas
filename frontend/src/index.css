@@ -3293,3 +3293,11 @@ body::before {
   font-size: 11px;
   -webkit-line-clamp: 6; /* room for the whole search line */
 }
+
+/* Audit packet download link under the audit trail. */
+.audit-download {
+  margin: 16px 0 0;
+}
+.audit-download a {
+  font-weight: 600;
+}

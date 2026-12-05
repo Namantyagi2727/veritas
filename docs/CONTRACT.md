@@ -15,6 +15,8 @@ Changes since the freeze:
   term sheet names. A registry quote must be one whole `field path: value` line. Approval is
   refused while an investigation of the deal is running, and a failed investigation locks what
   an earlier one confirmed. New audit type `investigation_failed`.
+- 4:00 PM ET: added `GET /deals/{id}/audit-packet` (read-only download; no existing shape
+  changed).
 - 1:35 PM ET: `POST /deals/{id}/replay` is built (Eli, board #326): error codes
   `not_investigated` and `evidence_missing`, audit type `replay_checked`, env vars `ARCHIL_*`.
 - 1:00 PM ET: added the endpoint `POST /deals/{id}/replay` (shape proposed by Khyati in board
@@ -112,6 +114,7 @@ Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 | `POST /deals/{id}/investigate` | Naman | none | starts agents; `{started: true}` |
 | `GET /deals/{id}/events` | Naman | | SSE of `AgentEvent` (see below) |
 | `GET /audit?deal_id=` | Naman | | `[AuditEvent]`, in the order they happened |
+| `GET /deals/{id}/audit-packet` | Naman | | one JSON file, sent as a download (`veritas-audit-<id>.json`): `{deal, verdicts, facts, sources, ledger, audit, generated_at}`. `sources` is `[{id, url, kind, fetched_at, sha256}]` (hash only, not the content), `ledger` is `[Payout]`, `audit` is `[AuditEvent]`. Read-only: writes no audit event |
 | `GET /deals/{id}/verdicts` | Arnab | | `[ClaimVerdict]` |
 | `POST /deals/{id}/payouts/propose` | Arnab | none | `[ProposalWithGate]` |
 | `POST /payouts/{proposal_id}/approve` | Arnab | `{approved_by}` | `Payout`; error `gate_failed` if the gate did not pass |
