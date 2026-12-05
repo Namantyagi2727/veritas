@@ -322,6 +322,22 @@ def test_demo_case_on_saved_data():
     assert not any(e["level"] == "block" and "Dropped" in e["msg"] for e in result["events"])
 
 
+def test_demo_case_shows_what_the_search_returned_and_that_it_is_a_lead_only():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+
+    lines = [e for e in result["events"]
+             if e["lane"] == "investigator" and e["msg"].startswith("Search hits:")]
+    assert len(lines) == 1
+    assert lines[0]["level"] == "info"
+    assert set(lines[0]) == {"ts", "deal_id", "lane", "level", "msg"}
+    assert lines[0]["msg"] == ("Search hits: investorrelations.sarepta.com (lead only). "
+                               "Search limited to official domains for proof.")
+    messages = [e["msg"] for e in result["events"]]
+    assert messages.index(lines[0]["msg"]) < next(
+        i for i, msg in enumerate(messages) if msg.startswith("Sources read:"))
+
+
 def test_demo_case_keeps_the_full_registry_record_and_its_hash():
     result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
                                clients=Clients("deal_001", live=False))

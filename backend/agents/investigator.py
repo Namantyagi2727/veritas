@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from collections import Counter
+from urllib.parse import urlparse
 
 from backend.agents import registry
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.sources import KIND_LABEL, OFFICIAL_DOMAINS, Source, classify
+from backend.agents.sources import KIND_LABEL, OFFICIAL_DOMAINS, OFFICIAL_KINDS, Source, classify
 
 LANE = "investigator"
 MAX_SOURCES = 4  # each source costs one model call
@@ -20,12 +21,28 @@ def searches(deal: dict, terms: dict | None):
         yield milestone["id"], f"{subject} {milestone['description']}", None
 
 
+def _host(url: str) -> str:
+    try:
+        return (urlparse(url).hostname or "").lower() or url
+    except ValueError:
+        return url
+
+
+def search_hits_line(urls: list[str]) -> str:
+    """What the searches returned, as found: each host once, and whether it can ever be proof."""
+    tagged = dict.fromkeys(
+        f"{_host(url)} ({'official' if classify(url) in OFFICIAL_KINDS else 'lead only'})"
+        for url in urls)
+    return f"Search hits: {', '.join(tagged) or 'none'}. Search limited to official domains for proof."
+
+
 def find_sources(deal: dict, terms: dict | None, clients: Clients, emit) -> list[Source]:
     emit(LANE, "info", "Reading the official record and searching public sources.")
     titles: dict[str, str] = {}
     record_url = ((terms or {}).get("registry_record") or {}).get("api")
     if record_url:
         titles[record_url] = "Official registry record"
+    hit_urls: list[str] = []
     for name, query, domains in searches(deal, terms):
         try:
             hits = clients.search(name, query, domains)
@@ -33,8 +50,10 @@ def find_sources(deal: dict, terms: dict | None, clients: Clients, emit) -> list
             emit(LANE, "warn", f"No search results available for {name}.")
             continue
         for hit in hits:
+            hit_urls.append(hit["url"])  # as the search gave it, before the registry mapping
             # a registry study page and its API record are the same source: read it once
             titles.setdefault(registry.api_url_for(hit["url"]) or hit["url"], hit["title"])
+    emit(LANE, "info", search_hits_line(hit_urls))
 
     sources = []
     for url, title in list(titles.items())[:MAX_SOURCES]:
