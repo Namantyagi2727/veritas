@@ -136,6 +136,7 @@ frontend never shows a raw error.
 | `invalid_request` | 422 | body or query does not match the contract |
 | `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
 | `no_terms` | 409 | the deal has no term sheet in `policy/terms.json` |
+| `already_paid` | 409 | the database refused a second ledger row for a milestone (unique index on `deal_id` + `milestone_id`); a normal repeat approve does not reach this and returns the first `Payout` |
 | `not_investigated` | 409 | replay was asked before the deal's first investigation |
 | `evidence_missing` | 409 | the stored evidence snapshot could not be read |
 | `internal` | 500 | anything unexpected |

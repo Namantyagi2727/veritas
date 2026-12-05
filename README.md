@@ -121,7 +121,7 @@ The code reads the term sheet and never hard-codes it.
 ## Why these tools
 What each one gave this project that a generic tool would not. Each line describes what the code does today.
 
-**MongoDB Atlas.** Each check is stored as one document: the full ClinicalTrials.gov record as fetched (nested JSON), the facts quoted from it, and each source's SHA-256. The payout engine reads its verdict fields straight from that stored document, so the evidence behind a payout is one record, not rows joined across tables. Verdicts, the sandbox ledger, the audit log and the hash of each evidence snapshot live in the same Atlas cluster and survive a backend restart. Pay once per milestone is also enforced by Atlas itself: a unique index on the ledger (`deal_id`, `milestone_id`) refuses a second row, and the app answers 409. Insert-only is still enforced by our code, not by the database. Without `MONGODB_URI` the app uses an in-memory store.
+**MongoDB Atlas.** Each check is stored as one document: the full ClinicalTrials.gov record as fetched (nested JSON), the facts quoted from it, and each source's SHA-256. The payout engine reads its verdict fields straight from that stored document, so the evidence behind a payout is one record, not rows joined across tables. Verdicts, the sandbox ledger, the audit log and the hash of each evidence snapshot live in the same Atlas cluster and survive a backend restart. Atlas itself refuses a second ledger row for the same milestone (a unique index on `deal_id` and `milestone_id`), so even two servers racing can't pay twice; a repeat approve returns the first payout. Insert-only is still enforced by our code, not by the database. Without `MONGODB_URI` the app uses an in-memory store.
 
 **You.com.** The official-sources search is restricted with `include_domains` to the same allow-list of registry and regulator domains the code uses to classify a source as official. The company's own announcement, the document the skeptic sets against the record, is found by You.com search, not from an address we typed in. The registry record itself is fetched directly from the address named in the term sheet. That is on purpose: a search result can add context, but it can never be the thing that releases money.
 
@@ -129,7 +129,7 @@ What each one gave this project that a generic tool would not. Each line describ
 
 **Archil.** The evidence snapshot (term sheet, accepted facts, the registry record as read, the evaluation time and the proposals) is written once to an Archil disk, outside the app's database. Its SHA-256 is kept in MongoDB. Replay reads the bytes back from the disk, checks them against that hash, and re-runs the payout engine. Evidence and its fingerprint sit in two different systems, so changing one without the other shows. The snapshot is written at the first replay. Without `ARCHIL_*` settings a local folder is used.
 
-**Coder.** The app runs in a hosted Coder workspace and is shared through Coder's port sharing, which is why a judge can open it without cloning. Coder Agents in that workspace wrote the dev-server proxy that puts frontend and backend behind one origin (`frontend/vite.config.ts`) and the reproduce steps ([docs/REPRODUCE.md](docs/REPRODUCE.md)), merged from branch `coder` after human review. API keys live in Coder Secrets and reach the workspace as environment variables; no key is in our public repo or in a file in the workspace.
+**Coder.** The app runs in a hosted Coder workspace and is shared through Coder's port sharing, which is why a judge can open it without cloning. Coder Agents in that workspace wrote the dev-server proxy that puts frontend and backend behind one origin (`frontend/vite.config.ts`) and the reproduce steps ([docs/REPRODUCE.md](docs/REPRODUCE.md)), merged from branch `coder` after human review. They also wrote the unique index that makes Atlas refuse a second payout row, with its tests, merged from branch `coder-2` after review. API keys live in Coder Secrets and reach the workspace as environment variables; no key is in our public repo or in a file in the workspace.
 
 ## Built with
 Besides the five above:
@@ -198,7 +198,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 3:20 PM ET._
+_Last updated 2026-12-05 3:25 PM ET._
 
 | Part | State |
 |---|---|
