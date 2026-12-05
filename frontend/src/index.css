@@ -2232,3 +2232,356 @@ code {
   border-color: var(--unproven);
   color: #04121f;
 }
+
+/* ---------- Solar: the deal as a system. Vault core, four layer rings, tranches as planets ---------- */
+.money-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: calc(var(--space) * 2);
+  align-items: stretch;
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.money-split > .money-bar {
+  margin-bottom: 0;
+}
+
+.solar {
+  --tx: 0deg;
+  --ty: 0deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(60% 70% at 50% 46%, rgba(31, 182, 255, 0.13), transparent 70%),
+    rgba(4, 10, 18, 0.7);
+  overflow: hidden;
+}
+
+.hero .solar {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+}
+
+.solar-stage {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  perspective: 1100px;
+}
+
+.hero .solar-stage {
+  min-height: 380px;
+}
+
+.solar-plane {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(84%, 440px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: rotateX(calc(62deg + var(--ty))) rotateZ(var(--tx));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease);
+}
+
+.solar-plane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(125, 249, 255, 0.34), transparent 22%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.solar.is-live .solar-plane::before {
+  opacity: 1;
+  animation: solar-turn 1.8s linear infinite;
+}
+
+.solar-ring,
+.solar-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.solar-ring {
+  border: 1px solid rgba(125, 249, 255, 0.2);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+
+.solar-ring.lit {
+  border-color: rgba(125, 249, 255, 0.75);
+  box-shadow: 0 0 22px rgba(31, 182, 255, 0.45), 0 0 22px rgba(31, 182, 255, 0.2) inset;
+}
+
+.solar-ring.hot {
+  border-color: #fff;
+  border-width: 2px;
+  box-shadow: 0 0 30px rgba(125, 249, 255, 0.8), 0 0 30px rgba(125, 249, 255, 0.35) inset;
+}
+
+.solar.is-live .solar-ring {
+  animation: solar-pulse 1.4s ease-in-out infinite;
+}
+
+.solar.is-live .solar-ring:nth-child(2) { animation-delay: 0.2s; }
+.solar.is-live .solar-ring:nth-child(3) { animation-delay: 0.4s; }
+.solar.is-live .solar-ring:nth-child(4) { animation-delay: 0.6s; }
+
+.solar-orbit {
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transition: width 1.4s var(--ease), height 1.4s var(--ease);
+}
+
+.solar-spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(var(--a));
+  animation: solar-spin var(--t) linear infinite;
+}
+
+.solar-anchor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(-1 * var(--a)));
+  animation: solar-unspin var(--t) linear infinite;
+}
+
+/* Held tranches stop where they were stopped; everything stops while you point at it. */
+.solar-orbit.contradicted .solar-spin,
+.solar-orbit.contradicted .solar-anchor,
+.solar-orbit.blocked .solar-spin,
+.solar-orbit.blocked .solar-anchor,
+.solar:hover .solar-spin,
+.solar:hover .solar-anchor {
+  animation-play-state: paused;
+}
+
+.planet {
+  --c: #8fa3b5;
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transform: rotateZ(calc(-1 * var(--tx))) rotateX(calc(-62deg - var(--ty)));
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.planet.released,
+.planet.ready { --c: #7df9ff; }
+.planet.confirmed { --c: var(--confirmed, #3ddc97); }
+.planet.unproven { --c: var(--unproven, #f5b84a); }
+.planet.contradicted,
+.planet.blocked { --c: var(--contradicted, #ff5d6c); }
+
+.planet-body {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff, var(--c) 46%, color-mix(in srgb, var(--c) 35%, #02060c) 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent), 0 0 18px color-mix(in srgb, var(--c) 75%, transparent);
+  transition: scale 0.25s var(--ease), box-shadow 0.25s;
+}
+
+.planet.ready .planet-body {
+  animation: solar-beat 1.2s ease-in-out infinite;
+}
+
+.planet.hot .planet-body,
+.planet:focus-visible .planet-body {
+  scale: 1.45;
+  box-shadow: 0 0 0 2px #fff, 0 0 30px var(--c);
+}
+
+.planet:focus-visible {
+  outline: none;
+}
+
+.planet-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--c);
+  background: rgba(2, 6, 12, 0.82);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.solar-core {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  translate: -50% -50%;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d9feff, #1fb6ff 55%, #063a66);
+  box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.7), 0 0 40px rgba(31, 182, 255, 0.75), 0 0 90px rgba(31, 182, 255, 0.35);
+  pointer-events: none;
+}
+
+.solar-core svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #02060c;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.solar-readout {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.solar-readout strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.solar-readout span,
+.solar-layers button {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.solar-layers {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+
+.solar-layers button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: help;
+  transition: color 0.2s, background 0.2s;
+}
+
+.solar-layers button::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.solar-layers li.lit button {
+  color: var(--water);
+}
+
+.solar-layers li.lit button::after {
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.solar-layers li.hot button,
+.solar-layers button:focus-visible {
+  color: #fff;
+  background: rgba(125, 249, 255, 0.12);
+  outline: none;
+}
+
+.solar-caption {
+  margin: 0;
+  padding: 10px 16px 12px;
+  min-height: 3.4em;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  background: rgba(2, 6, 12, 0.55);
+}
+
+@keyframes solar-spin {
+  to { transform: rotateZ(calc(var(--a) + 360deg)); }
+}
+
+@keyframes solar-unspin {
+  to { transform: rotateZ(calc(-1 * var(--a) - 360deg)); }
+}
+
+@keyframes solar-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes solar-pulse {
+  50% { border-color: rgba(125, 249, 255, 0.95); box-shadow: 0 0 26px rgba(31, 182, 255, 0.6); }
+}
+
+@keyframes solar-beat {
+  50% { scale: 1.3; }
+}
+
+@media (max-width: 900px) {
+  .money-split {
+    grid-template-columns: 1fr;
+  }
+
+  .hero .solar {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+  }
+}
+
+.solar-ring,
+.solar-plane::before {
+  pointer-events: none;
+}
+
+.solar-plane {
+  pointer-events: none;
+}

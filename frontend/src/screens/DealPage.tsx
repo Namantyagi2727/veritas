@@ -18,6 +18,7 @@ import {
   type TrancheState,
 } from '../components/DealVisuals'
 import { PayoutPanel } from '../components/PayoutPanel'
+import { Solar } from '../components/Solar'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
 import type {
@@ -280,6 +281,16 @@ export function DealPage({
     proposals?.find((p) => p.proposal.milestone_id === m.id)?.proposal.amount_usd ??
     shareAmount(deal, m)
 
+  // Rings cleared, from the outside in: boundary and engine once a check has run, the gate once
+  // a proposal has passed it, approval once something has been released.
+  const ringsLit = !checked
+    ? 0
+    : releasedUsd > 0
+      ? 4
+      : (proposals ?? []).some((p) => p.gate.passed)
+        ? 3
+        : 2
+
   async function runCheck() {
     setNotice(null)
     setRun('running')
@@ -346,9 +357,24 @@ export function DealPage({
 
       <Steps done={stage} running={run === 'running'} />
 
-      <MoneyBar deal={deal} releasedUsd={releasedUsd} awaitingUsd={awaitingUsd}>
-        <TrancheBar deal={deal} stateOf={trancheState} amountOf={trancheAmount} onSelect={showEvidence} />
-      </MoneyBar>
+      <div className="money-split">
+        <MoneyBar deal={deal} releasedUsd={releasedUsd} awaitingUsd={awaitingUsd}>
+          <TrancheBar deal={deal} stateOf={trancheState} amountOf={trancheAmount} onSelect={showEvidence} />
+        </MoneyBar>
+        <Solar
+          planets={deal.milestones.map((m) => ({
+            id: m.id,
+            name: m.description,
+            amountUsd: trancheAmount(m),
+            state: trancheState(m),
+          }))}
+          lit={ringsLit}
+          live={run === 'running'}
+          coreTop={usd(deal.total_amount_usd - releasedUsd)}
+          coreBottom="locked in the vault"
+          onPick={showEvidence}
+        />
+      </div>
 
       <section className="card run-card">
         <div className="run-line">
