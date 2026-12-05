@@ -79,7 +79,14 @@ export async function getDeals(): Promise<Loaded<DealView[]>> {
 }
 
 // What the backend says about itself (GET /health). Null in demo-data mode or when it is down.
-export type Health = { ok: boolean; live_mode: boolean; kill_switch: boolean; store: string }
+export type ServiceStatus = { id: string; label: string; live: boolean; detail: string }
+export type Health = {
+  ok: boolean
+  live_mode: boolean
+  kill_switch: boolean
+  store: string
+  services?: ServiceStatus[]
+}
 
 export async function getHealth(): Promise<Health | null> {
   if (!USE_API) return null

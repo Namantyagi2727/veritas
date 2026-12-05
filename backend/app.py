@@ -4,7 +4,9 @@ Run from the repo root: uvicorn backend.app:app --reload --port 8000
 """
 from __future__ import annotations
 
+import importlib.util
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -15,7 +17,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException
 
 from backend import audit, db, events, investigations
-from backend.agents.clients import live_mode
+from backend.agents.clients import GEMINI_MODEL, live_mode
 from backend.errors import ApiError
 from backend.firewall import api as firewall_api
 from backend.payout import api as payout_api
@@ -89,10 +91,30 @@ def deal_view(deal: dict) -> dict:
             "verdicts": payout_api.verdicts_for(deal["id"], wait=False)}
 
 
+def services() -> list[dict]:
+    """What each outside service is doing right now, for the status row on the screen.
+    Status only: never a key, a connection string or a full id."""
+    on_mongo = db.get_store().kind == "mongo"
+    disk = os.getenv("ARCHIL_DISK_ID", "")
+    on_archil = bool(os.getenv("ARCHIL_API_KEY") and disk) and importlib.util.find_spec("archil") is not None
+    search_live = live_mode() and bool(os.getenv("YOU_API_KEY"))
+    model_live = live_mode() and bool(os.getenv("GEMINI_API_KEY"))
+    return [
+        {"id": "mongodb", "label": "MongoDB Atlas", "live": on_mongo,
+         "detail": "connected" if on_mongo else "fallback: memory"},
+        {"id": "archil", "label": "Archil", "live": on_archil,
+         "detail": f"disk …{disk[-6:]}" if on_archil else "fallback: local folder"},
+        {"id": "youcom", "label": "You.com", "live": search_live,
+         "detail": "official domains only · " + ("live search" if search_live else "saved copy")},
+        {"id": "gemini", "label": "Gemini", "live": model_live,
+         "detail": f"extractor + skeptic · {GEMINI_MODEL}" + ("" if model_live else " · saved copy")},
+    ]
+
+
 @app.get("/health")
 def health(request: Request):
     return {"ok": True, "live_mode": live_mode(), "kill_switch": request.app.state.kill_switch,
-            "store": db.get_store().kind}
+            "store": db.get_store().kind, "services": services()}
 
 
 @app.get("/deals")

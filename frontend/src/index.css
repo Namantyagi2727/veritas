@@ -3245,3 +3245,44 @@ body::before {
 .hero-system .solar-stage {
   min-height: min(52vh, 480px);
 }
+
+/* Status row under the top bar: what each outside service is doing right now (GET /health). */
+.trust-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  margin: 0 0 calc(var(--space) * 3);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.trust-item strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.trust-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+
+.trust-item.live .trust-dot {
+  background: var(--confirmed);
+  opacity: 1;
+}
+
+.trust-item.warn .trust-dot {
+  background: var(--contradicted);
+  opacity: 1;
+}

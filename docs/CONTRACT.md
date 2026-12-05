@@ -106,7 +106,7 @@ Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 
 | Method + path | Owner | Request body | Returns |
 |---|---|---|---|
-| `GET /health` | Naman | | `{ok, live_mode, kill_switch, store}`; `store` is `"mongo"` or `"memory"` |
+| `GET /health` | Naman | | `{ok, live_mode, kill_switch, store, services}`; `store` is `"mongo"` or `"memory"`; `services` is `[{id, label, live, detail}]` for `mongodb`, `archil`, `youcom` and `gemini`: read-only status for the screen, never a key or a full id |
 | `GET /deals` | Naman | | `[DealView]` |
 | `GET /deals/{id}` | Naman | | `DealView` |
 | `POST /deals/{id}/investigate` | Naman | none | starts agents; `{started: true}` |

@@ -77,8 +77,32 @@ def assert_verdicts(verdicts):
 
 
 def test_health(client):
-    assert client.get("/health").json() == {
-        "ok": True, "live_mode": False, "kill_switch": False, "store": "memory"}
+    body = client.get("/health").json()
+    services = body.pop("services")
+    assert body == {"ok": True, "live_mode": False, "kill_switch": False, "store": "memory"}
+    assert [s["id"] for s in services] == ["mongodb", "archil", "youcom", "gemini"]
+    assert all(set(s) == {"id", "label", "live", "detail"} for s in services)
+    # nothing is live in the tests, and each one says what it falls back to
+    assert [s["live"] for s in services] == [False, False, False, False]
+    assert [s["detail"] for s in services] == [
+        "fallback: memory", "fallback: local folder", "official domains only · saved copy",
+        "extractor + skeptic · gemini-3.5-flash-lite · saved copy"]
+
+
+def test_health_shows_what_is_live_without_showing_secrets(client, monkeypatch):
+    monkeypatch.setenv("LIVE_MODE", "1")
+    monkeypatch.setenv("YOU_API_KEY", "you-secret-value")
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-secret-value")
+    monkeypatch.setenv("ARCHIL_API_KEY", "archil-secret-value")
+    monkeypatch.setenv("ARCHIL_DISK_ID", "dsk-0000000000abcdef")
+    response = client.get("/health")
+    by_id = {s["id"]: s for s in response.json()["services"]}
+    assert by_id["youcom"] == {"id": "youcom", "label": "You.com", "live": True,
+                               "detail": "official domains only · live search"}
+    assert by_id["gemini"]["live"] is True and "saved copy" not in by_id["gemini"]["detail"]
+    assert by_id["archil"]["detail"] in ("disk …abcdef", "fallback: local folder")  # needs the SDK too
+    for secret in ("you-secret-value", "gemini-secret-value", "archil-secret-value", "dsk-0000000000abcdef"):
+        assert secret not in response.text
 
 
 def test_health_reports_live_mode(client, monkeypatch):
