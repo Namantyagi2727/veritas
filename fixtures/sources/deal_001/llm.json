@@ -4,12 +4,12 @@
       {
         "milestone_id": "m1",
         "status": "met",
-        "quote": "\"overallStatus\": \"COMPLETED\""
+        "quote": "protocolSection.statusModule.overallStatus: COMPLETED"
       },
       {
         "milestone_id": "m2",
         "status": "not_met",
-        "quote": "\"pValue\": \"0.2441\""
+        "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
       }
     ]
   },
@@ -33,7 +33,7 @@
         "milestone_id": "m2",
         "source_id": "NCT05096221",
         "status": "not_met",
-        "quote": "\"pValue\": \"0.2441\""
+        "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
       }
     ]
   }

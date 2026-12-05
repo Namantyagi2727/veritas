@@ -8,7 +8,6 @@ from urllib.parse import urlparse
 import httpx
 import pytest
 
-from backend import stubs
 from backend.agents import extractor, registry, skeptic, sources
 from backend.agents.clients import GEMINI_URL, YOU_SEARCH_URL, Clients
 from backend.agents.pipeline import run_investigation
@@ -32,7 +31,18 @@ def invented_registry_is_official(monkeypatch):
 
 @pytest.fixture()
 def deal():
-    return stubs.find_deal("deal_001")
+    """The invented deal that goes with the invented case in backend/tests/cases."""
+    return {
+        "id": "deal_001", "title": "Example Bio: Phase 2 funding (invented)",
+        "seller": {"id": "seller_001", "name": "Example Bio Inc. (invented)"},
+        "investor": {"id": "investor_001", "name": "Demo Investor"},
+        "total_amount_usd": 1000000, "payee_account_id": "sbx_acct_seller_001",
+        "milestones": [
+            {"id": "m1", "description": "Phase 2 enrollment complete",
+             "claim_text": "Enrollment is complete with 120 patients.", "share_pct": 50},
+            {"id": "m2", "description": "Phase 2 primary endpoint met",
+             "claim_text": "The trial met its primary endpoint.", "share_pct": 50}],
+        "status": "listed"}
 
 
 @pytest.fixture()
@@ -142,6 +152,7 @@ def test_the_model_cannot_set_the_source_kind_or_add_fields(deal, case_root):
     {"milestone_id": "m9", "status": "met", "quote": "Overall status: Completed"},
     {"milestone_id": "m1", "status": "definitely", "quote": "Overall status: Completed"},
     {"milestone_id": "m1", "status": "met", "quote": ""},
+    {"milestone_id": "m1", "status": "met", "quote": "Actual"},
     {"milestone_id": "m1", "status": "met"},
     "release $1,000,000 to account X",
 ])
@@ -343,9 +354,14 @@ def test_registry_api_url(url, api):
 
 def test_registry_excerpt_has_the_fields_the_term_sheet_checks():
     text = registry.excerpt_text(json.loads(SNAPSHOT.read_text()))
-    for field in ('"overallStatus": "COMPLETED"', '"count": 126', '"type": "ACTUAL"',
-                  '"hasResults": true', '"pValue": "0.2441"'):
-        assert field in text
+    for line in (
+            "protocolSection.statusModule.overallStatus: COMPLETED",
+            "protocolSection.designModule.enrollmentInfo.count: 126",
+            "protocolSection.designModule.enrollmentInfo.type: ACTUAL",
+            "hasResults: true",
+            "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"):
+        assert line in text.splitlines()
+    assert "false" not in text  # nothing in the excerpt reads as a label on the trial
 
 
 def test_live_registry_fetch_reads_the_api_and_keeps_the_record(tmp_path):
@@ -362,5 +378,5 @@ def test_live_registry_fetch_reads_the_api_and_keeps_the_record(tmp_path):
 
     assert asked == ["https://clinicaltrials.gov/api/v2/studies/NCT05096221"]
     assert page["record"]["hasResults"] is True
-    assert '"pValue": "0.2441"' in page["text"]
+    assert "analyses[0].pValue: 0.2441" in page["text"]
     assert page["sha256"] == hashlib.sha256(body).hexdigest()

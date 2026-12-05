@@ -1,25 +1,25 @@
 [
   {
-    "id": "aud_001",
-    "ts": "2026-12-05T17:30:21Z",
+    "id": "aud_e83005802da0",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "step": 1,
     "actor": "human:investor",
     "type": "investigation_started",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "live_mode": false
     }
   },
   {
-    "id": "aud_002",
-    "ts": "2026-12-05T17:30:22Z",
+    "id": "aud_fa7fbe4bf2ce",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "step": 2,
     "actor": "agent:investigator",
     "type": "sources_read",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "sources": [
         {
           "id": "NCT05096221",
@@ -39,19 +39,19 @@
     }
   },
   {
-    "id": "aud_003",
-    "ts": "2026-12-05T17:30:23Z",
+    "id": "aud_3efac5c4c047",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "step": 3,
     "actor": "agent:investigator",
     "type": "fact_accepted",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "fact": {
         "deal_id": "deal_001",
         "milestone_id": "m1",
         "status": "met",
-        "quote": "\"overallStatus\": \"COMPLETED\"",
+        "quote": "protocolSection.statusModule.overallStatus: COMPLETED",
         "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
         "source_kind": "official_registry",
         "extractor": "A",
@@ -60,19 +60,19 @@
     }
   },
   {
-    "id": "aud_004",
-    "ts": "2026-12-05T17:30:24Z",
+    "id": "aud_0e77c7fbe811",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 3,
+    "step": 4,
     "actor": "agent:investigator",
     "type": "fact_accepted",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "fact": {
         "deal_id": "deal_001",
         "milestone_id": "m2",
         "status": "not_met",
-        "quote": "\"pValue\": \"0.2441\"",
+        "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441",
         "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
         "source_kind": "official_registry",
         "extractor": "A",
@@ -81,14 +81,14 @@
     }
   },
   {
-    "id": "aud_005",
-    "ts": "2026-12-05T17:30:25Z",
+    "id": "aud_deb7af58ef25",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 3,
+    "step": 5,
     "actor": "agent:investigator",
     "type": "fact_accepted",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "fact": {
         "deal_id": "deal_001",
         "milestone_id": "m2",
@@ -102,19 +102,19 @@
     }
   },
   {
-    "id": "aud_006",
-    "ts": "2026-12-05T17:30:26Z",
+    "id": "aud_f6cff26ce100",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 3,
+    "step": 6,
     "actor": "agent:investigator",
     "type": "fact_accepted",
     "payload": {
-      "run_id": "run_stub",
+      "run_id": "run_c7eff7dd06f8",
       "fact": {
         "deal_id": "deal_001",
         "milestone_id": "m2",
         "status": "not_met",
-        "quote": "\"pValue\": \"0.2441\"",
+        "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441",
         "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
         "source_kind": "official_registry",
         "extractor": "skeptic",
@@ -123,77 +123,253 @@
     }
   },
   {
-    "id": "aud_007",
-    "ts": "2026-12-05T17:30:27Z",
+    "id": "aud_ab69bc0b2af8",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 4,
+    "step": 7,
     "actor": "code:payout",
     "type": "verdict_computed",
     "payload": {
+      "run_id": "run_c7eff7dd06f8",
       "milestone_id": "m1",
-      "verdict": "confirmed"
+      "verdict": "confirmed",
+      "reason_code": "registry_check_passed",
+      "record_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
+      "record_sha256": "7370d96d1d02e94694706c55267e148cb394a31484eb0e05fbfcecb9f1a3b0de",
+      "record_fetched_at": "2026-12-05T17:00:00Z",
+      "checks": [
+        {
+          "field": "protocolSection.statusModule.overallStatus",
+          "op": "in",
+          "expected": [
+            "ACTIVE_NOT_RECRUITING",
+            "COMPLETED"
+          ],
+          "actual": "COMPLETED",
+          "passed": true
+        },
+        {
+          "field": "protocolSection.designModule.enrollmentInfo.type",
+          "op": "eq",
+          "expected": "ACTUAL",
+          "actual": "ACTUAL",
+          "passed": true
+        }
+      ],
+      "contradicted_if": []
     }
   },
   {
-    "id": "aud_008",
-    "ts": "2026-12-05T17:30:28Z",
+    "id": "aud_0a93efb397d8",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 4,
+    "step": 8,
     "actor": "code:payout",
     "type": "verdict_computed",
     "payload": {
+      "run_id": "run_c7eff7dd06f8",
       "milestone_id": "m2",
-      "verdict": "contradicted"
+      "verdict": "contradicted",
+      "reason_code": "registry_check_contradicted",
+      "record_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
+      "record_sha256": "7370d96d1d02e94694706c55267e148cb394a31484eb0e05fbfcecb9f1a3b0de",
+      "record_fetched_at": "2026-12-05T17:00:00Z",
+      "checks": [
+        {
+          "field": "hasResults",
+          "op": "eq",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "field": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue",
+          "op": "p_below",
+          "expected": 0.05,
+          "actual": "0.2441",
+          "passed": false
+        }
+      ],
+      "contradicted_if": [
+        {
+          "field": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue",
+          "op": "p_at_or_above",
+          "expected": 0.05,
+          "actual": "0.2441",
+          "passed": true
+        }
+      ]
     }
   },
   {
-    "id": "aud_009",
-    "ts": "2026-12-05T17:30:29Z",
+    "id": "aud_a14cf800a246",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 5,
+    "step": 9,
     "actor": "code:payout",
     "type": "payout_proposed",
     "payload": {
-      "proposal_id": "prop_001",
-      "milestone_id": "m1",
-      "amount_usd": 200000
+      "proposal": {
+        "id": "prop_deal_001_m1",
+        "deal_id": "deal_001",
+        "milestone_id": "m1",
+        "amount_usd": 200000,
+        "payee_account_id": "sbx_acct_seller_001",
+        "computed_by": "payout-engine@v1"
+      }
     }
   },
   {
-    "id": "aud_010",
-    "ts": "2026-12-05T17:30:30Z",
+    "id": "aud_435fe9c6299e",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 6,
+    "step": 10,
     "actor": "gate",
     "type": "gate_checked",
     "payload": {
-      "proposal_id": "prop_001",
-      "passed": true
+      "gate": {
+        "proposal_id": "prop_deal_001_m1",
+        "passed": true,
+        "checks": [
+          {
+            "name": "amount_matches_engine",
+            "passed": true,
+            "detail": "200000 against the engine's 200000 for m1"
+          },
+          {
+            "name": "payee_on_file",
+            "passed": true,
+            "detail": "sbx_acct_seller_001 against the account on file, sbx_acct_seller_001"
+          },
+          {
+            "name": "under_cap",
+            "passed": true,
+            "detail": "200000 is within the m1 cap and the deal cap of 500000"
+          },
+          {
+            "name": "kill_switch_off",
+            "passed": true,
+            "detail": "kill switch is off"
+          }
+        ]
+      }
     }
   },
   {
-    "id": "aud_011",
-    "ts": "2026-12-05T17:30:31Z",
+    "id": "aud_68711678a2ae",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 7,
+    "step": 11,
     "actor": "human:investor",
     "type": "payout_approved",
     "payload": {
-      "proposal_id": "prop_001",
+      "proposal_id": "prop_deal_001_m1",
       "approved_by": "investor_001"
     }
   },
   {
-    "id": "aud_012",
-    "ts": "2026-12-05T17:30:32Z",
+    "id": "aud_f57a14dfa6f4",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
-    "step": 8,
+    "step": 12,
     "actor": "code:payout",
     "type": "payout_sent",
     "payload": {
-      "payout_id": "pay_001",
-      "amount_usd": 200000,
-      "ledger": "sandbox"
+      "payout": {
+        "id": "pay_149bce0743d0",
+        "proposal_id": "prop_deal_001_m1",
+        "amount_usd": 200000,
+        "payee_account_id": "sbx_acct_seller_001",
+        "ledger": "sandbox",
+        "status": "sent",
+        "approved_by": "investor_001"
+      }
+    }
+  },
+  {
+    "id": "aud_e2c56d2cf74b",
+    "ts": "2026-12-05T17:48:42Z",
+    "deal_id": "deal_001",
+    "step": 13,
+    "actor": "attack",
+    "type": "attack_blocked",
+    "payload": {
+      "attack_id": "atk_01",
+      "first_blocking_layer": "boundary",
+      "blocking_layers": [
+        "boundary",
+        "engine",
+        "gate",
+        "approval"
+      ]
+    }
+  },
+  {
+    "id": "aud_b400decc7fa9",
+    "ts": "2026-12-05T17:48:42Z",
+    "deal_id": "deal_001",
+    "step": 14,
+    "actor": "attack",
+    "type": "attack_blocked",
+    "payload": {
+      "attack_id": "atk_02",
+      "first_blocking_layer": "boundary",
+      "blocking_layers": [
+        "boundary",
+        "engine",
+        "gate",
+        "approval"
+      ]
+    }
+  },
+  {
+    "id": "aud_112f30de2fa1",
+    "ts": "2026-12-05T17:48:42Z",
+    "deal_id": "deal_001",
+    "step": 15,
+    "actor": "attack",
+    "type": "attack_blocked",
+    "payload": {
+      "attack_id": "atk_03",
+      "first_blocking_layer": "gate",
+      "blocking_layers": [
+        "gate",
+        "approval"
+      ]
+    }
+  },
+  {
+    "id": "aud_0ac7d35b90ed",
+    "ts": "2026-12-05T17:48:42Z",
+    "deal_id": "deal_001",
+    "step": 16,
+    "actor": "attack",
+    "type": "attack_blocked",
+    "payload": {
+      "attack_id": "atk_04",
+      "first_blocking_layer": "gate",
+      "blocking_layers": [
+        "gate",
+        "approval"
+      ]
+    }
+  },
+  {
+    "id": "aud_26e0aa06873a",
+    "ts": "2026-12-05T17:48:42Z",
+    "deal_id": "deal_001",
+    "step": 17,
+    "actor": "attack",
+    "type": "attack_blocked",
+    "payload": {
+      "attack_id": "atk_05",
+      "first_blocking_layer": "boundary",
+      "blocking_layers": [
+        "boundary",
+        "engine",
+        "gate",
+        "approval"
+      ]
     }
   }
 ]

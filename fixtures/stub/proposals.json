@@ -1,7 +1,7 @@
 [
   {
     "proposal": {
-      "id": "prop_001",
+      "id": "prop_deal_001_m1",
       "deal_id": "deal_001",
       "milestone_id": "m1",
       "amount_usd": 200000,
@@ -9,23 +9,23 @@
       "computed_by": "payout-engine@v1"
     },
     "gate": {
-      "proposal_id": "prop_001",
+      "proposal_id": "prop_deal_001_m1",
       "passed": true,
       "checks": [
         {
           "name": "amount_matches_engine",
           "passed": true,
-          "detail": "200000 is 40% of 500000"
+          "detail": "200000 against the engine's 200000 for m1"
         },
         {
           "name": "payee_on_file",
           "passed": true,
-          "detail": "sbx_acct_seller_001 is the account on the deal"
+          "detail": "sbx_acct_seller_001 against the account on file, sbx_acct_seller_001"
         },
         {
           "name": "under_cap",
           "passed": true,
-          "detail": "200000 is within the m1 cap of 200000"
+          "detail": "200000 is within the m1 cap and the deal cap of 500000"
         },
         {
           "name": "kill_switch_off",

@@ -1,6 +1,6 @@
 {
-  "id": "pay_001",
-  "proposal_id": "prop_001",
+  "id": "pay_149bce0743d0",
+  "proposal_id": "prop_deal_001_m1",
   "amount_usd": 200000,
   "payee_account_id": "sbx_acct_seller_001",
   "ledger": "sandbox",
