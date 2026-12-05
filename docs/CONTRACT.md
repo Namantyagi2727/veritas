@@ -203,6 +203,7 @@ as JSON. For typed input the `attack_id` is `custom`. An attack never changes th
 | `payout_blocked` | `gate` | `proposal_id`, the failed `gate` result |
 | `attack_blocked`, `attack_passed` | `attack` | `attack_id`, `first_blocking_layer`, `blocking_layers` |
 | `replay_checked` | `code:payout` | `run_id`, `evidence` (store, disk id, sha256), `matches_original`, `proposal_ids` |
+| `kill_switch_changed` | `human:investor` | `on` (true or false); written to every deal's log each time the switch flips |
 
 ## Backend wiring
 - Run from the repo root: `uvicorn backend.app:app --reload --port 8000`. CORS allows

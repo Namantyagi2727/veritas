@@ -87,7 +87,7 @@ def get_evidence_store():
     if key and disk:
         try:
             return ArchilStore(disk, key, os.environ.get("ARCHIL_REGION", "aws-us-east-1"))
-        except ImportError:
+        except Exception:  # no SDK, or a bad key, disk id or region: use the local folder
             pass
     return LocalStore()
 

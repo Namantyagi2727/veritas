@@ -31,6 +31,8 @@ class AttackBody(BaseModel):
 @router.post("/killswitch")
 def killswitch(body: KillSwitchBody, request: Request):
     request.app.state.kill_switch = body.on
+    for deal in investigations.list_deals():  # the switch covers every deal, so each log records it
+        audit.append(deal["id"], "human:investor", "kill_switch_changed", {"on": body.on})
     return {"kill_switch": body.on}
 
 

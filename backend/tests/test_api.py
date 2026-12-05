@@ -581,3 +581,13 @@ def test_a_server_error_is_still_readable_by_the_browser(client, monkeypatch):
     response = client.get("/deals", headers={"Origin": "http://localhost:5173"})
     assert_error(response, 500, "internal")
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_flipping_the_kill_switch_is_written_to_the_audit_log(client):
+    client.post("/killswitch", json={"on": True})
+    client.post("/killswitch", json={"on": False})
+    log = client.get("/audit", params={"deal_id": "deal_001"}).json()
+    flips = [e for e in log if e["type"] == "kill_switch_changed"]
+    assert [e["payload"] for e in flips] == [{"on": True}, {"on": False}]
+    assert all(e["actor"] == "human:investor" and set(e) == AUDIT_KEYS for e in flips)
+    assert [e["step"] for e in log] == list(range(1, len(log) + 1))

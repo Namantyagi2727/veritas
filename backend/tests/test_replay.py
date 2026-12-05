@@ -115,3 +115,15 @@ def test_the_backend_does_not_import_archil_until_it_is_configured():
             "assert replay.get_evidence_store().kind == 'local'; print('ok')")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert out.stdout.strip().endswith("ok"), out.stderr
+
+
+def test_a_bad_archil_key_or_disk_falls_back_to_local(monkeypatch):
+    import sys
+    import types
+
+    def refuse(**kwargs):
+        raise RuntimeError("401 from the service: secret detail")
+    monkeypatch.setitem(sys.modules, "archil", types.SimpleNamespace(configure=refuse, get_disk=lambda disk_id: None))
+    monkeypatch.setenv("ARCHIL_API_KEY", "wrong")
+    monkeypatch.setenv("ARCHIL_DISK_ID", "dsk-test")
+    assert replay.__dict__["_real_get_evidence_store"]().kind == "local"
