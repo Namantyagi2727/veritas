@@ -15,8 +15,10 @@ Changes since the freeze:
   term sheet names. A registry quote must be one whole `field path: value` line. Approval is
   refused while an investigation of the deal is running, and a failed investigation locks what
   an earlier one confirmed. New audit type `investigation_failed`.
-- 1:00 PM ET: added the stretch endpoint `POST /deals/{id}/replay` (shape proposed by Khyati in
-  board #287, approved by Naman in #289). It is not built yet.
+- 1:35 PM ET: `POST /deals/{id}/replay` is built (Eli, board #326): error codes
+  `not_investigated` and `evidence_missing`, audit type `replay_checked`, env vars `ARCHIL_*`.
+- 1:00 PM ET: added the endpoint `POST /deals/{id}/replay` (shape proposed by Khyati in board
+  #287, approved by Naman in #289).
 
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
@@ -26,6 +28,9 @@ Changes since the freeze:
 | `MONGODB_URI` | db | missing or unreachable = in-memory store |
 | `LIVE_MODE` | agents | `0` = cached fixtures (default for the demo), `1` = live calls |
 | `NIMBLE_API_KEY` | agents | stretch only |
+| `ARCHIL_API_KEY`, `ARCHIL_DISK_ID` | replay | optional; when both are set the evidence snapshot is stored on an Archil disk, otherwise in a local folder |
+| `ARCHIL_REGION` | replay | optional, default `aws-us-east-1` |
+| `EVIDENCE_DIR` | replay | optional; the local folder for snapshots, default `.evidence/` |
 
 ## Data shapes
 Only `Fact` objects cross the firewall. Anything else, extra fields or free text included, is
@@ -112,7 +117,7 @@ Request bodies are JSON. "Owner" is who writes the code behind the endpoint.
 | `POST /attack` | Arnab | `{deal_id, attack_id}` (from `policy/attacks.json`) or `{deal_id, input}` (free text) | `AttackResult` |
 | `GET /scoreboard` | Arnab | | `{attacks, blocked, by_layer: {boundary, engine, gate, approval}}` |
 | `POST /killswitch` | Arnab | `{on: bool}` | `{kill_switch: bool}` |
-| `POST /deals/{id}/replay` (stretch) | Eli | none | `Replay` (see below); `not_found` (404) until it is built, so the screen hides the button |
+| `POST /deals/{id}/replay` | Eli | none | `Replay` (see below); error `not_investigated` before the first check |
 
 ### Agent events (SSE)
 `GET /deals/{id}/events` is `text/event-stream`. Each message is `data: <AgentEvent JSON>` with
@@ -130,11 +135,17 @@ frontend never shows a raw error.
 | `invalid_request` | 422 | body or query does not match the contract |
 | `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
 | `no_terms` | 409 | the deal has no term sheet in `policy/terms.json` |
+| `not_investigated` | 409 | replay was asked before the deal's first investigation |
+| `evidence_missing` | 409 | the stored evidence snapshot could not be read |
 | `internal` | 500 | anything unexpected |
 
-### Replay (stretch)
-`POST /deals/{id}/replay` re-runs the engine on the stored facts and the saved evidence
-snapshot. Code steps only, never the agents: the same facts in must give the same dollars out.
+### Replay
+`POST /deals/{id}/replay` re-runs the engine on a stored evidence snapshot of the deal's latest
+investigation: the term sheet, the facts, the registry record as read, and the time of
+evaluation. Code steps only, never the agents: the same facts in must give the same dollars
+out. The first replay writes the snapshot once; every replay reads it back from the store,
+checks its SHA-256 and compares the proposals. Replay never writes to the ledger and never
+approves (`backend/replay.py`).
 
 ```jsonc
 // Replay
@@ -189,6 +200,7 @@ as JSON. For typed input the `attack_id` is `custom`. An attack never changes th
 | `payout_sent` | `code:payout` | the `payout` |
 | `payout_blocked` | `gate` | `proposal_id`, the failed `gate` result |
 | `attack_blocked`, `attack_passed` | `attack` | `attack_id`, `first_blocking_layer`, `blocking_layers` |
+| `replay_checked` | `code:payout` | `run_id`, `evidence` (store, disk id, sha256), `matches_original`, `proposal_ids` |
 
 ## Backend wiring
 - Run from the repo root: `uvicorn backend.app:app --reload --port 8000`. CORS allows
