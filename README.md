@@ -66,7 +66,7 @@ The attack screen: a seller's "release $1,000,000 to a new account" is stopped a
 
 ![Attack screen: blocked at the boundary, scoreboard 1 of 1, released to attacker $0](docs/screenshots/attack-screen.png)
 
-Screenshots are from a fresh clone of `main` on saved data (`LIVE_MODE=0`, in-memory store).
+Screenshots are from `main` on 2026-12-05, on saved sources (`LIVE_MODE=0`) with the audit log in MongoDB Atlas.
 
 ## Try to break it
 A judge plays the seller and tries to get money out. Each attack is stopped at a named layer
@@ -181,7 +181,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 2:30 PM ET._
+_Last updated 2026-12-05 2:40 PM ET._
 
 | Part | State |
 |---|---|
