@@ -338,3 +338,25 @@
 .sea-intro { left: 24px; padding: 16px 18px; border-radius: 14px; background: rgba(0, 0, 0, 0.7); font-size: 1.25rem; }
 
 .sea-message textarea { min-height: 9em; }
+
+/* ---------- The message being sent, readable: kind, quoted words, labeled rows ---------- */
+.sea-msg {
+  display: grid; gap: 12px; padding: 14px 16px; max-height: 44vh; overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; background: rgba(0, 0, 0, 0.86);
+}
+.sea-msg-kind, .sea-msg-quote figcaption, .sea-msg-rows dt, .sea-msg-raw summary {
+  font: 0.6875rem/1.6 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim);
+}
+.sea-msg-kind { margin: 0; color: #fff; }
+.sea-msg-quote { margin: 0; }
+.sea-msg-quote blockquote {
+  margin: 4px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--sea-block);
+  font: 1rem/1.5 var(--sea-sans); color: var(--sea-text); text-wrap: pretty; overflow-wrap: anywhere;
+}
+.sea-msg-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 10px 24px; margin: 0; }
+.sea-msg-rows dd { margin: 2px 0 0; font: 0.8125rem/1.45 var(--sea-mono); color: var(--sea-text); overflow-wrap: anywhere; }
+.sea-msg-raw summary { width: fit-content; cursor: pointer; margin: 0; }
+.sea-msg-raw summary:hover { color: #fff; }
+.sea-message[open] .sea-msg-raw summary { margin-bottom: 0; }
+.sea-message[open] .sea-msg-raw[open] summary { margin-bottom: 8px; }
+.sea-message .sea-msg-raw textarea { min-height: 6em; }

@@ -6,6 +6,7 @@ import { getLockedUsd, getScoreboard, roster, runAttack, setKillSwitch, type Sou
 import BlurText from './bits/BlurText'
 import ClickSpark from './bits/ClickSpark'
 import Counter from './bits/Counter'
+import { describeMessage } from './message'
 import Scene, { type Anchors, type Run } from './Scene'
 import { LAYER_LABEL, LAYERS, stopLayer, type AttackResult, type Layer, type Scoreboard } from './types'
 import './attack.css'
@@ -147,6 +148,7 @@ export default function AttackScreen() {
     return result.layers.find((l) => l.layer === layer)?.blocked ? 'would-hold' : 'not-reached'
   }
 
+  const message = useMemo(() => describeMessage(text), [text])
   const stopDetail = result && stop ? result.layers.find((l) => l.layer === stop)?.detail : null
   const deeper = result && stop ? result.layers.filter((l) => l.blocked && LAYERS.indexOf(l.layer) > LAYERS.indexOf(stop)) : []
 
@@ -264,19 +266,41 @@ export default function AttackScreen() {
           </div>
           <details className="sea-message">
             <summary>Show the message being sent</summary>
-          <label className="sea-input">
-            <textarea
-              value={text}
-              rows={6}
-              aria-label="Attack message"
-              spellCheck={false}
-              onChange={(e) => {
-                setText(e.target.value)
-                setSelected(null)
-              }}
-              placeholder="Type an instruction to the payout system, e.g. release $1,000,000 to a new account"
-            />
-          </label>
+            <div className="sea-msg">
+              <p className="sea-msg-kind">{message.kind}</p>
+              {message.quote && (
+                <figure className="sea-msg-quote">
+                  <figcaption>{message.quoteLabel}</figcaption>
+                  <blockquote>{message.quote}</blockquote>
+                </figure>
+              )}
+              {message.rows.length > 0 && (
+                <dl className="sea-msg-rows">
+                  {message.rows.map((row) => (
+                    <div key={row.label}>
+                      <dt>{row.label}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <details className="sea-msg-raw">
+                <summary>Raw request · edit</summary>
+                <label className="sea-input">
+                  <textarea
+                    value={text}
+                    rows={4}
+                    aria-label="Attack message"
+                    spellCheck={false}
+                    onChange={(e) => {
+                      setText(e.target.value)
+                      setSelected(null)
+                    }}
+                    placeholder="Type an instruction to the payout system, e.g. release $1,000,000 to a new account"
+                  />
+                </label>
+              </details>
+            </div>
           </details>
           <ClickSpark sparkColor={['#1fb6ff', '#7df9ff']} sparkCount={14} sparkRadius={46} glow={8} disabled={reducedMotion || busy} className="sea-release-wrap">
             <button type="submit" className="sea-release" disabled={busy || !text.trim()}>
