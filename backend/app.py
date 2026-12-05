@@ -19,6 +19,7 @@ from backend.agents.clients import live_mode
 from backend.errors import ApiError
 from backend.firewall import api as firewall_api
 from backend.payout import api as payout_api
+from backend import replay as replay_api
 
 load_dotenv()  # values from .env; variables that are already set win
 
@@ -124,3 +125,4 @@ def audit_log(deal_id: str | None = None):
 
 app.include_router(payout_api.router)    # verdicts, proposals, approval
 app.include_router(firewall_api.router)  # kill switch, attacks, scoreboard
+app.include_router(replay_api.router)    # replay on the stored evidence snapshot (stretch)

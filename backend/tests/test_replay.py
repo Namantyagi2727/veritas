@@ -1,0 +1,58 @@
+"""Replay: the engine re-run on the stored evidence snapshot gives the same dollars."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend import audit, db, events, replay
+from backend.app import app
+from backend.payout import api as payout_api
+from backend.tests.test_api import M1_PROPOSAL, NOW, investigate
+
+
+@pytest.fixture()
+def client(monkeypatch, tmp_path):
+    monkeypatch.setattr(events, "EVENT_DELAY_S", 0)
+    monkeypatch.setattr(events, "POLL_S", 0.01)
+    monkeypatch.setattr(db, "_store", db.MemoryStore())
+    monkeypatch.setattr(payout_api, "now", lambda: NOW)
+    monkeypatch.setattr(replay, "get_evidence_store", lambda: replay.LocalStore(tmp_path))
+    events._runs.clear()
+    app.state.kill_switch = False
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def test_replay_before_any_check_is_refused(client):
+    r = client.post("/deals/deal_001/replay")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "not_investigated"
+
+
+def test_unknown_deal_is_not_found(client):
+    assert client.post("/deals/nope/replay").status_code == 404
+
+
+def test_replay_gives_the_same_dollars_from_the_stored_snapshot(client, tmp_path):
+    investigate(client)
+    client.get("/deals/deal_001/verdicts")
+    first = client.post("/deals/deal_001/replay").json()
+    assert set(first) == {"deal_id", "evidence", "proposals", "matches_original"}
+    assert first["evidence"]["store"] == "local" and len(first["evidence"]["sha256"]) == 64
+    assert first["proposals"] == [M1_PROPOSAL] and first["matches_original"] is True
+    again = client.post("/deals/deal_001/replay").json()
+    assert again == first                                     # same snapshot, same hash, same dollars
+    stored = list(tmp_path.rglob("*.json"))
+    assert len(stored) == 1                                   # written once
+    events_ = [e for e in audit.events_for("deal_001") if e["type"] == "replay_checked"]
+    assert len(events_) == 2 and events_[-1]["payload"]["matches_original"] is True
+
+
+def test_a_changed_snapshot_does_not_match(client, tmp_path):
+    investigate(client)
+    client.post("/deals/deal_001/replay")
+    path = next(tmp_path.rglob("*.json"))
+    snap = json.loads(path.read_bytes())
+    snap["terms"]["milestones"][0]["share_pct"] = 10          # someone edits the stored terms
+    path.write_bytes(replay.canonical(snap))
+    r = client.post("/deals/deal_001/replay").json()
+    assert r["matches_original"] is False
+    assert r["proposals"][0]["amount_usd"] == 50000           # the edit changes the dollars, and it shows
