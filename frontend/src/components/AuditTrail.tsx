@@ -14,9 +14,10 @@ const STAGES: { label: string; types: string[] }[] = [
   { label: 'Investor approved', types: ['payout_approved'] },
   { label: 'Payout sent to the sandbox ledger', types: ['payout_sent'] },
   { label: 'Attack attempts', types: ['attack_blocked', 'attack_passed'] },
+  { label: 'Kill switch', types: ['kill_switch_changed'] },
 ]
 
-const KEPT = new Set(['Investor approved', 'Payout sent to the sandbox ledger', 'Attack attempts'])
+const KEPT = new Set(['Investor approved', 'Payout sent to the sandbox ledger', 'Attack attempts', 'Kill switch'])
 
 const ACTOR_LABEL: Record<string, string> = {
   'human:investor': 'Investor',
@@ -76,6 +77,8 @@ function describe(event: AuditEvent, name: (milestoneId: unknown) => string, per
     }
     case 'attack_blocked':
       return join(str(p.attack_id), `blocked first at the ${words(p.first_blocking_layer)} layer`)
+    case 'kill_switch_changed':
+      return p.on ? 'Turned on: nothing can be released.' : 'Turned off.'
     case 'attack_passed':
       return join(str(p.attack_id), 'not blocked')
     default:
