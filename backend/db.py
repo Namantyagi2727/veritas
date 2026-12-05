@@ -10,7 +10,12 @@ from copy import deepcopy
 
 log = logging.getLogger("veritas.db")
 
-DB_NAME = "veritas"
+
+
+def db_name() -> str:
+    """The MongoDB database to use. MONGODB_DB lets a demo or a second environment keep its own
+    data on the same cluster."""
+    return os.getenv("MONGODB_DB") or "veritas"
 
 
 class MemoryStore:
@@ -39,7 +44,8 @@ class MongoStore:
 
         self._client = MongoClient(uri, serverSelectionTimeoutMS=timeout_ms)
         self._client.admin.command("ping")  # fail now, not on the first request
-        self._db = self._client[DB_NAME]
+        self.name = db_name()
+        self._db = self._client[self.name]
 
     def insert(self, collection: str, doc: dict) -> None:
         self._db[collection].insert_one(deepcopy(doc))  # insert_one adds _id to what it is given
@@ -48,7 +54,7 @@ class MongoStore:
         return list(self._db[collection].find(query or {}, {"_id": 0}))
 
     def clear(self) -> None:
-        self._client.drop_database(DB_NAME)
+        self._client.drop_database(self.name)
 
 
 def connect(uri: str | None = None, timeout_ms: int = 3000) -> MemoryStore | MongoStore:

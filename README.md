@@ -99,6 +99,7 @@ The code reads the term sheet and never hard-codes it.
 | **You.com** Search API | Finding related sources for each claim |
 | **MongoDB** | Deals, facts, sources and the append-only audit log (in-memory fallback when no `MONGODB_URI` is set) |
 | **Archil** | Stores the evidence snapshot for replay: replay reads it back, checks its SHA-256 and re-runs the payout engine (a local folder is used when `ARCHIL_*` is not set) |
+| **Coder** | Developed and run in a workspace on the event's hosted Coder deployment. The dev-server proxy that lets the app work through Coder's port forwarding and the steps in [docs/REPRODUCE.md](docs/REPRODUCE.md) were written and checked in that workspace with Coder Agents |
 | ClinicalTrials.gov API v2 | The official trial record |
 | Python, FastAPI, pytest | Backend, engine, firewall, tests |
 | React, TypeScript, Vite | Investor screen |
@@ -119,6 +120,10 @@ python policy/check_e2e.py --write   # in a second terminal: checks the running 
 ```bash
 cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
+
+Step by step, including how to run it in a Coder workspace: [docs/REPRODUCE.md](docs/REPRODUCE.md).
+The frontend calls the backend through the dev server's proxy, so the browser needs one
+address only (port 5173).
 
 `LIVE_MODE=0` (the default) replays saved registry data and saved model answers, so the demo
 never depends on a live call. `LIVE_MODE=1` calls Gemini, You.com and ClinicalTrials.gov live,
@@ -145,7 +150,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 1:40 PM ET._
+_Last updated 2026-12-05 2:10 PM ET._
 
 | Part | State |
 |---|---|
@@ -161,8 +166,8 @@ _Last updated 2026-12-05 1:40 PM ET._
 | Attack screen and scoreboard, audit trail on the deal page | ✅ on `main` |
 | Money-path code review (timing, stale records, wrong-trial records, odd attack input) | ✅ findings fixed, each with a test |
 | Replay of a payout from a stored evidence snapshot | ✅ on `main`; the snapshot is stored on an Archil disk when `ARCHIL_*` is set, otherwise in a local folder |
-| You.com live search | ⏳ built and tested against a fake network; not yet run live (saved results are used) |
-| MongoDB Atlas connection | ⏳ built; not yet run against a real database |
+| You.com live search | ✅ run live: the search and a full live investigation returned the same verdict inputs as the saved data; the demo replays saved results |
+| MongoDB Atlas | ✅ the store was run against the Atlas cluster: writes, ordered reads, data kept across a reconnect, reset |
 
 ## Team
 Naman Tyagi · Arnab · Khyati Thapliyal · Eli Fayerman

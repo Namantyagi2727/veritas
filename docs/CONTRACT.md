@@ -26,6 +26,7 @@ Changes since the freeze:
 | `GEMINI_API_KEY` | agents | |
 | `YOU_API_KEY` | agents | You.com search |
 | `MONGODB_URI` | db | missing or unreachable = in-memory store |
+| `MONGODB_DB` | db | optional database name, default `veritas`; a demo or a second environment sets its own so they do not share data |
 | `LIVE_MODE` | agents | `0` = cached fixtures (default for the demo), `1` = live calls |
 | `NIMBLE_API_KEY` | agents | stretch only |
 | `ARCHIL_API_KEY`, `ARCHIL_DISK_ID` | replay | optional; when both are set the evidence snapshot is stored on an Archil disk, otherwise in a local folder |

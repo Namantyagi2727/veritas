@@ -16,7 +16,7 @@ By default the app reads sample data from `../fixtures/stub/`. To use the backen
 VITE_USE_API=1
 ```
 
-`VITE_API_BASE` changes the backend address. `npm run build` type-checks and builds.
+The app calls the backend on its own origin and the dev server proxies it to `http://127.0.0.1:8000` (`VITE_PROXY_TARGET` changes that). `VITE_API_BASE` bypasses the proxy and calls another address directly. See `docs/REPRODUCE.md`. `npm run build` type-checks and builds.
 
 ## Screens
 
