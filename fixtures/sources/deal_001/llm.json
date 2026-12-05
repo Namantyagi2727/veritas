@@ -1,0 +1,19 @@
+{
+  "extractor_a:registry": {
+    "findings": [
+      { "milestone_id": "m1", "status": "met", "quote": "Enrollment: 120 participants (Actual)" },
+      { "milestone_id": "m2", "status": "unknown", "quote": "Study results: No results posted" }
+    ]
+  },
+  "extractor_a:press_release": {
+    "findings": [
+      { "milestone_id": "m1", "status": "met", "quote": "enrollment is complete with 120 patients" },
+      { "milestone_id": "m2", "status": "met", "quote": "We are pleased to report that the trial met its primary endpoint." }
+    ]
+  },
+  "skeptic": {
+    "challenges": [
+      { "milestone_id": "m2", "source_id": "registry", "status": "unknown", "quote": "Study results: No results posted" }
+    ]
+  }
+}
