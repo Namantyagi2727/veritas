@@ -8,7 +8,7 @@ const short = (hash: string) => (hash.length > 12 ? `${hash.slice(0, 12)}…` : 
 // Replay re-runs the payout code (never the agents) on the stored evidence:
 // same facts in, same dollars out. The endpoint is a stretch feature, so the
 // control removes itself when the server doesn't have it.
-export function Replay({ dealId }: { dealId: string }) {
+export function Replay({ dealId, name }: { dealId: string; name: (milestoneId: string) => string }) {
   const [state, setState] = useState<'idle' | 'running' | 'missing'>('idle')
   const [result, setResult] = useState<ReplayResult | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -57,7 +57,7 @@ export function Replay({ dealId }: { dealId: string }) {
             </span>{' '}
             Replay releases <span className="amount">{usd(total)}</span>
             {result.proposals.length > 0 &&
-              ` (${result.proposals.map((p) => `${p.milestone_id}: ${usd(p.amount_usd)}`).join(', ')})`}
+              ` (${result.proposals.map((p) => `${name(p.milestone_id)}: ${usd(p.amount_usd)}`).join(', ')})`}
             .
           </p>
           <p className="quiet">
