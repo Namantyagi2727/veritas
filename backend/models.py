@@ -159,7 +159,7 @@ class AuditEvent(Strict):
     id: Id
     ts: Timestamp
     deal_id: Id
-    step: Annotated[int, Field(ge=1, le=9)]
+    step: Annotated[int, Field(ge=1)]  # running number per deal (1, 2, 3, ...)
     actor: AuditActor
     type: Id
     payload: dict[str, Any] = Field(default_factory=dict)
