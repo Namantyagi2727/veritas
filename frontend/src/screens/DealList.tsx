@@ -6,7 +6,28 @@ export function DealList({ deals, onOpen }: { deals: DealView[]; onOpen: (id: st
   if (deals.length === 0) return <p className="quiet">No deals are listed yet.</p>
   return (
     <section>
-      <h2 className="eyebrow">Verified deals</h2>
+      <div className="hero">
+        <h1>Funding moves when the record proves it.</h1>
+        <p>
+          Veritas holds an investor's staged funding and releases each tranche only when the milestone is proven
+          from the official record.
+        </p>
+        <ol className="principles">
+          <li>
+            <strong>AI investigates</strong>
+            <span>Agents read the sources and return exact quotes.</span>
+          </li>
+          <li>
+            <strong>Code decides the money</strong>
+            <span>Verdicts and amounts come from the term sheet, never from a model.</span>
+          </li>
+          <li>
+            <strong>The investor approves</strong>
+            <span>Nothing is paid without a person's sign-off.</span>
+          </li>
+        </ol>
+      </div>
+      <h2 className="eyebrow">Deals</h2>
       <ul className="deal-rows">
         {deals.map((deal) => (
           <li key={deal.id}>

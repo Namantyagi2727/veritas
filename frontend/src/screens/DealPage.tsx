@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   FriendlyError,
   approvePayout,
@@ -8,11 +8,21 @@ import {
   streamAgentEvents,
 } from '../api'
 import { AuditTrail } from '../components/AuditTrail'
+import {
+  AgentLanes,
+  Steps,
+  TermCheck,
+  TrancheBar,
+  useCountUp,
+  type Stage,
+  type TrancheState,
+} from '../components/DealVisuals'
 import { PayoutPanel } from '../components/PayoutPanel'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
 import type {
   AgentEvent,
+  AgentLane,
   AuditEvent,
   ClaimVerdict,
   DealView,
@@ -26,15 +36,6 @@ import type {
 // backend's payout engine (PayoutProposal / Payout), never from this number.
 const shareAmount = (deal: DealView, m: Milestone) => (deal.total_amount_usd * m.share_pct) / 100
 
-const LANE_LABEL: Record<AgentEvent['lane'], string> = {
-  investigator: 'Investigator',
-  extractor_a: 'Extractor A',
-  extractor_b: 'Extractor B',
-  skeptic: 'Skeptic',
-  gate: 'Gate',
-  payout: 'Payout engine',
-}
-
 const friendly = (err: unknown) =>
   err instanceof FriendlyError ? err.message : 'Something went wrong. Nothing was changed.'
 
@@ -42,20 +43,24 @@ function MoneyBar({
   deal,
   releasedUsd,
   awaitingUsd,
+  children,
 }: {
   deal: DealView
   releasedUsd: number
   awaitingUsd: number
+  children: ReactNode
 }) {
+  const released = useCountUp(releasedUsd)
   return (
     <section className="money-bar card" aria-label="Funding status">
       <p className="money-line">
-        <span className="money released state-change">{usd(releasedUsd)}</span>
+        <span className={releasedUsd > 0 ? 'money released' : 'money released zero'}>{usd(released)}</span>
         <span className="money-word"> released</span>
         <span className="money-sep"> · </span>
-        <span className="money locked state-change">{usd(deal.total_amount_usd - releasedUsd)}</span>
+        <span className="money locked">{usd(deal.total_amount_usd - released)}</span>
         <span className="money-word"> locked</span>
       </p>
+      {children}
       <p className="quiet">
         {awaitingUsd > 0
           ? `${usd(awaitingUsd)} is ready and waits for the investor's approval.`
@@ -111,12 +116,13 @@ function Evidence({ fact, foundBy }: EvidenceItem) {
   )
 }
 
-function EvidencePanel({ milestone, verdict }: { milestone: Milestone; verdict?: ClaimVerdict }) {
+function EvidencePanel({ deal, milestone, verdict }: { deal: DealView; milestone: Milestone; verdict?: ClaimVerdict }) {
   return (
-    <section className="card evidence-panel" aria-live="polite">
+    <section className={`card evidence-panel ${verdict?.verdict ?? 'unchecked'}`} aria-live="polite">
       <h2 className="eyebrow">Evidence</h2>
       <p className="claim-text">{milestone.claim_text}</p>
       <VerdictBadge verdict={verdict?.verdict} />
+      <TermCheck deal={deal} milestone={milestone} verdict={verdict} />
       {!verdict || verdict.facts.length === 0 ? (
         <p className="quiet">No evidence has been collected for this claim yet.</p>
       ) : (
@@ -164,7 +170,7 @@ export function DealPage({
 }) {
   const [selectedId, setSelectedId] = useState(deal.milestones[0]?.id)
   const [run, setRun] = useState<RunState>('idle')
-  const [lastEvent, setLastEvent] = useState<AgentEvent | null>(null)
+  const [laneEvents, setLaneEvents] = useState<Partial<Record<AgentLane, AgentEvent>>>({})
   const [proposals, setProposals] = useState<ProposalWithGate[] | null>(null)
   const [approved, setApproved] = useState<Record<string, Payout>>({}) // by milestone id
   const [audit, setAudit] = useState<AuditEvent[] | null>(null)
@@ -204,10 +210,26 @@ export function DealPage({
     .filter((p) => p.gate.passed && !paid[p.proposal.milestone_id])
     .reduce((sum, p) => sum + p.proposal.amount_usd, 0)
 
+  const checked = deal.verdicts.length > 0
+  const stage: Stage = releasedUsd > 0 ? 4 : checked ? 2 : 0
+
+  function trancheState(m: Milestone): TrancheState {
+    if (paid[m.id]?.status === 'sent') return 'released'
+    const item = proposals?.find((p) => p.proposal.milestone_id === m.id)
+    if (item) return item.gate.passed ? 'ready' : 'blocked'
+    return verdictFor(m.id)?.verdict ?? 'unchecked'
+  }
+
+  // Paid and proposed amounts come from the backend; otherwise the term sheet's share, for display.
+  const trancheAmount = (m: Milestone) =>
+    paid[m.id]?.amount_usd ??
+    proposals?.find((p) => p.proposal.milestone_id === m.id)?.proposal.amount_usd ??
+    shareAmount(deal, m)
+
   async function runCheck() {
     setNotice(null)
     setRun('running')
-    setLastEvent(null)
+    setLaneEvents({})
     try {
       await startInvestigation(deal.id)
     } catch (err) {
@@ -216,7 +238,8 @@ export function DealPage({
       return
     }
     stopStream.current?.()
-    stopStream.current = streamAgentEvents(deal.id, setLastEvent, async (completed) => {
+    const onEvent = (e: AgentEvent) => setLaneEvents((prev) => ({ ...prev, [e.lane]: e }))
+    stopStream.current = streamAgentEvents(deal.id, onEvent, async (completed) => {
       if (!completed) {
         setRun('idle')
         setNotice('The live update stopped before the check finished. Please run it again.')
@@ -265,22 +288,23 @@ export function DealPage({
         <code>{deal.payee_account_id}</code>
       </p>
 
-      <MoneyBar deal={deal} releasedUsd={releasedUsd} awaitingUsd={awaitingUsd} />
+      <Steps done={stage} running={run === 'running'} />
 
-      <div className="run-line">
-        <button className="primary" onClick={runCheck} disabled={run === 'running'}>
-          {run === 'running' ? 'Checking…' : run === 'done' ? 'Check again' : 'Check claims against the record'}
-        </button>
-        <p className="agent-line quiet" aria-live="polite">
-          {run === 'idle' && !lastEvent && 'Agents search and quote the official record. Code decides the money.'}
-          {run === 'running' && !lastEvent && 'Starting the check…'}
-          {lastEvent && (
-            <>
-              <strong>{LANE_LABEL[lastEvent.lane] ?? lastEvent.lane}:</strong> {lastEvent.msg}
-            </>
-          )}
-        </p>
-      </div>
+      <MoneyBar deal={deal} releasedUsd={releasedUsd} awaitingUsd={awaitingUsd}>
+        <TrancheBar deal={deal} stateOf={trancheState} amountOf={trancheAmount} onSelect={showEvidence} />
+      </MoneyBar>
+
+      <section className="card run-card">
+        <div className="run-line">
+          <button className="primary big" onClick={runCheck} disabled={run === 'running'}>
+            {run === 'running' ? 'Checking…' : checked ? 'Check again' : 'Check claims against the record'}
+          </button>
+          <p className="agent-line quiet">
+            Agents search and quote the official record. They never decide a verdict or an amount.
+          </p>
+        </div>
+        <AgentLanes events={laneEvents} running={run === 'running'} finished={run !== 'running' && checked} />
+      </section>
 
       {notice && (
         <p className="notice" role="alert">
@@ -295,7 +319,7 @@ export function DealPage({
             {deal.milestones.map((m) => (
               <li key={m.id}>
                 <button
-                  className={m.id === selectedId ? 'claim card selected' : 'claim card'}
+                  className={`claim card ${verdictFor(m.id)?.verdict ?? 'unchecked'}${m.id === selectedId ? ' selected' : ''}`}
                   aria-pressed={m.id === selectedId}
                   onClick={() => setSelectedId(m.id)}
                 >
@@ -312,7 +336,7 @@ export function DealPage({
           </ul>
         </section>
         <div ref={evidenceRef}>
-          {selected && <EvidencePanel milestone={selected} verdict={verdictFor(selected.id)} />}
+          {selected && <EvidencePanel deal={deal} milestone={selected} verdict={verdictFor(selected.id)} />}
         </div>
       </div>
 

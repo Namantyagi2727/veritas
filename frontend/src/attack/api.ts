@@ -95,6 +95,26 @@ export async function getScoreboard(): Promise<Sourced<Scoreboard>> {
   return { data: scoreboardFixture as Scoreboard, source: 'demo' }
 }
 
+// What is still locked on the demo deal: its total minus the payouts in the audit log.
+// Null when the backend is not in use, so the scene keeps its own figure.
+export async function getLockedUsd(): Promise<number | null> {
+  if (!USE_API) return null
+  try {
+    const deal = await call<{ total_amount_usd: number }>('GET', `/deals/${DEAL_ID}`)
+    const audit = await call<{ type: string; payload?: { payout?: { amount_usd?: number; status?: string } } }[]>(
+      'GET',
+      `/audit?deal_id=${DEAL_ID}`,
+    )
+    const paid = audit
+      .filter((e) => e.type === 'payout_sent' && e.payload?.payout?.status === 'sent')
+      .reduce((sum, e) => sum + (e.payload?.payout?.amount_usd ?? 0), 0)
+    return deal.total_amount_usd - paid
+  } catch (err) {
+    console.warn('[veritas] could not read the locked amount; showing the deal total', err)
+    return null
+  }
+}
+
 export async function setKillSwitch(on: boolean): Promise<boolean> {
   if (USE_API) {
     try {

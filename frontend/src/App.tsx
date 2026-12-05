@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } from 'react'
-import { getDeals, type DataSource } from './api'
+import { getDeals, getHealth, type DataSource, type Health } from './api'
 import { DealList } from './screens/DealList'
 import { DealPage } from './screens/DealPage'
 import type { DealView } from './types'
@@ -31,10 +31,13 @@ export default function App() {
   const [source, setSource] = useState<DataSource>('fixtures')
   const { dealId, attack } = useRoute()
 
+  const [health, setHealth] = useState<Health | null>(null)
+
   const refresh = useCallback(async () => {
     const { data, source } = await getDeals()
     setDeals(data)
     setSource(source)
+    setHealth(await getHealth())
   }, [])
 
   useEffect(() => {
@@ -66,8 +69,14 @@ export default function App() {
             Try an attack
           </a>
         )}
-        <span className="quiet source-tag">
-          {source === 'fixtures' ? 'Demo data' : 'Live backend'} · sandbox ledger
+        <span className="status-chips">
+          {source === 'fixtures' && <span className="chip">Demo data</span>}
+          {health && <span className="chip">{health.live_mode ? 'Live search' : 'Saved sources'}</span>}
+          {health && (
+            <span className="chip">Audit log: {health.store === 'mongo' ? 'MongoDB Atlas' : `in ${health.store}`}</span>
+          )}
+          {health?.kill_switch && <span className="chip warn">Kill switch on</span>}
+          <span className="chip">Sandbox ledger · no real money</span>
         </span>
       </header>
       <main>

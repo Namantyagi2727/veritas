@@ -1,7 +1,7 @@
 // Veritas attack scene (owner: Arnab). A judge plays the seller; the attack becomes a wake of
 // light that dies at the firewall layer that stops it. Route: #/attack (Khyati wires it in App.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { getScoreboard, roster, runAttack, setKillSwitch, type Source } from './api'
+import { getLockedUsd, getScoreboard, roster, runAttack, setKillSwitch, type Source } from './api'
 import BlurText from './bits/BlurText'
 import ClickSpark from './bits/ClickSpark'
 import Counter from './bits/Counter'
@@ -76,7 +76,12 @@ export default function AttackScreen() {
   const vault = useRef<HTMLDivElement>(null)
   const anchors = useMemo<Anchors>(() => ({ labels, vault }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [lockedUsd, setLockedUsd] = useState(LOCKED_USD)
+
   useEffect(() => {
+    getLockedUsd().then((locked) => {
+      if (locked !== null) setLockedUsd(locked)
+    })
     getScoreboard().then(({ data, source }) => {
       setScore(data)
       setSource(source)
@@ -182,7 +187,7 @@ export default function AttackScreen() {
 
       <div ref={vault} className="sea-vault">
         <span>{PAYEE_ON_FILE}</span>
-        <strong>{usd(LOCKED_USD)} locked</strong>
+        <strong>{usd(lockedUsd)} locked</strong>
       </div>
 
       <div className="sea-caption" hidden={!impacted || !stop} aria-live="polite">
