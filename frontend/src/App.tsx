@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } from 'react'
 import { getDeals, type DataSource } from './api'
 import { DealList } from './screens/DealList'
 import { DealPage } from './screens/DealPage'
 import type { DealView } from './types'
+
+// Arnab's attack screen lives in src/attack/ and exports AttackScreen from its index.ts.
+// The glob finds it only if that folder exists, so the link and route appear on their own
+// once it is merged, and this file builds either way.
+const attackLoader = Object.values(
+  import.meta.glob<{ AttackScreen: ComponentType }>('./attack/index.ts'),
+)[0]
+const AttackScreen = attackLoader
+  ? lazy(() => attackLoader().then((m) => ({ default: m.AttackScreen })))
+  : null
 
 // Tiny hash router: "#/" is the deal list, "#/deals/<id>" is one deal.
 function useRoute() {
@@ -13,13 +23,13 @@ function useRoute() {
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
   const match = hash.match(/^#\/deals\/([^/]+)/)
-  return { dealId: match ? decodeURIComponent(match[1]) : null }
+  return { dealId: match ? decodeURIComponent(match[1]) : null, attack: hash.startsWith('#/attack') }
 }
 
 export default function App() {
   const [deals, setDeals] = useState<DealView[] | null>(null)
   const [source, setSource] = useState<DataSource>('fixtures')
-  const { dealId } = useRoute()
+  const { dealId, attack } = useRoute()
 
   const refresh = useCallback(async () => {
     const { data, source } = await getDeals()
@@ -33,12 +43,29 @@ export default function App() {
 
   const deal = deals?.find((d) => d.id === dealId)
 
+  // The attack screen is the one dark, full-window moment, so it renders outside the page frame.
+  if (attack && AttackScreen) {
+    return (
+      <Suspense fallback={<p className="quiet app">Opening the attack screen…</p>}>
+        <a className="attack-exit" href={dealId ? `#/deals/${dealId}` : '#/'}>
+          ← Back to the deal
+        </a>
+        <AttackScreen />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="app">
       <header className="topbar">
         <a className="brand" href="#/">
           Veritas
         </a>
+        {AttackScreen && (
+          <a className="nav-link" href="#/attack">
+            Try an attack
+          </a>
+        )}
         <span className="quiet source-tag">
           {source === 'fixtures' ? 'Demo data' : 'Live backend'} · sandbox ledger
         </span>

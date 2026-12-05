@@ -469,3 +469,23 @@ code {
   align-items: center;
   gap: calc(var(--space) * 2);
 }
+
+/* Link to Arnab's attack screen */
+.nav-link {
+  margin-left: auto;
+  margin-right: calc(var(--space) * 2);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.attack-exit {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1000;
+  font-size: 14px;
+  color: var(--attack-text);
+  text-decoration: none;
+  opacity: 0.8;
+}
