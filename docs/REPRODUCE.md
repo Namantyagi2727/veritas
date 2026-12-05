@@ -4,7 +4,7 @@ Run the backend (FastAPI, port 8000) and the frontend (Vite, port 5173), then ru
 end-to-end check. Everything runs in sandbox mode (`LIVE_MODE=0`): no live model calls, no
 real money.
 
-Verified with Python 3.14 and Node 26 in a Coder workspace. The code needs Python 3.11+ and a
+Verified with Python 3.14 and Node 26 in a Coder workspace. The code needs Python 3.11+ and
 Node 20.19+ or 22.12+.
 
 ## How the browser reaches the backend
