@@ -231,3 +231,78 @@
   .sea-score dd .counter, .sea-score-total dd .counter { font-size: 1.5rem !important; }
   .sea-of { font-size: 0.875rem; }
 }
+
+/* ---------- Clean pass, to match the landing and deal pages: black and white, pills, less text ---------- */
+.attack-scene {
+  --sea-ground: #000;
+  --sea-blue: #fff;
+  --sea-cyan: #fff;
+  --sea-dim: rgba(255, 255, 255, 0.6);
+  --sea-line: rgba(255, 255, 255, 0.2);
+}
+
+.sea-mark { font-size: 17px; font-weight: 600; letter-spacing: 0.2em; }
+.sea-kill { border-radius: 999px; }
+.sea-kill-track { background: rgba(255, 255, 255, 0.22); }
+
+.sea-intro {
+  position: absolute; z-index: 2; left: 40px; top: 150px; margin: 0;
+  width: min(24rem, 28vw);
+  font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+  animation: sea-rise 700ms var(--sea-ease) both;
+}
+
+.sea-caption-detail { -webkit-line-clamp: 2; font-size: 1.0625rem; color: rgba(255, 255, 255, 0.78); }
+
+/* Ring labels: small, on their own plate, so they read over the lines */
+.sea-label { padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.72); text-shadow: none; }
+.sea-label-name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; }
+.sea-label.is-left .sea-label-name { margin-right: -0.2em; }
+.sea-label-state { font-size: 0.625rem; }
+.sea-label.is-passed .sea-label-state { color: #3ddc97; }
+
+.sea-vault { padding: 6px 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.6); }
+
+.sea-bottom { background: linear-gradient(to top, #000 45%, rgba(0, 0, 0, 0)); }
+
+.sea-console { grid-template-columns: 1fr auto; align-items: center; gap: 14px 20px; }
+.sea-step {
+  grid-column: 1 / -1; margin: 0;
+  font: 0.6875rem/1.6 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim);
+}
+.sea-roster { grid-column: 1; gap: 10px; }
+.sea-chip { padding: 11px 18px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); font-size: 0.9375rem; }
+.sea-chip.is-selected { border-color: #fff; background: #fff; color: #000; }
+.sea-chip.is-selected .sea-chip-id { color: rgba(0, 0, 0, 0.55); }
+.sea-chip.is-selected .sea-chip-out { color: #b42318; }
+.sea-chip-id { color: var(--sea-dim); }
+
+.sea-release-wrap { grid-column: 2; grid-row: 2; align-self: center; }
+.sea-release {
+  height: auto; min-height: 0; padding: 16px 30px; border-radius: 999px;
+  background: #fff; color: #000; box-shadow: none;
+  font: 600 1.0625rem/1 var(--sea-sans); letter-spacing: 0; text-transform: none;
+}
+.sea-release:hover:not(:disabled) { background: #dfe6ec; box-shadow: none; }
+.sea-release:disabled { background: rgba(255, 255, 255, 0.14); color: var(--sea-dim); }
+
+.sea-message { grid-column: 1 / -1; }
+.sea-message summary {
+  width: fit-content; cursor: pointer;
+  font: 0.6875rem/1.6 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim);
+}
+.sea-message summary:hover { color: #fff; }
+.sea-message[open] summary { margin-bottom: 8px; }
+.sea-input textarea { border-color: rgba(255, 255, 255, 0.22); border-radius: 12px; background: rgba(0, 0, 0, 0.8); font-size: 0.875rem; }
+.sea-input textarea:focus { border-color: #fff; box-shadow: none; }
+.sea-input textarea::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); }
+
+.sea-run strong, .sea-released strong { font-size: 2.5rem; }
+
+.sea-chip { padding: 10px 13px; font-size: 0.8125rem; gap: 6px; }
+.sea-roster { gap: 8px; flex-wrap: nowrap; }
+.sea-chip { white-space: nowrap; }
+
+.sea-release { white-space: nowrap; }
+.sea-roster { flex-wrap: wrap; }

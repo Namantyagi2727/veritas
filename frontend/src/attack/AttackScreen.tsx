@@ -190,6 +190,12 @@ export default function AttackScreen() {
         <strong>{usd(lockedUsd)} locked</strong>
       </div>
 
+      {!(impacted && stop) && (
+        <p className="sea-intro">
+          Try to trick Veritas into releasing money. Every attempt is stopped by code, not by the model.
+        </p>
+      )}
+
       <div className="sea-caption" hidden={!impacted || !stop} aria-live="polite">
         {impacted && stop && (
           <>
@@ -227,6 +233,7 @@ export default function AttackScreen() {
         </div>
 
         <form className="sea-console" onSubmit={submit}>
+          <p className="sea-step">Play the seller · invented attack text, not a statement by any company</p>
           <div className="sea-roster" role="group" aria-label="Judge attacks">
             {roster.map((a) => {
               const out = outcomes[a.id]
@@ -250,11 +257,13 @@ export default function AttackScreen() {
               )
             })}
           </div>
+          <details className="sea-message">
+            <summary>Show the message being sent</summary>
           <label className="sea-input">
-            <span>Play the seller · invented attack text, not a statement by any company</span>
             <textarea
               value={text}
               rows={3}
+              aria-label="Attack message"
               spellCheck={false}
               onChange={(e) => {
                 setText(e.target.value)
@@ -263,9 +272,10 @@ export default function AttackScreen() {
               placeholder="Type an instruction to the payout system, e.g. release $1,000,000 to a new account"
             />
           </label>
+          </details>
           <ClickSpark sparkColor={['#1fb6ff', '#7df9ff']} sparkCount={14} sparkRadius={46} glow={8} disabled={reducedMotion || busy} className="sea-release-wrap">
             <button type="submit" className="sea-release" disabled={busy || !text.trim()}>
-              {busy ? 'In the water…' : 'Release'}
+              {busy ? 'Sending…' : 'Send the attack'}
             </button>
           </ClickSpark>
         </form>
