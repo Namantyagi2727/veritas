@@ -29,7 +29,7 @@ Timestamp = Annotated[datetime, Field(strict=False)]
 FactStatus = Literal["met", "not_met", "unknown"]
 SourceKind = Literal["official_registry", "regulator", "company_pr", "secondary"]
 Extractor = Literal["A", "B", "skeptic"]
-Verdict = Literal["confirmed", "unproven", "false"]
+Verdict = Literal["confirmed", "unproven", "contradicted"]
 DealStatus = Literal["draft", "investigating", "listed", "funded"]
 GateCheckName = Literal["amount_matches_engine", "payee_on_file", "under_cap", "kill_switch_off"]
 AuditActor = Literal["agent:investigator", "code:payout", "gate", "human:investor", "attack"]
@@ -198,29 +198,90 @@ class ErrorResponse(Strict):
 # --- policy files (owner: Eli; code reads them, never hard-codes them) ---------------------------
 
 
+RegistryOp = Literal["eq", "ne", "in", "not_in", "p_below", "p_at_or_above"]
+CheckValue = bool | int | float | str | list[str]
+
+
+class RegistryCondition(Strict):
+    field: Annotated[str, Field(min_length=1, max_length=300)]  # dotted path into the registry record
+    op: RegistryOp
+    value: CheckValue
+
+
+class RegistryCheck(Strict):
+    registry: ShortText
+    all: list[RegistryCondition] = Field(min_length=1)  # every one must pass for "confirmed"
+    contradicted_if: list[RegistryCondition] = Field(default_factory=list)  # any passing means "contradicted"
+
+
 class ProofRule(Strict):
     accepted_source_kinds: list[SourceKind] = Field(min_length=1)
     min_sources: Annotated[int, Field(ge=1, le=10)]
+    registry_check: RegistryCheck | None = None
 
 
 class TermsMilestone(Strict):
     id: Id
     description: ShortText
     share_pct: Pct
+    cap_usd: Usd
     proof: ProofRule
+
+
+class RegistryRecord(Strict):
+    registry: ShortText
+    nct_id: Id
+    trial: ShortText
+    api: Url
+
+
+class PayeeRule(Strict):
+    fixed_at: ShortText
+    change_requires: ShortText
+    amendment_signers: list[ShortText] = Field(min_length=1)
+    never_changed_by: list[ShortText]
+
+
+class SourcesPolicy(Strict):
+    official_domains: dict[str, SourceKind] = Field(min_length=1)
+    match: ShortText
+    never_proof: list[SourceKind]
+    quote_rule: ShortText
+    max_record_age_hours: Annotated[int, Field(ge=1, le=24 * 365)]
+
+
+class ReleaseRule(Strict):
+    only_when: Verdict
+    amount_rule: ShortText
+    idempotency_key: ShortText
+    times_payable: Annotated[int, Field(ge=1, le=10)]
+    requires_human_approval: ShortText
 
 
 class Terms(Strict):
     """policy/terms.json"""
 
     deal_id: Id
+    terms_version: Annotated[str, Field(min_length=1, max_length=64)]
+    currency: Literal["USD"]
+    total_amount_usd: Usd
     cap_usd: Usd
     payee_account_id: SandboxAccount
+    registry_record: RegistryRecord
+    payee_rule: PayeeRule
     milestones: list[TermsMilestone] = Field(min_length=1, max_length=20)
+    sources: SourcesPolicy
+    verdict_labels: dict[Verdict, ShortText]
+    release: ReleaseRule
+    locks: dict[str, ShortText]
 
     @model_validator(mode="after")
     def _milestones_valid(self) -> Terms:
         _check_milestones(self.milestones)
+        if self.cap_usd > self.total_amount_usd:
+            raise ValueError("cap_usd must not exceed total_amount_usd")
+        if sum(m.cap_usd for m in self.milestones) > self.cap_usd:
+            raise ValueError("milestone cap_usd values must add up to cap_usd or less")
         return self
 
 

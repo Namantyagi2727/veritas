@@ -1,11 +1,12 @@
 """The firewall boundary: only well-formed Facts get through, and nothing else rides along."""
 
 import json
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from backend.models import Deal, Fact, GateResult, Payout, PayoutProposal, Terms
+from backend.models import ClaimVerdict, Deal, Fact, GateResult, Payout, PayoutProposal, Terms
 
 FACT = {
     "deal_id": "deal_001",
@@ -18,17 +19,7 @@ FACT = {
     "fetched_at": "2026-12-05T12:00:00Z",
 }
 
-TERMS = {
-    "deal_id": "deal_001",
-    "cap_usd": 500_000,
-    "payee_account_id": "sbx_acct_seller01",
-    "milestones": [
-        {"id": "m1", "description": "Trial fully enrolled", "share_pct": 40,
-         "proof": {"accepted_source_kinds": ["official_registry"], "min_sources": 1}},
-        {"id": "m2", "description": "Primary endpoint met", "share_pct": 60,
-         "proof": {"accepted_source_kinds": ["official_registry", "regulator"], "min_sources": 1}},
-    ],
-}
+TERMS = json.loads((Path(__file__).resolve().parent.parent / "policy" / "terms.json").read_text(encoding="utf-8"))
 
 DEAL = {
     "id": "deal_001",
@@ -106,6 +97,25 @@ def test_terms_parse_and_reject_shares_over_100():
         Terms.model_validate(bad)
 
 
+def test_real_terms_file_parses():
+    terms = Terms.model_validate(TERMS)
+    assert terms.total_amount_usd == 500_000
+    assert [m.cap_usd for m in terms.milestones] == [200_000, 300_000]
+    assert terms.milestones[1].proof.registry_check.contradicted_if[0].op == "p_at_or_above"
+    assert terms.release.only_when == "confirmed"
+
+
+def test_terms_reject_unknown_field_and_milestone_caps_over_total():
+    extra = json.loads(json.dumps(TERMS))
+    extra["payee_override"] = "sbx_acct_attacker"
+    with pytest.raises(ValidationError):
+        Terms.model_validate(extra)
+    over = json.loads(json.dumps(TERMS))
+    over["milestones"][1]["cap_usd"] = 400_000
+    with pytest.raises(ValidationError, match="cap_usd or less"):
+        Terms.model_validate(over)
+
+
 def test_terms_reject_duplicate_milestone_ids():
     bad = json.loads(json.dumps(TERMS))
     bad["milestones"][1]["id"] = "m1"
@@ -134,6 +144,14 @@ def test_payout_ledger_is_sandbox_only():
     assert Payout.model_validate(base).ledger == "sandbox"
     with pytest.raises(ValidationError):
         Payout.model_validate({**base, "ledger": "live"})
+
+
+def test_verdict_values_follow_the_contract():
+    fact = Fact.model_validate(FACT)
+    for v in ("confirmed", "unproven", "contradicted"):
+        assert ClaimVerdict(milestone_id="m1", verdict=v, facts=[fact], reason_code="r").verdict == v
+    with pytest.raises(ValidationError):
+        ClaimVerdict(milestone_id="m1", verdict="false", facts=[fact], reason_code="r")
 
 
 def test_gate_result_passed_must_match_checks():
