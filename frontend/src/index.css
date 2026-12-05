@@ -1149,3 +1149,606 @@ body {
 .termrow-line strong {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Editorial pass. Design language from two earlier projects of the team:
+   "the-algorithm" (quiet, editorial: serif headlines, soft cards, pill buttons, ripple rings)
+   and "Elsewhere" (the dark ringed stage, mono numerals), which the attack screen already uses. ---------- */
+:root {
+  --bg: #fbfcfd;
+  --surface: #ffffff;
+  --border: #e6ebf0;
+  --text: #0d1b2a;
+  --text-muted: #5b6876;
+  --mist: #eef3f8;
+  --water: #3b7dd8;
+  --deep: #0b3d91;
+  --accent: #0b3d91;
+  --locked: #4a5868;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(13, 27, 42, 0.04), 0 8px 32px rgba(13, 27, 42, 0.06);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: "Instrument Serif", "Source Serif 4", Georgia, serif;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  box-shadow: var(--shadow);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.brand::after {
+  content: ".";
+  color: var(--water);
+}
+
+.topbar {
+  border-bottom: 0;
+}
+
+/* Pill buttons in ink */
+.primary,
+.secondary {
+  border-radius: 999px;
+  transition: transform 0.2s var(--ease), background-color 0.2s, filter 0.2s;
+}
+
+.primary {
+  background: var(--text);
+  padding: 10px 20px;
+}
+
+.primary:not(:disabled):hover {
+  background: var(--deep);
+  filter: none;
+}
+
+.primary:not(:disabled):active,
+.secondary:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.primary.big {
+  padding: 14px 26px;
+}
+
+.payout-row .primary {
+  padding: 12px 22px;
+}
+
+.nav-link {
+  border-color: var(--border);
+  background: var(--surface);
+  font-weight: 500;
+}
+
+/* Landing: centered editorial hero over ripple rings */
+.hero {
+  position: relative;
+  text-align: center;
+  padding: calc(var(--space) * 7) 0 calc(var(--space) * 6);
+  overflow: hidden;
+}
+
+.hero > :not(.hero-rings) {
+  position: relative;
+}
+
+.hero-rings {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 900px;
+  height: 900px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ring {
+  fill: none;
+  stroke: #d5dde6;
+  stroke-width: 1;
+}
+
+.ring-pulse {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 4.8s var(--ease) infinite;
+}
+
+.ring-pulse.d2 {
+  animation-delay: 1.6s;
+}
+
+.ring-pulse.d3 {
+  animation-delay: 3.2s;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 12em;
+  margin: 14px auto 18px;
+}
+
+.hero h1 em {
+  color: var(--water);
+  font-style: italic;
+}
+
+.hero .lede {
+  font-size: 19px;
+  color: var(--text-muted);
+  max-width: 34em;
+  margin: 0 auto;
+}
+
+.principles {
+  text-align: left;
+  margin-top: calc(var(--space) * 5);
+}
+
+.principles li {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise 0.7s var(--ease) both;
+}
+
+.principles li:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.principles li:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.principles li::before {
+  color: var(--water);
+}
+
+.principles strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.deal-row strong {
+  font-weight: 500;
+}
+
+/* Deal page */
+.deal-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.step {
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+
+.step.active {
+  border-color: var(--water);
+  box-shadow: 0 0 0 5px rgba(59, 125, 216, 0.08);
+}
+
+.step.active .step-num {
+  border-color: var(--water);
+  color: var(--deep);
+}
+
+/* The money block: the one deep moment on the light page */
+.money-bar {
+  border: 0;
+  color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, #2f6fcf 0%, var(--deep) 55%, #072a66 100%);
+  box-shadow: 0 12px 40px rgba(11, 61, 145, 0.22);
+  animation: rise 0.7s var(--ease) both;
+}
+
+.money-bar .money.released {
+  color: #fff;
+}
+
+.money-bar .money.released.zero,
+.money-bar .money.locked {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.money-bar .money-word,
+.money-bar .money-sep {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.money-bar > .quiet {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tranche {
+  background: var(--surface);
+  border-color: transparent;
+  color: var(--text);
+  border-radius: 14px;
+}
+
+.tranche-fill {
+  background: #dbe7f8;
+}
+
+.tranche.released {
+  border-color: #9cc0f2;
+}
+
+.tranche.ready {
+  border-color: #fff;
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+.tranche.contradicted,
+.tranche.blocked {
+  border-color: transparent;
+}
+
+.run-card,
+.deal-columns,
+.payout-panel,
+.audit-panel {
+  animation: rise 0.7s var(--ease) both;
+}
+
+.run-card {
+  animation-delay: 0.06s;
+}
+
+.deal-columns {
+  animation-delay: 0.12s;
+}
+
+.lane {
+  border-radius: 14px;
+  background: var(--mist);
+  border-color: transparent;
+}
+
+.lane.has-event {
+  border-color: var(--border);
+}
+
+.lane.live {
+  border-color: var(--water);
+  box-shadow: 0 0 0 5px rgba(59, 125, 216, 0.08);
+}
+
+.lane-head strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.claim strong {
+  font-weight: 500;
+}
+
+.claim.selected {
+  box-shadow: 0 0 0 1px var(--text), var(--shadow);
+}
+
+.evidence-panel .claim-text {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.termcheck {
+  background: var(--mist);
+  border-color: transparent;
+  border-radius: 14px;
+}
+
+.chip {
+  background: var(--surface);
+}
+
+.audit-step.reached .audit-num,
+.step.done .step-num {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Dark pass: one world with the attack screen. Deep navy, cyan signal, glass cards,
+   dot grid, mono numerals. Status colors keep their meaning. ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #05080f;
+  --surface: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #eef4ff;
+  --text-muted: #8fa0ba;
+  --mist: rgba(255, 255, 255, 0.045);
+  --water: #1fb6ff;
+  --deep: #0a5cff;
+  --accent: #1fb6ff;
+  --locked: #a9b8cf;
+  --confirmed: #3ddc97;
+  --confirmed-bg: rgba(61, 220, 151, 0.12);
+  --unproven: #f5b84a;
+  --unproven-bg: rgba(245, 184, 74, 0.12);
+  --contradicted: #ff5d6c;
+  --contradicted-bg: rgba(255, 93, 108, 0.13);
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(31, 182, 255, 0.16), transparent 60%),
+    radial-gradient(760px 520px at -5% 25%, rgba(10, 92, 255, 0.14), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+}
+
+.app {
+  position: relative;
+}
+
+.card,
+.principles li,
+.step,
+.chip,
+.nav-link {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.amount,
+.money,
+code {
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  color: var(--water);
+}
+
+.brand::after,
+.hero h1 em,
+.principles li::before {
+  color: var(--water);
+}
+
+.hero h1 em {
+  text-shadow: 0 0 40px rgba(31, 182, 255, 0.45);
+}
+
+.ring {
+  stroke: rgba(255, 255, 255, 0.09);
+}
+
+.nav-link:hover {
+  background: var(--water);
+  border-color: var(--water);
+  color: #04121f;
+}
+
+.primary {
+  background: linear-gradient(180deg, #7df9ff, #1fb6ff);
+  color: #04121f;
+  box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.4), 0 8px 30px rgba(31, 182, 255, 0.35);
+}
+
+.primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #a8fbff, #45c4ff);
+}
+
+.primary:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.secondary {
+  border-color: var(--water);
+  color: var(--water);
+}
+
+.deal-row:hover,
+.claim:hover {
+  border-color: rgba(31, 182, 255, 0.6);
+}
+
+.dot {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Money block */
+.money-bar {
+  border: 1px solid rgba(31, 182, 255, 0.35);
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(31, 182, 255, 0.22) 0%, rgba(10, 92, 255, 0.12) 45%, rgba(5, 8, 15, 0.2) 100%);
+  box-shadow: 0 0 80px rgba(31, 182, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+
+.money-bar .money.released:not(.zero) {
+  color: #7df9ff;
+  text-shadow: 0 0 34px rgba(31, 182, 255, 0.6);
+}
+
+.tranche {
+  background: rgba(5, 8, 15, 0.55);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tranche-amount {
+  color: var(--text);
+}
+
+.tranche-fill {
+  background: linear-gradient(90deg, rgba(31, 182, 255, 0.3), rgba(125, 249, 255, 0.12));
+}
+
+.tranche.released {
+  border-color: #1fb6ff;
+  box-shadow: 0 0 24px rgba(31, 182, 255, 0.25);
+}
+
+.tranche.released .tranche-amount,
+.tranche.released .tranche-state {
+  color: #7df9ff;
+}
+
+.tranche.ready {
+  border-color: #7df9ff;
+  box-shadow: 0 0 0 3px rgba(125, 249, 255, 0.18);
+}
+
+.tranche.contradicted,
+.tranche.blocked {
+  border-color: rgba(255, 93, 108, 0.5);
+  background: repeating-linear-gradient(135deg, rgba(255, 93, 108, 0.16) 0 10px, rgba(5, 8, 15, 0.55) 10px 20px);
+}
+
+/* Steps, lanes, claims */
+.step.done .step-num,
+.audit-step.reached .audit-num,
+.tick.done {
+  background: var(--confirmed);
+  border-color: var(--confirmed);
+  color: #04121f;
+}
+
+.step.active {
+  border-color: var(--water);
+  box-shadow: 0 0 0 5px rgba(31, 182, 255, 0.1), 0 0 30px rgba(31, 182, 255, 0.15);
+}
+
+.step.active .step-num {
+  border-color: var(--water);
+  color: var(--water);
+}
+
+.lane.code .lane-role {
+  color: var(--water);
+}
+
+.lane.live {
+  box-shadow: 0 0 0 5px rgba(31, 182, 255, 0.1), 0 0 30px rgba(31, 182, 255, 0.18);
+}
+
+.claim.selected {
+  border-top-color: var(--water);
+  border-right-color: var(--water);
+  border-bottom-color: var(--water);
+  box-shadow: 0 0 30px rgba(31, 182, 255, 0.14);
+}
+
+.quote {
+  border-left-color: var(--water);
+}
+
+.kind.official {
+  color: var(--water);
+}
+
+.meter-track {
+  background: rgba(255, 93, 108, 0.16);
+}
+
+.meter-ok {
+  background: rgba(61, 220, 151, 0.4);
+}
+
+.meter-limit {
+  background: var(--text);
+}
+
+.meter-value {
+  border-color: var(--bg);
+  box-shadow: 0 0 16px currentColor;
+  color: var(--confirmed);
+}
+
+.meter.over .meter-value {
+  color: var(--contradicted);
+}
+
+.meter em {
+  color: var(--text);
+}
+
+.amount-link {
+  color: var(--text);
+}
+
+.amount-link.released {
+  color: #7df9ff;
+}
+
+.notice {
+  background: var(--unproven-bg);
+}
+
+.payout-row,
+.replay {
+  border-top-color: var(--border);
+}

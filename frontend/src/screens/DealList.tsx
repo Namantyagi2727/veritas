@@ -7,8 +7,20 @@ export function DealList({ deals, onOpen }: { deals: DealView[]; onOpen: (id: st
   return (
     <section>
       <div className="hero">
-        <h1>Funding moves when the record proves it.</h1>
-        <p>
+        {/* Four rings: the four layers a payout has to pass (boundary, engine, gate, approval). */}
+        <svg className="hero-rings" viewBox="0 0 800 800" aria-hidden="true">
+          {[120, 210, 300, 390].map((r) => (
+            <circle key={r} className="ring" cx="400" cy="400" r={r} />
+          ))}
+          <circle className="ring-pulse" cx="400" cy="400" r="390" />
+          <circle className="ring-pulse d2" cx="400" cy="400" r="390" />
+          <circle className="ring-pulse d3" cx="400" cy="400" r="390" />
+        </svg>
+        <p className="eyebrow">Staged funding, verified</p>
+        <h1>
+          Funding moves when the record <em>proves it.</em>
+        </h1>
+        <p className="lede">
           Veritas holds an investor's staged funding and releases each tranche only when the milestone is proven
           from the official record.
         </p>
