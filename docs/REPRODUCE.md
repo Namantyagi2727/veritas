@@ -30,11 +30,11 @@ Environment variables for the dev server:
 
 The repo is at `/home/coder/veritas`. Commands work in `sh` or `bash`.
 
-1. Check out the branch:
+1. Get the current code:
 
    ```sh
    cd ~/veritas
-   git checkout coder
+   git checkout main && git pull
    ```
 
 2. Python environment and tests (the venv stays in the home directory, which survives restarts):
@@ -43,7 +43,7 @@ The repo is at `/home/coder/veritas`. Commands work in `sh` or `bash`.
    python3 -m venv .venv
    . .venv/bin/activate
    pip install -r requirements.txt
-   pytest            # expect: 210 passed
+   pytest            # expect: every test passes
    ```
 
 3. Start the backend, detached, with logs in `~/logs`:
@@ -66,13 +66,15 @@ The repo is at `/home/coder/veritas`. Commands work in `sh` or `bash`.
    ```sh
    cd ~/veritas/frontend
    npm install
-   VITE_USE_API=1 setsid nohup npm run dev > ~/logs/frontend.log 2>&1 < /dev/null &
+   VITE_USE_API=1 setsid nohup npm run dev -- --host 0.0.0.0 > ~/logs/frontend.log 2>&1 < /dev/null &
    sleep 3; cat ~/logs/frontend.log
    ```
 
-   The dev server listens on `0.0.0.0:5173` and accepts `*.coder.c1.workshop.cdr.dev` host
-   names. Other host names get "Blocked request". Port 5173 is fixed (`strictPort`): if it is
-   taken, Vite stops instead of moving to another port.
+   `--host 0.0.0.0` makes the dev server listen on all interfaces, which Coder's port
+   forwarding needs. Without it the server listens on localhost only, which is what you want
+   on a laptop on a shared network. It accepts `*.coder.c1.workshop.cdr.dev` host names; other
+   host names get "Blocked request". Port 5173 is fixed (`strictPort`): if it is taken, Vite
+   stops instead of moving to another port.
 
 5. Open the app. Print the preview URL:
 
@@ -115,7 +117,6 @@ Requirements: Python 3.11+, Node 20.19+ or 22.12+ (Vite 8), git.
 ```sh
 git clone https://github.com/Namantyagi2727/veritas.git
 cd veritas
-git checkout coder
 
 # backend
 python3 -m venv .venv
