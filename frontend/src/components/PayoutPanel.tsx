@@ -10,7 +10,7 @@ const CHECK_LABEL: Record<string, string> = {
 }
 
 const LOCKED_REASON: Record<Verdict | 'none', string> = {
-  confirmed: 'Proven. Run the check to calculate the release amount.',
+  confirmed: 'Confirmed. Run the check to calculate the release amount.',
   unproven: 'Locked. The official record does not yet show this milestone.',
   contradicted: 'Locked. The official record contradicts this claim.',
   none: 'Locked. This claim has not been checked yet.',

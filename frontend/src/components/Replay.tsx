@@ -55,7 +55,7 @@ export function Replay({ dealId, name }: { dealId: string; name: (milestoneId: s
             <span className={result.matches_original ? 'badge confirmed' : 'badge unproven'}>
               {result.matches_original ? 'Same result' : 'Different result'}
             </span>{' '}
-            Replay releases <span className="amount">{usd(total)}</span>
+            Replay would release <span className="amount">{usd(total)}</span>
             {result.proposals.length > 0 &&
               ` (${result.proposals.map((p) => `${name(p.milestone_id)}: ${usd(p.amount_usd)}`).join(', ')})`}
             .

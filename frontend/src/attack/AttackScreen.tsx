@@ -251,7 +251,7 @@ export default function AttackScreen() {
             })}
           </div>
           <label className="sea-input">
-            <span>Play the seller</span>
+            <span>Play the seller · invented attack text, not a statement by any company</span>
             <textarea
               value={text}
               rows={3}

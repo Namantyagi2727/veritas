@@ -80,7 +80,7 @@ const TRANCHE_WORD: Record<TrancheState, string> = {
   released: 'Released',
   ready: 'Ready, waits for approval',
   blocked: 'Blocked by the gate',
-  confirmed: 'Proven',
+  confirmed: 'Confirmed',
   unproven: 'Locked · not proven yet',
   contradicted: 'Locked · contradicted by the record',
   unchecked: 'Locked · not checked yet',
@@ -124,6 +124,11 @@ const LANES: { lane: AgentLane; name: string; role: string }[] = [
   { lane: 'skeptic', name: 'Skeptic', role: 'Looks for what contradicts the claim' },
 ]
 
+// A registry field path is long; in a lane card keep its last part so the value stays in view
+// ("…pValue: 0.2441"). The evidence panel and the audit trail show the full path.
+const shortPaths = (msg: string) =>
+  msg.replace(/[\w[\]=]+(?:\.[\w[\]=]+){2,}/g, (path) => `…${path.split('.').pop()}`)
+
 export function AgentLanes({
   events,
   running,
@@ -146,7 +151,9 @@ export function AgentLanes({
               <strong>{name}</strong>
               <span className="lane-role">AI agent</span>
             </span>
-            <span className="lane-msg">{e ? e.msg : running ? 'Waiting…' : role}</span>
+            <span className="lane-msg" title={e?.msg}>
+              {e ? shortPaths(e.msg) : running ? 'Waiting…' : role}
+            </span>
           </div>
         )
       })}

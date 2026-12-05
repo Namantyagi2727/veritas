@@ -50,7 +50,7 @@ export default function App() {
   if (attack && AttackScreen) {
     return (
       <Suspense fallback={<p className="quiet app">Opening the attack screen…</p>}>
-        <a className="attack-exit" href={dealId ? `#/deals/${dealId}` : '#/'}>
+        <a className="attack-exit" href={deals?.[0] ? `#/deals/${deals[0].id}` : '#/'}>
           ← Back to the deal
         </a>
         <AttackScreen />

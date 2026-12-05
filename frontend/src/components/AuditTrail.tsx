@@ -1,4 +1,4 @@
-import { usd } from '../format'
+import { SOURCE_LABEL, usd } from '../format'
 import { Replay } from './Replay'
 import type { AuditEvent, DealView } from '../types'
 
@@ -16,6 +16,8 @@ const STAGES: { label: string; types: string[] }[] = [
   { label: 'Attack attempts', types: ['attack_blocked', 'attack_passed'] },
 ]
 
+const KEPT = new Set(['Investor approved', 'Payout sent to the sandbox ledger', 'Attack attempts'])
+
 const ACTOR_LABEL: Record<string, string> = {
   'human:investor': 'Investor',
   'agent:investigator': 'Agent',
@@ -28,12 +30,13 @@ const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? St
 const obj = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : {}
 const words = (v: unknown) => str(v).replace(/_/g, ' ')
+const kind = (v: unknown) => (SOURCE_LABEL as Record<string, string>)[str(v)]?.toLowerCase() ?? words(v)
 const money = (v: unknown) => (typeof v === 'number' ? usd(v) : '')
 const short = (hash: unknown) => (typeof hash === 'string' && hash.length > 12 ? `${hash.slice(0, 12)}…` : str(hash))
 const join = (...parts: string[]) => parts.filter(Boolean).join(' · ')
 
 // One readable line per event. Payloads vary by type, so every field is optional here.
-function describe(event: AuditEvent, name: (milestoneId: unknown) => string): string {
+function describe(event: AuditEvent, name: (milestoneId: unknown) => string, person: (id: unknown) => string): string {
   const p = obj(event.payload)
   switch (event.type) {
     case 'investigation_started':
@@ -41,12 +44,12 @@ function describe(event: AuditEvent, name: (milestoneId: unknown) => string): st
     case 'sources_read': {
       const sources = Array.isArray(p.sources) ? p.sources.map(obj) : []
       return sources.length
-        ? sources.map((s) => `${words(s.kind)} (sha256 ${short(s.sha256)})`).join(' · ')
+        ? sources.map((s) => `${kind(s.kind)} (sha256 ${short(s.sha256)})`).join(' · ')
         : 'Sources read.'
     }
     case 'fact_accepted': {
       const fact = obj(p.fact)
-      return `${name(fact.milestone_id)}: ${words(fact.status)}, from ${words(fact.source_kind)}. ${str(fact.quote)}`
+      return `${name(fact.milestone_id)}: ${words(fact.status)}, from the ${kind(fact.source_kind)}. ${str(fact.quote)}`
     }
     case 'fact_rejected':
       return join('Refused at the boundary', str(obj(p.fact).milestone_id), str(p.reason))
@@ -63,10 +66,10 @@ function describe(event: AuditEvent, name: (milestoneId: unknown) => string): st
       const failed = checks.filter((c) => c.passed === false)
       return failed.length
         ? `Blocked: ${failed.map((c) => `${words(c.name)} (${str(c.detail)})`).join('; ')}`
-        : `Passed ${checks.length} of ${checks.length} checks${str(gate.proposal_id) ? ` · ${str(gate.proposal_id)}` : ''}`
+        : `Passed ${checks.length} of ${checks.length} checks`
     }
     case 'payout_approved':
-      return join(str(p.proposal_id), `approved by ${str(p.approved_by)}`)
+      return `Approved by ${person(p.approved_by)}`
     case 'payout_sent': {
       const payout = obj(p.payout)
       return join(money(payout.amount_usd), `to ${str(payout.payee_account_id)}`, `${str(payout.ledger)} ledger`)
@@ -96,6 +99,8 @@ export function AuditTrail({
   unavailable: boolean
 }) {
   const run = latestRun(events ?? [])
+  const all = events ?? []
+  const person = (id: unknown) => (id === deal.investor.id ? deal.investor.name : str(id))
   const name = (milestoneId: unknown) =>
     deal.milestones.find((m) => m.id === milestoneId)?.description ?? str(milestoneId)
   return (
@@ -112,18 +117,27 @@ export function AuditTrail({
           </p>
           <ol className="audit-steps">
             {STAGES.map((stage, i) => {
-              const stageEvents = run.filter((e) => stage.types.includes(e.type))
+              // Approval, payout and attacks are kept from earlier checks: a later check does not undo them.
+              const pool = KEPT.has(stage.label) ? all : run
+              const lines = new Set<string>()
+              const stageEvents = pool
+                .filter((e) => stage.types.includes(e.type))
+                .filter((e) => {
+                  const line = describe(e, name, person)
+                  return lines.has(line) ? false : (lines.add(line), true)
+                })
               const reached = stageEvents.length > 0
+              const blocked = stageEvents.at(-1)?.type === 'payout_blocked'
               return (
-                <li key={stage.label} className={reached ? 'audit-step reached' : 'audit-step'}>
+                <li key={stage.label} className={blocked ? 'audit-step reached held' : reached ? 'audit-step reached' : 'audit-step'}>
                   <span className="audit-num" aria-hidden="true">
-                    {reached ? '✓' : i + 1}
+                    {blocked ? '!' : reached ? '✓' : i + 1}
                   </span>
                   <div className="audit-body">
                     <strong>{stage.label}</strong>
                     {stageEvents.map((e) => (
                       <p key={e.id} className="audit-event">
-                        <span className="audit-actor">{ACTOR_LABEL[e.actor] ?? e.actor}</span> {describe(e, name)}
+                        <span className="audit-actor">{ACTOR_LABEL[e.actor] ?? e.actor}</span> {describe(e, name, person)}
                       </p>
                     ))}
                   </div>

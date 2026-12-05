@@ -29,6 +29,8 @@ import type {
   Fact,
   Milestone,
   Payout,
+  GateResult,
+  PayoutProposal,
   ProposalWithGate,
   SourceKind,
 } from '../types'
@@ -161,6 +163,27 @@ function Integrity({ events }: { events: AuditEvent[] | null }) {
   )
 }
 
+// The pending proposals of the latest check, rebuilt from the audit log, so a reload between
+// the check and the approval still shows the amount and the Approve button.
+function proposalsFromAudit(events: AuditEvent[]): ProposalWithGate[] | null {
+  const start = events.map((e) => e.type).lastIndexOf('investigation_started')
+  const run = start === -1 ? events : events.slice(start)
+  const gates: Record<string, GateResult> = {}
+  const proposals: PayoutProposal[] = []
+  for (const e of run) {
+    if (e.type === 'payout_proposed') {
+      const proposal = e.payload.proposal as PayoutProposal | undefined
+      if (proposal?.id && !proposals.some((p) => p.id === proposal.id)) proposals.push(proposal)
+    }
+    if (e.type === 'gate_checked' || e.type === 'payout_blocked') {
+      const gate = e.payload.gate as GateResult | undefined
+      if (gate?.proposal_id && Array.isArray(gate.checks)) gates[gate.proposal_id] = gate
+    }
+  }
+  const items = proposals.flatMap((proposal) => (gates[proposal.id] ? [{ proposal, gate: gates[proposal.id] }] : []))
+  return items.length > 0 ? items : null
+}
+
 type RunState = 'idle' | 'running' | 'done'
 
 // What has already been paid, read from the audit log, so a reload still shows it.
@@ -196,7 +219,7 @@ export function DealPage({
   const [selectedId, setSelectedId] = useState(deal.milestones[0]?.id)
   const [run, setRun] = useState<RunState>('idle')
   const [laneEvents, setLaneEvents] = useState<Partial<Record<AgentLane, AgentEvent>>>({})
-  const [proposals, setProposals] = useState<ProposalWithGate[] | null>(null)
+  const [fresh, setProposals] = useState<ProposalWithGate[] | null>(null)
   const [approved, setApproved] = useState<Record<string, Payout>>({}) // by milestone id
   const [audit, setAudit] = useState<AuditEvent[] | null>(null)
   const [auditDown, setAuditDown] = useState(false)
@@ -227,6 +250,7 @@ export function DealPage({
   const selected = deal.milestones.find((m) => m.id === selectedId)
   const verdictFor = (id: string) => deal.verdicts.find((v) => v.milestone_id === id)
 
+  const proposals = fresh ?? proposalsFromAudit(audit ?? [])
   const paid = { ...paidFromAudit(audit ?? []), ...approved }
   const releasedUsd = Object.values(paid)
     .filter((p) => p.status === 'sent')

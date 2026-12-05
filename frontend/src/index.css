@@ -2226,3 +2226,9 @@ code {
 .orbit-label {
   font-size: 11px;
 }
+
+.audit-step.held .audit-num {
+  background: var(--unproven);
+  border-color: var(--unproven);
+  color: #04121f;
+}
