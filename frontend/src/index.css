@@ -2967,3 +2967,140 @@ button,
 .nav-link {
   transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease), scale 0.25s var(--ease);
 }
+
+/* ---------- Landing scene: black ground, hard light across stone slabs, the system as the object ---------- */
+html {
+  overflow-x: clip;
+}
+
+:root {
+  --bg: #000;
+  --surface: #0c0d11;
+}
+
+body::before {
+  opacity: 0.55;
+}
+
+.hero.hero-system {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  column-gap: calc(var(--space) * 3);
+  align-items: center;
+  min-height: min(74vh, 680px);
+  padding: calc(var(--space) * 3) 0 calc(var(--space) * 5);
+}
+
+.hero-system::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -120px;
+  bottom: 0;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 70%, #000 100%),
+    radial-gradient(46% 40% at 78% 4%, rgba(255, 196, 160, 0.16), transparent 70%),
+    linear-gradient(104deg, transparent 0 15.4%, rgba(255, 255, 255, 0.16) 15.5%, rgba(255, 255, 255, 0.04) 15.9%, transparent 16%),
+    linear-gradient(104deg, #000 0 15.5%, transparent 15.5%),
+    linear-gradient(168deg, transparent 0 41.8%, rgba(255, 255, 255, 0.5) 42%, rgba(190, 196, 230, 0.22) 42.6%, transparent 60%),
+    linear-gradient(168deg, #000 0%, #050508 42%, #262838 42.1%, #15161f 100%);
+  animation: scene-in 1.6s var(--ease) backwards;
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+.hero-system .hero-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.hero-system .hero-copy > * {
+  animation: settle 0.9s var(--ease) backwards;
+}
+
+.hero-system .hero-copy > :nth-child(2) { animation-delay: 0.12s; }
+.hero-system .hero-copy > :nth-child(3) { animation-delay: 0.24s; }
+.hero-system .hero-copy > :nth-child(4) { animation-delay: 0.36s; }
+
+.hero.hero-system h1 {
+  margin: 0 0 22px;
+  font-size: clamp(48px, 5.6vw, 84px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+
+.hero.hero-system .lede {
+  margin: 0 0 30px;
+  max-width: 26em;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.hero-system .primary.big {
+  padding: 15px 30px;
+  font-size: 17px;
+}
+
+.hero.hero-system .creed {
+  margin: 34px 0 0;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.hero.hero-system .solar {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: none;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+
+.hero-system .solar-plane {
+  width: min(88%, 620px);
+}
+
+.hero-system .solar-caption {
+  border: 0;
+  background: none;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-system .solar-readout {
+  left: auto;
+  right: 12px;
+  top: auto;
+  bottom: 34px;
+  justify-items: end;
+}
+
+.hero-system .solar-legend {
+  left: 0;
+  bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .hero.hero-system {
+    grid-template-columns: 1fr;
+  }
+
+  .hero.hero-system .solar {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

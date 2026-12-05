@@ -22,13 +22,18 @@ export function DealList({ deals, onOpen }: { deals: DealView[]; onOpen: (id: st
           coreTop={usd(deals.reduce((sum, d) => sum + d.total_amount_usd, 0))}
           coreBottom="held"
           onPick={(id) => onOpen(id.split('/')[0])}
-          next={{
-            label: 'Open the deal',
-            hint: 'Funding moves only when the official record proves the milestone. Each tranche has to pass four rings to leave the vault.',
-            onClick: () => onOpen(deals[0].id),
-          }}
         />
-        <p className="creed">AI investigates · Code decides the money · The investor approves</p>
+        <div className="hero-copy">
+          <h1>Money moves on proof.</h1>
+          <p className="lede">
+            Veritas holds staged funding and releases each tranche only when the official record confirms the
+            milestone.
+          </p>
+          <button className="primary big" onClick={() => onOpen(deals[0].id)}>
+            Open the deal
+          </button>
+          <p className="creed">AI investigates · Code decides the money · The investor approves</p>
+        </div>
       </div>
       <h2 className="eyebrow">Deals</h2>
       <ul className="deal-rows">
