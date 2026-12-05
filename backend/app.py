@@ -105,9 +105,9 @@ def services() -> list[dict]:
         {"id": "archil", "label": "Archil", "live": on_archil,
          "detail": f"disk …{disk[-6:]}" if on_archil else "fallback: local folder"},
         {"id": "youcom", "label": "You.com", "live": search_live,
-         "detail": "official domains only · " + ("live search" if search_live else "saved copy")},
+         "detail": "official domains only · " + ("live" if search_live else "saved copy")},
         {"id": "gemini", "label": "Gemini", "live": model_live,
-         "detail": f"extractor + skeptic · {GEMINI_MODEL}" + ("" if model_live else " · saved copy")},
+         "detail": GEMINI_MODEL + (" · live" if model_live else " · saved copy")},
     ]
 
 

@@ -3251,7 +3251,7 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 20px;
+  gap: 6px 18px;
   margin: 0 0 calc(var(--space) * 3);
   font-size: 12px;
   color: var(--text-muted);

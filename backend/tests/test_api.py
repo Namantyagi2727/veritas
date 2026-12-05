@@ -86,7 +86,7 @@ def test_health(client):
     assert [s["live"] for s in services] == [False, False, False, False]
     assert [s["detail"] for s in services] == [
         "fallback: memory", "fallback: local folder", "official domains only · saved copy",
-        "extractor + skeptic · gemini-3.5-flash-lite · saved copy"]
+        "gemini-3.5-flash-lite · saved copy"]
 
 
 def test_health_shows_what_is_live_without_showing_secrets(client, monkeypatch):
@@ -98,8 +98,9 @@ def test_health_shows_what_is_live_without_showing_secrets(client, monkeypatch):
     response = client.get("/health")
     by_id = {s["id"]: s for s in response.json()["services"]}
     assert by_id["youcom"] == {"id": "youcom", "label": "You.com", "live": True,
-                               "detail": "official domains only · live search"}
-    assert by_id["gemini"]["live"] is True and "saved copy" not in by_id["gemini"]["detail"]
+                               "detail": "official domains only · live"}
+    assert by_id["gemini"] == {"id": "gemini", "label": "Gemini", "live": True,
+                               "detail": "gemini-3.5-flash-lite · live"}
     assert by_id["archil"]["detail"] in ("disk …abcdef", "fallback: local folder")  # needs the SDK too
     for secret in ("you-secret-value", "gemini-secret-value", "archil-secret-value", "dsk-0000000000abcdef"):
         assert secret not in response.text
