@@ -89,6 +89,14 @@ export type AuditEvent = {
   payload: Record<string, unknown>
 }
 
+// POST /deals/{id}/replay (stretch): the payout code re-run on the stored evidence.
+export type ReplayResult = {
+  deal_id: string
+  evidence: { store: 'archil' | 'local'; disk_id: string; sha256: string }
+  proposals: PayoutProposal[]
+  matches_original: boolean
+}
+
 export type AgentLane = 'investigator' | 'extractor_a' | 'extractor_b' | 'skeptic' | 'gate' | 'payout'
 
 export type AgentEvent = {

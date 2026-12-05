@@ -1,4 +1,5 @@
 import { usd } from '../format'
+import { Replay } from './Replay'
 import type { AuditEvent } from '../types'
 
 // The nine stages of a deal's flow, and the audit event types that belong to each
@@ -85,7 +86,15 @@ function latestRun(events: AuditEvent[]): AuditEvent[] {
   return start === -1 ? events : events.slice(start)
 }
 
-export function AuditTrail({ events, unavailable }: { events: AuditEvent[] | null; unavailable: boolean }) {
+export function AuditTrail({
+  dealId,
+  events,
+  unavailable,
+}: {
+  dealId: string
+  events: AuditEvent[] | null
+  unavailable: boolean
+}) {
   const run = latestRun(events ?? [])
   return (
     <section className="card audit-panel">
@@ -120,6 +129,7 @@ export function AuditTrail({ events, unavailable }: { events: AuditEvent[] | nul
               )
             })}
           </ol>
+          {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={dealId} />}
         </>
       )}
     </section>

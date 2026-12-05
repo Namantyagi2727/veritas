@@ -13,7 +13,7 @@ import dealsFixture from '../../fixtures/stub/deals.json'
 import eventsFixture from '../../fixtures/stub/events.json'
 import payoutFixture from '../../fixtures/stub/payout.json'
 import proposalsFixture from '../../fixtures/stub/proposals.json'
-import type { AgentEvent, AuditEvent, DealView, Payout, ProposalWithGate } from './types'
+import type { AgentEvent, AuditEvent, DealView, Payout, ProposalWithGate, ReplayResult } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 const USE_API = import.meta.env.VITE_USE_API === '1'
@@ -23,7 +23,13 @@ export type DataSource = 'fixtures' | 'api'
 export type Loaded<T> = { data: T; source: DataSource }
 
 // The only error the screens ever see. `message` is safe to show as is.
-export class FriendlyError extends Error {}
+export class FriendlyError extends Error {
+  code: string // the backend's error code, or '' when there was none
+  constructor(message: string, code = '') {
+    super(message)
+    this.code = code
+  }
+}
 
 const MESSAGES: Record<string, string> = {
   not_found: 'That deal or payout is no longer available. Nothing was changed.',
@@ -50,7 +56,7 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
       .then((j) => String(j?.error?.code ?? ''))
       .catch(() => '')
     console.warn(`[veritas] ${method} ${path} answered ${res.status} ${code}`)
-    throw new FriendlyError(MESSAGES[code] ?? 'Something went wrong on the server. Nothing was changed.')
+    throw new FriendlyError(MESSAGES[code] ?? 'Something went wrong on the server. Nothing was changed.', code)
   }
   try {
     return (await res.json()) as T
@@ -93,6 +99,18 @@ export async function approvePayout(proposalId: string, approvedBy: string): Pro
 export async function getAudit(dealId: string): Promise<AuditEvent[]> {
   if (!USE_API) return (auditFixture as AuditEvent[]).filter((e) => e.deal_id === dealId)
   return call('GET', `/audit?deal_id=${encodeURIComponent(dealId)}`)
+}
+
+// Stretch endpoint: re-runs the payout code on the stored evidence. Returns null when the
+// server doesn't have it (404), so the screen can hide the Replay button.
+export async function replayDeal(dealId: string): Promise<ReplayResult | null> {
+  if (!USE_API) return null
+  try {
+    return await call<ReplayResult>('POST', `/deals/${dealId}/replay`)
+  } catch (err) {
+    if (err instanceof FriendlyError && (err.code === 'not_found' || err.code === 'method_not_allowed')) return null
+    throw err
+  }
 }
 
 // Streams AgentEvents for one investigation run. Calls onDone(true) when the run

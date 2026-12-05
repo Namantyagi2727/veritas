@@ -297,7 +297,7 @@ export function DealPage({
         onShowEvidence={showEvidence}
       />
 
-      <AuditTrail events={audit} unavailable={auditDown} />
+      <AuditTrail dealId={deal.id} events={audit} unavailable={auditDown} />
     </>
   )
 }
