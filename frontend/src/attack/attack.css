@@ -109,9 +109,13 @@
 
 .sea-caption { position: absolute; z-index: 2; left: 40px; top: 132px; width: min(28rem, 30vw); pointer-events: none; }
 .sea-caption[hidden] { display: none; }
-/* The app shell puts its "Back to the deal" link (.attack-exit) just before this screen; make room for it. */
-.attack-exit + .attack-scene .sea-top { padding-top: 44px; }
-.attack-exit + .attack-scene .sea-caption, .attack-exit + .attack-scene .sea-banner { top: 150px; }
+/* The app shell puts its "Back to the deal" link (.attack-exit) just before this screen. It sits in the top bar row, left of the wordmark, so nothing is pushed down. */
+.attack-exit + .attack-scene .sea-top { padding-left: 212px; padding-top: 8px; align-items: flex-start; }
+/* Left group shares one line near the top, level with the scoreboard labels. */
+.attack-exit + .attack-scene .sea-mark { margin-top: 1px; }
+.attack-exit + .attack-scene .sea-sandbox { margin-top: 12px; }
+.attack-exit + .attack-scene .sea-score { margin-top: 11px; }
+.attack-exit + .attack-scene .sea-caption, .attack-exit + .attack-scene .sea-banner { top: 114px; }
 /* soft pool of deep water behind the caption so the lit rings never run through the copy */
 .sea-caption::before {
   content: ''; position: absolute; z-index: -1; inset: -48px -72px -40px -40px;
@@ -200,7 +204,6 @@
 /* Short screens (720p): smaller caption copy so it ends above the left ring labels */
 @media (max-height: 800px) and (min-width: 1101px) {
   .sea-caption { top: 118px; }
-  .attack-exit + .attack-scene .sea-caption { top: 132px; }
   .sea-caption-detail { font-size: 1.0625rem; }
 }
 
