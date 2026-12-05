@@ -181,7 +181,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 2:40 PM ET._
+_Last updated 2026-12-05 3:05 PM ET._
 
 | Part | State |
 |---|---|
