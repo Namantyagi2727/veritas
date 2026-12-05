@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from backend.agents import registry
 from backend.agents.clients import Clients, NotSaved
 from backend.agents.sources import KIND_LABEL, OFFICIAL_DOMAINS, Source, classify
 
@@ -32,7 +33,8 @@ def find_sources(deal: dict, terms: dict | None, clients: Clients, emit) -> list
             emit(LANE, "warn", f"No search results available for {name}.")
             continue
         for hit in hits:
-            titles.setdefault(hit["url"], hit["title"])
+            # a registry study page and its API record are the same source: read it once
+            titles.setdefault(registry.api_url_for(hit["url"]) or hit["url"], hit["title"])
 
     sources = []
     for url, title in list(titles.items())[:MAX_SOURCES]:

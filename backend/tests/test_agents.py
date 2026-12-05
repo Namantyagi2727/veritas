@@ -429,3 +429,20 @@ def test_a_page_that_redirects_to_another_site_is_not_read(tmp_path):
     with pytest.raises(NotSaved):
         clients.fetch("https://clinicaltrials.gov/some/redirector?to=attacker")
     assert not (tmp_path / "deal_001" / "sources.json").exists()
+
+
+def test_a_search_hit_for_the_study_page_is_the_record_already_read(tmp_path):
+    shutil.copytree(REPO / "fixtures" / "sources" / "deal_001", tmp_path / "deal_001")
+    path = tmp_path / "deal_001" / "search.json"
+    saved = json.loads(path.read_text())
+    saved["official"] = [
+        {"url": "https://clinicaltrials.gov/study/NCT05096221?tab=results", "title": "Study Details", "snippet": "x"},
+        {"url": "https://clinicaltrials.gov/study/NCT05096221?tab=history", "title": "Record History", "snippet": "x"}]
+    path.write_text(json.dumps(saved))
+
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False, root=tmp_path))
+
+    registry_urls = [s["url"] for s in result["sources"] if s["kind"] == "official_registry"]
+    assert registry_urls == ["https://clinicaltrials.gov/api/v2/studies/NCT05096221"]
+    assert not any("Could not read" in e["msg"] for e in result["events"])

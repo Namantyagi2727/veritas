@@ -43,3 +43,12 @@ def test_reset_clears_the_store_in_use(monkeypatch):
     monkeypatch.setattr(db, "_store", store)
     assert db.reset() == "memory"
     assert store.find("ledger") == []
+
+
+def test_the_database_name_can_be_set_apart_for_a_demo(monkeypatch):
+    monkeypatch.delenv("MONGODB_DB", raising=False)
+    assert db.db_name() == "veritas"
+    monkeypatch.setenv("MONGODB_DB", "veritas_demo")
+    assert db.db_name() == "veritas_demo"
+    monkeypatch.setenv("MONGODB_DB", "")
+    assert db.db_name() == "veritas"
