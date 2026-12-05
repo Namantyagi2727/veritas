@@ -1,14 +1,21 @@
 """Stage 1: the agents turn sources into contract-shaped Facts, on saved data and on live calls."""
+import hashlib
 import json
 import shutil
+from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 import pytest
 
 from backend import stubs
-from backend.agents.clients import GEMINI_URL, SOURCES_DIR, YOU_SEARCH_URL, Clients
+from backend.agents import extractor, registry, skeptic, sources
+from backend.agents.clients import GEMINI_URL, YOU_SEARCH_URL, Clients
 from backend.agents.pipeline import run_investigation
-from backend.agents.sources import classify
+from backend.agents.sources import classify, load_terms
+
+REPO = Path(__file__).resolve().parents[2]
+TEST_CASES = Path(__file__).parent / "cases"  # an invented case: Example Bio is not real
 
 FACT_KEYS = {"deal_id", "milestone_id", "status", "quote", "source_url", "source_kind",
              "extractor", "fetched_at"}
@@ -16,6 +23,11 @@ EVENT_KEYS = {"ts", "deal_id", "lane", "level", "msg"}
 LANES = {"investigator", "extractor_a", "extractor_b", "skeptic", "gate", "payout"}
 REGISTRY_URL = "https://registry.example.org/trials/PLACEHOLDER-0001"
 PRESS_URL = "https://press.example.org/releases/placeholder-phase2"
+
+
+@pytest.fixture(autouse=True)
+def invented_registry_is_official(monkeypatch):
+    monkeypatch.setitem(sources.OFFICIAL_DOMAINS, "registry.example.org", "official_registry")
 
 
 @pytest.fixture()
@@ -26,7 +38,7 @@ def deal():
 @pytest.fixture()
 def case_root(tmp_path):
     """A private copy of the saved cases, so a test can change or overwrite them."""
-    shutil.copytree(SOURCES_DIR / "deal_001", tmp_path / "deal_001")
+    shutil.copytree(TEST_CASES / "deal_001", tmp_path / "deal_001")
     return tmp_path
 
 
@@ -52,13 +64,16 @@ PLACEHOLDER_FACTS = {
 # --- source kinds ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("url, kind", [
-    ("https://clinicaltrials.gov/study/NCT00000000", "official_registry"),
-    ("https://www.clinicaltrials.gov/study/NCT00000000", "official_registry"),
+    ("https://clinicaltrials.gov/api/v2/studies/NCT05096221", "official_registry"),
+    ("https://www.clinicaltrials.gov/study/NCT05096221", "official_registry"),
     ("https://www.accessdata.fda.gov/scripts/x", "regulator"),
+    ("https://www.sec.gov/Archives/edgar/data/1/x.htm", "regulator"),
+    ("http://clinicaltrials.gov/study/NCT05096221", "secondary"),
+    ("https://clinicaltrials.gov.attacker.example/study/NCT05096221", "secondary"),
+    ("https://attacker.example/clinicaltrials.gov/study", "secondary"),
+    ("https://investorrelations.sarepta.com/news-releases/news-release-details/x", "company_pr"),
     ("https://www.prnewswire.com/news-releases/x.html", "company_pr"),
     ("https://some-blog.example.com/post", "secondary"),
-    ("https://clinicaltrials.gov.attacker.example/study/NCT00000000", "secondary"),
-    ("https://attacker.example/clinicaltrials.gov/study", "secondary"),
     ("not a url", "secondary"),
 ])
 def test_source_kind_comes_from_the_host(url, kind):
@@ -68,7 +83,7 @@ def test_source_kind_comes_from_the_host(url, kind):
 # --- saved data (LIVE_MODE=0) ---------------------------------------------------------------
 
 def test_placeholder_case_gives_contract_facts(deal):
-    result = run_investigation(deal, clients=Clients("deal_001", live=False))
+    result = run_investigation(deal, clients=Clients("deal_001", live=False, root=TEST_CASES))
 
     assert summary(result["facts"]) == PLACEHOLDER_FACTS
     for fact in result["facts"]:
@@ -79,7 +94,7 @@ def test_placeholder_case_gives_contract_facts(deal):
 
 
 def test_events_fit_the_contract_and_the_skeptic_flags_m2(deal):
-    result = run_investigation(deal, clients=Clients("deal_001", live=False))
+    result = run_investigation(deal, clients=Clients("deal_001", live=False, root=TEST_CASES))
 
     assert result["events"]
     for event in result["events"]:
@@ -94,7 +109,7 @@ def test_events_fit_the_contract_and_the_skeptic_flags_m2(deal):
 
 def test_events_are_also_sent_to_the_listener(deal):
     seen = []
-    result = run_investigation(deal, emit=seen.append, clients=Clients("deal_001", live=False))
+    result = run_investigation(deal, emit=seen.append, clients=Clients("deal_001", live=False, root=TEST_CASES))
     assert seen == result["events"]
 
 
@@ -179,8 +194,8 @@ def test_a_deal_id_cannot_leave_the_sources_folder(tmp_path):
 
 def live_network(calls, fail_with=None):
     """A stand-in for You.com, the two pages and Gemini. Records what was asked."""
-    saved_llm = json.loads((SOURCES_DIR / "deal_001" / "llm.json").read_text())
-    saved_pages = json.loads((SOURCES_DIR / "deal_001" / "sources.json").read_text())
+    saved_llm = json.loads((TEST_CASES / "deal_001" / "llm.json").read_text())
+    saved_pages = json.loads((TEST_CASES / "deal_001" / "sources.json").read_text())
 
     def handler(request):
         calls.append(request)
@@ -268,3 +283,84 @@ def test_a_missing_key_falls_back_and_makes_no_call(deal, case_root, monkeypatch
     assert summary(result["facts"]) == PLACEHOLDER_FACTS
     assert [str(c.url) for c in calls if str(c.url) in {YOU_SEARCH_URL, GEMINI_URL}] == []
     assert not any("test-key" in e["msg"] for e in result["events"])
+
+
+# --- the demo case (Eli's evidence, saved in fixtures/sources/deal_001) ----------------------
+
+DEMO_DEAL = json.loads((REPO / "fixtures" / "demo_deal.json").read_text())
+SNAPSHOT = REPO / "policy" / "evidence" / "NCT05096221.json"
+
+
+def test_demo_case_on_saved_data():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+
+    found = {(f["milestone_id"], f["source_kind"], f["status"]) for f in result["facts"]}
+    assert ("m1", "official_registry", "met") in found
+    assert ("m2", "official_registry", "not_met") in found
+    assert not any(milestone == "m2" and status == "met" for milestone, _, status in found)
+    for fact in result["facts"]:
+        assert set(fact) == FACT_KEYS
+        if fact["source_kind"] == "official_registry":
+            assert urlparse(fact["source_url"]).hostname == "clinicaltrials.gov"
+    assert any(e["lane"] == "skeptic" and e["level"] == "block" and e["msg"].startswith("m2")
+               for e in result["events"])
+    assert not any(e["level"] == "block" and "Dropped" in e["msg"] for e in result["events"])
+
+
+def test_demo_case_keeps_the_full_registry_record_and_its_hash():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+
+    record = next(s for s in result["sources"] if s["kind"] == "official_registry")
+    assert record["record"]["protocolSection"]["statusModule"]["overallStatus"] == "COMPLETED"
+    assert record["sha256"] == hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+    assert all(len(s["sha256"]) == 64 for s in result["sources"])
+
+
+def test_nothing_the_agents_say_accuses_anyone():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+    words = " ".join([extractor.PROMPT, skeptic.PROMPT] + [e["msg"] for e in result["events"]])
+    for banned in ("lied", "lying", "fraud", "false", "claimed success"):
+        assert banned not in words.lower()
+
+
+# --- registry records ------------------------------------------------------------------------
+
+@pytest.mark.parametrize("url, api", [
+    ("https://clinicaltrials.gov/study/NCT05096221?tab=results",
+     "https://clinicaltrials.gov/api/v2/studies/NCT05096221"),
+    ("https://clinicaltrials.gov/api/v2/studies/NCT05096221",
+     "https://clinicaltrials.gov/api/v2/studies/NCT05096221"),
+    ("https://clinicaltrials.gov.attacker.example/study/NCT05096221", None),
+    ("http://clinicaltrials.gov/study/NCT05096221", None),
+    ("https://example.org/study/NCT05096221", None),
+])
+def test_registry_api_url(url, api):
+    assert registry.api_url_for(url) == api
+
+
+def test_registry_excerpt_has_the_fields_the_term_sheet_checks():
+    text = registry.excerpt_text(json.loads(SNAPSHOT.read_text()))
+    for field in ('"overallStatus": "COMPLETED"', '"count": 126', '"type": "ACTUAL"',
+                  '"hasResults": true', '"pValue": "0.2441"'):
+        assert field in text
+
+
+def test_live_registry_fetch_reads_the_api_and_keeps_the_record(tmp_path):
+    body = SNAPSHOT.read_bytes()
+    asked = []
+
+    def handler(request):
+        asked.append(str(request.url))
+        return httpx.Response(200, content=body, headers={"content-type": "application/json"})
+    clients = Clients("deal_001", live=True, root=tmp_path,
+                      http=httpx.Client(transport=httpx.MockTransport(handler)))
+
+    page = clients.fetch("https://clinicaltrials.gov/study/NCT05096221")
+
+    assert asked == ["https://clinicaltrials.gov/api/v2/studies/NCT05096221"]
+    assert page["record"]["hasResults"] is True
+    assert '"pValue": "0.2441"' in page["text"]
+    assert page["sha256"] == hashlib.sha256(body).hexdigest()

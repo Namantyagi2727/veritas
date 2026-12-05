@@ -1,25 +1,27 @@
-"""Extractor A: reads one source at a time and reports what it states about each claim."""
+"""Extractor A: reads one source at a time and reports what it shows about each milestone."""
 from __future__ import annotations
 
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.facts import RULES, claims_block, listed, make_fact
+from backend.agents.facts import RULES, listed, make_fact, milestones_block
 from backend.agents.sources import KIND_LABEL, Source
 
 LANE = "extractor_a"
 
 PROMPT = """\
-You read one document for an investor and report what it states about each claim below.
+You read one document for an investor and report what it shows about each milestone below.
 
 Rules:
-- status is "met" (the document states the claim is true), "not_met" (the document states it \
-is not true) or "unknown" (the document does not say).
+- status is "met" (the document shows the milestone is met), "not_met" (the document shows it \
+is not met) or "unknown" (the document does not show either). Where a term sheet check is \
+given, apply that check to this document's fields.
+- Give one finding per milestone, or two when two separate passages are each needed.
 {rules}
 
 Return JSON only, in this shape:
 {{"findings": [{{"milestone_id": "m1", "status": "met", "quote": "..."}}]}}
 
-Claims:
-{claims}
+Milestones:
+{milestones}
 
 Document (url: {url}, title: {title}):
 <<<
@@ -28,11 +30,12 @@ Document (url: {url}, title: {title}):
 """
 
 
-def extract(deal: dict, sources: list[Source], clients: Clients, emit) -> list[dict]:
+def extract(deal: dict, terms: dict | None, sources: list[Source], clients: Clients,
+            emit) -> list[dict]:
     facts = []
     for source in sources:
-        prompt = PROMPT.format(rules=RULES, claims=claims_block(deal), url=source.url,
-                               title=source.title, text=source.text)
+        prompt = PROMPT.format(rules=RULES, milestones=milestones_block(deal, terms),
+                               url=source.url, title=source.title, text=source.text)
         try:
             answer = clients.generate(f"extractor_a:{source.id}", prompt)
         except NotSaved:
@@ -44,6 +47,6 @@ def extract(deal: dict, sources: list[Source], clients: Clients, emit) -> list[d
             fact = make_fact(deal, source, finding, "A", emit, LANE)
             if fact:
                 facts.append(fact)
-                emit(LANE, "info", f"{fact['milestone_id']}: {KIND_LABEL[source.kind]} states "
-                                   f"{fact['status'].replace('_', ' ')}: \"{fact['quote']}\"")
+                emit(LANE, "info", f"{fact['milestone_id']}: {KIND_LABEL[source.kind]} shows "
+                                   f"{fact['status'].replace('_', ' ')}: {fact['quote']}")
     return facts

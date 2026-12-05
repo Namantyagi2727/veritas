@@ -1,14 +1,4775 @@
 {
-  "https://registry.example.org/trials/PLACEHOLDER-0001": {
-    "id": "registry",
-    "title": "PLACEHOLDER-0001: A Phase 2 Study of EXB-101 (placeholder registry record)",
-    "text": "PLACEHOLDER REGISTRY RECORD (invented for testing; not a real trial)\nStudy ID: PLACEHOLDER-0001\nSponsor: Example Bio Inc.\nTitle: A Phase 2 Study of EXB-101 in Adults With Condition X\nOverall status: Completed\nEnrollment: 120 participants (Actual)\nPrimary completion date: 2026-06-30\nPrimary outcome measure: Change from baseline in symptom score at week 12\nStudy results: No results posted",
-    "fetched_at": "2026-12-05T17:00:00Z"
+  "https://clinicaltrials.gov/api/v2/studies/NCT05096221": {
+    "id": "NCT05096221",
+    "title": "ClinicalTrials.gov NCT05096221: EMBARK",
+    "text": "{\n \"nctId\": \"NCT05096221\",\n \"briefTitle\": \"A Gene Transfer Therapy Study to Evaluate the Safety and Efficacy of Delandistrogene Moxeparvovec (SRP-9001) in Participants With Duchenne Muscular Dystrophy (DMD)\",\n \"acronym\": \"EMBARK\",\n \"leadSponsor\": {\n  \"name\": \"Sarepta Therapeutics, Inc.\",\n  \"class\": \"INDUSTRY\"\n },\n \"statusModule\": {\n  \"statusVerifiedDate\": \"2025-06\",\n  \"overallStatus\": \"COMPLETED\",\n  \"expandedAccessInfo\": {\n   \"hasExpandedAccess\": false\n  },\n  \"startDateStruct\": {\n   \"date\": \"2021-10-27\",\n   \"type\": \"ACTUAL\"\n  },\n  \"primaryCompletionDateStruct\": {\n   \"date\": \"2023-10-04\",\n   \"type\": \"ACTUAL\"\n  },\n  \"completionDateStruct\": {\n   \"date\": \"2024-10-25\",\n   \"type\": \"ACTUAL\"\n  },\n  \"studyFirstSubmitDate\": \"2021-10-14\",\n  \"studyFirstSubmitQcDate\": \"2021-10-14\",\n  \"studyFirstPostDateStruct\": {\n   \"date\": \"2021-10-27\",\n   \"type\": \"ACTUAL\"\n  },\n  \"resultsFirstSubmitDate\": \"2024-10-04\",\n  \"resultsFirstSubmitQcDate\": \"2024-11-22\",\n  \"resultsFirstPostDateStruct\": {\n   \"date\": \"2024-12-10\",\n   \"type\": \"ACTUAL\"\n  },\n  \"lastUpdateSubmitDate\": \"2025-06-18\",\n  \"lastUpdatePostDateStruct\": {\n   \"date\": \"2025-07-08\",\n   \"type\": \"ACTUAL\"\n  }\n },\n \"enrollmentInfo\": {\n  \"count\": 126,\n  \"type\": \"ACTUAL\"\n },\n \"primaryOutcomes\": [\n  {\n   \"measure\": \"Part 1: Change From Baseline in North Star Ambulatory Assessment (NSAA) Total Score at Week 52\",\n   \"timeFrame\": \"Baseline, Week 52 (Part 1)\"\n  }\n ],\n \"hasResults\": true,\n \"primaryOutcomeResults\": [\n  {\n   \"type\": \"PRIMARY\",\n   \"title\": \"Part 1: Change From Baseline in North Star Ambulatory Assessment (NSAA) Total Score at Week 52\",\n   \"timeFrame\": \"Baseline, Week 52 (Part 1)\",\n   \"analyses\": [\n    {\n     \"groupIds\": [\n      \"OG000\",\n      \"OG001\"\n     ],\n     \"nonInferiorityType\": \"SUPERIORITY\",\n     \"pValue\": \"0.2441\",\n     \"statisticalMethod\": \"Mixed model of repeated measures\",\n     \"paramType\": \"Least squares mean change difference\",\n     \"paramValue\": \"0.65\",\n     \"ciPctValue\": \"95\",\n     \"ciNumSides\": \"TWO_SIDED\",\n     \"ciLowerLimit\": \"-0.45\",\n     \"ciUpperLimit\": \"1.74\",\n     \"dispersionType\": \"STANDARD_ERROR_OF_MEAN\",\n     \"dispersionValue\": \"0.55\"\n    }\n   ]\n  }\n ]\n}",
+    "fetched_at": "2026-12-05T17:00:00Z",
+    "sha256": "7370d96d1d02e94694706c55267e148cb394a31484eb0e05fbfcecb9f1a3b0de",
+    "record": {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05096221",
+          "orgStudyIdInfo": {
+            "id": "SRP-9001-301"
+          },
+          "secondaryIdInfos": [
+            {
+              "id": "2019-003374-91",
+              "type": "EUDRACT_NUMBER"
+            }
+          ],
+          "organization": {
+            "fullName": "Sarepta Therapeutics, Inc.",
+            "class": "INDUSTRY"
+          },
+          "briefTitle": "A Gene Transfer Therapy Study to Evaluate the Safety and Efficacy of Delandistrogene Moxeparvovec (SRP-9001) in Participants With Duchenne Muscular Dystrophy (DMD)",
+          "officialTitle": "A Phase 3 Multinational, Randomized, Double-Blind, Placebo-Controlled Systemic Gene Delivery Study to Evaluate the Safety and Efficacy of SRP-9001 in Subjects With Duchenne Muscular Dystrophy (EMBARK)",
+          "acronym": "EMBARK"
+        },
+        "statusModule": {
+          "statusVerifiedDate": "2025-06",
+          "overallStatus": "COMPLETED",
+          "expandedAccessInfo": {
+            "hasExpandedAccess": false
+          },
+          "startDateStruct": {
+            "date": "2021-10-27",
+            "type": "ACTUAL"
+          },
+          "primaryCompletionDateStruct": {
+            "date": "2023-10-04",
+            "type": "ACTUAL"
+          },
+          "completionDateStruct": {
+            "date": "2024-10-25",
+            "type": "ACTUAL"
+          },
+          "studyFirstSubmitDate": "2021-10-14",
+          "studyFirstSubmitQcDate": "2021-10-14",
+          "studyFirstPostDateStruct": {
+            "date": "2021-10-27",
+            "type": "ACTUAL"
+          },
+          "resultsFirstSubmitDate": "2024-10-04",
+          "resultsFirstSubmitQcDate": "2024-11-22",
+          "resultsFirstPostDateStruct": {
+            "date": "2024-12-10",
+            "type": "ACTUAL"
+          },
+          "lastUpdateSubmitDate": "2025-06-18",
+          "lastUpdatePostDateStruct": {
+            "date": "2025-07-08",
+            "type": "ACTUAL"
+          }
+        },
+        "sponsorCollaboratorsModule": {
+          "responsibleParty": {
+            "type": "SPONSOR"
+          },
+          "leadSponsor": {
+            "name": "Sarepta Therapeutics, Inc.",
+            "class": "INDUSTRY"
+          },
+          "collaborators": [
+            {
+              "name": "Hoffmann-La Roche",
+              "class": "INDUSTRY"
+            }
+          ]
+        },
+        "oversightModule": {
+          "oversightHasDmc": true,
+          "isFdaRegulatedDrug": true,
+          "isFdaRegulatedDevice": false
+        },
+        "descriptionModule": {
+          "briefSummary": "The study will evaluate the safety and efficacy of gene transfer therapy in boys with DMD. It is a randomized, double-blind, placebo-controlled study. The participants who are randomized to the placebo arm will have an opportunity for treatment with gene transfer therapy at the beginning of the second year."
+        },
+        "conditionsModule": {
+          "conditions": [
+            "Duchenne Muscular Dystrophy"
+          ],
+          "keywords": [
+            "Muscular Dystrophies",
+            "Duchenne Muscular Dystrophy",
+            "DMD",
+            "North Star Ambulatory Assessment (NSAA)",
+            "Ambulatory",
+            "Pediatric",
+            "Gene-Delivery"
+          ]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": [
+            "PHASE3"
+          ],
+          "designInfo": {
+            "allocation": "RANDOMIZED",
+            "interventionModel": "PARALLEL",
+            "primaryPurpose": "TREATMENT",
+            "maskingInfo": {
+              "masking": "QUADRUPLE",
+              "whoMasked": [
+                "PARTICIPANT",
+                "CARE_PROVIDER",
+                "INVESTIGATOR",
+                "OUTCOMES_ASSESSOR"
+              ]
+            }
+          },
+          "enrollmentInfo": {
+            "count": 126,
+            "type": "ACTUAL"
+          }
+        },
+        "armsInterventionsModule": {
+          "armGroups": [
+            {
+              "label": "Delandistrogene Moxeparvovec followed by Placebo",
+              "type": "EXPERIMENTAL",
+              "description": "Participants will receive single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1. Then, participants will receive a single IV infusion of matching placebo at Year 2.",
+              "interventionNames": [
+                "Genetic: delandistrogene moxeparvovec",
+                "Genetic: placebo"
+              ]
+            },
+            {
+              "label": "Placebo followed by Delandistrogene Moxeparvovec",
+              "type": "PLACEBO_COMPARATOR",
+              "description": "Participants will receive matching placebo IV infusion on Day 1. Then, participants will have the opportunity to receive a single IV infusion of delandistrogene moxeparvovec at Year 2.",
+              "interventionNames": [
+                "Genetic: delandistrogene moxeparvovec",
+                "Genetic: placebo"
+              ]
+            }
+          ],
+          "interventions": [
+            {
+              "type": "GENETIC",
+              "name": "delandistrogene moxeparvovec",
+              "description": "Single IV infusion of delandistrogene moxeparvovec.",
+              "armGroupLabels": [
+                "Delandistrogene Moxeparvovec followed by Placebo",
+                "Placebo followed by Delandistrogene Moxeparvovec"
+              ],
+              "otherNames": [
+                "SRP-9001",
+                "delandistrogene moxeparvovec-rokl",
+                "ELEVIDYS"
+              ]
+            },
+            {
+              "type": "GENETIC",
+              "name": "placebo",
+              "description": "Single IV infusion of matching placebo.",
+              "armGroupLabels": [
+                "Delandistrogene Moxeparvovec followed by Placebo",
+                "Placebo followed by Delandistrogene Moxeparvovec"
+              ]
+            }
+          ]
+        },
+        "outcomesModule": {
+          "primaryOutcomes": [
+            {
+              "measure": "Part 1: Change From Baseline in North Star Ambulatory Assessment (NSAA) Total Score at Week 52",
+              "description": "The NSAA is a healthcare provider administered scale that rates performance of various motor abilities in ambulant children with Duchenne Muscular Dystrophy and is used to monitor disease progression and treatment effects. During assessment, participants are asked to perform 17 different functional activities that are graded as: 2 - \"Normal\" - no obvious modification of activity; 1 - Modified method but achieves goal independent of assistance; 0 - Unable to achieve independently. The NSAA total score is defined as the sum of all 17 items, ranging from 0 (worst) to 34 (best). The response vector consists of the change from baseline in NSAA total score at the post-baseline visit. The model includes the covariates of treatment group, visit, treatment group by visit interaction, age group, baseline NSAA total score, and baseline NSAA total score by visit interaction. All covariates are fixed effects in this analysis. An increase in score indicates an improvement in motor function.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            }
+          ],
+          "secondaryOutcomes": [
+            {
+              "measure": "Part 1: Quantity of Delandistrogene Moxeparvovec Dystrophin Protein Expression at Week 12 as Measured by Western Blot Adjusted by Muscle Content",
+              "description": "Quantity of delandistrogene moxeparvovec dystrophin protein levels (in muscle biopsy samples) were determined by Western blot at Part 1, Week 12. For this endpoint, 2 blocks of tissues were analyzed by Western blot, each with 2 technical replicates to determine the delandistrogene moxeparvovec dystrophin protein level (percent control). The block average value from 2 technical replicates was computed. The overall average was calculated as the mean of the block average values. The overall average values were used for the analysis. Dystrophin protein was measured and then adjusted based on the percentage of muscle content in the biopsy sample. An increase in protein expression indicates production of the delandistrogene moxeparvovec dystrophin protein.",
+              "timeFrame": "Week 12"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in Time to Rise From the Floor at Week 52",
+              "description": "The time to rise from the floor test quantifies the time required for the participant to stand in an upright position with arms by sides, starting from the supine position with arms by sides. Data are presented for the change from baseline to Week 52 in the time taken (in seconds) to rise from the floor.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in Time to Complete 10 Meter Walk/Run (10MWR) at Week 52",
+              "description": "The timed 10MWR quantifies the time required for the participant to run or walk 10 meters (on a straight walkway) from a standing position. Data are presented for change from baseline to Week 52 in the time (in seconds) taken to complete the 10MWR.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in Time to Complete 100 Meter Walk/Run (100MWR) at Week 52",
+              "description": "The timed 100MWR quantifies the time required for the participant to run or walk 100 meters (on a straight walkway) from a standing position. Data are presented for change from baseline to Week 52 in the time (in seconds) taken to complete the 100MWR.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in the Timed Stair Ascend 4 Steps Test at Week 52",
+              "description": "The timed stair ascend 4 steps test quantifies the time required for the participant to ascend 4 standard steps (each step was 6 inches in height). Data presented is the change from baseline to Week 52 in the time (in seconds) to ascend 4 steps.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in Stride Velocity 95th Centile (SV95C) at Week 52",
+              "description": "Each participant was provided with wearable devices to collect data on stride velocity. Participants wore a device on each ankle. SV95C data was derived based on stride velocity. Data are presented for change from baseline to Week 52 in SV95C.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in Patient-Reported Outcomes Measurement Information System (PROMIS) Score in Mobility to Week 52",
+              "description": "PROMIS is a family of instruments developed and validated to assess health-related quality of life, including mobility. Mobility function scores ranged from 1 (worst mobility function) to 5 (best mobility function), where higher scores indicate a better clinical outcome.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Change From Baseline in PROMIS Score in Upper Extremity Function to Week 52",
+              "description": "PROMIS is a family of instruments developed and validated to assess health-related quality of life, including upper extremity function. Upper extremity function scores ranged from 1 (not able to do so \\[worst upper extremity function\\]) to 5 (no trouble \\[best upper extremity function\\]), where higher scores indicate a better clinical outcome.",
+              "timeFrame": "Baseline, Week 52 (Part 1)"
+            },
+            {
+              "measure": "Part 1: Number of Skills Gained or Improved at Week 52 as Measured by the NSAA",
+              "description": "The NSAA is a clinician-administered scale that rates performance on various functional activities. As measured by the NSAA, data was collected for the number of skills gained (the average item score was 0 at Baseline and \\> 0 at Part 1 Week 52) or improved (the average item score at Baseline was \\> 0 but less than the average item score at Part 1 Week 52). As pre-specified, data are presented for the combined number of skills gained or improved at Week 52.",
+              "timeFrame": "Week 52 (Part 1)"
+            },
+            {
+              "measure": "Parts 1 and 2: Number of Participants With Treatment Emergent Adverse Events (TEAEs) and Serious Adverse Events (SAEs)",
+              "description": "TEAEs were defined as an adverse event (AE) that emerged during treatment, having been absent pre-treatment, or worsened relative to the pretreatment state. SAEs were defined as any adverse event that resulted in death, was life threatening, required or prolonged inpatient hospitalization, persistent or significant disability/incapacity, congenital anomaly/birth defect, or was an important medical event. A summary of all Serious Adverse Events and Other Adverse Events (nonserious) regardless of causality is located in the 'Reported Adverse Events' Section.",
+              "timeFrame": "Up to 104 weeks"
+            },
+            {
+              "measure": "Parts 1 and 2: Number of Participants With Adverse Events of Special Interest (AESI)",
+              "description": "AESIs were defined as adverse events (AEs) of special interest, based on pre-specified criteria and pertain to categories labeled hepatotoxicity, immune-mediated myositis, thrombotic microangiopathy (TMA), hypersensitivity, thrombocytopenia, rhabdomyolysis, and troponin I elevations. The data represent the number of participants who experienced an event within the specified AESI category as observed by the principal investigator (PI), after adjudication. Per prespecified analysis, AESI data were only collected based on the specified AESI categories. A Summary of all SAEs and nonserious AEs (\"Other\"), regardless of causality and regardless of the AESI category, is located in the \"Reported Adverse Events\" section.",
+              "timeFrame": "Up to 104 weeks"
+            }
+          ]
+        },
+        "eligibilityModule": {
+          "eligibilityCriteria": "Inclusion Criteria:\n\n* Is ambulatory and from 4 to under 8 years of age at time of randomization.\n* Definitive diagnosis of DMD based on documented clinical findings and prior genetic testing.\n* Ability to cooperate with motor assessment testing.\n* Stable daily dose of oral corticosteroids for at least 12 weeks prior to Screening, and the dose is expected to remain constant throughout the study (except for modifications to accommodate changes in weight).\n* rAAVrh74 antibody titers are not elevated as per protocol-specified requirements.\n* A pathogenic frameshift mutation or premature stop codon contained between exons 18 and 79 (inclusive), with the exception of mutation fully contained within exon 45.\n\nExclusion Criteria:\n\n* Exposure to gene therapy, investigational medication, or any treatment designed to increase dystrophin expression within protocol specified time limits.\n* Abnormality in protocol-specified diagnostic evaluations or laboratory tests.\n* Presence of any other clinically significant illness, medical condition, or requirement for chronic drug treatment that in the opinion of the Investigator creates unnecessary risk for gene transfer.\n\nOther inclusion or exclusion criteria could apply.",
+          "healthyVolunteers": false,
+          "sex": "MALE",
+          "minimumAge": "4 Years",
+          "maximumAge": "7 Years",
+          "stdAges": [
+            "CHILD"
+          ]
+        },
+        "contactsLocationsModule": {
+          "overallOfficials": [
+            {
+              "name": "Medical Director",
+              "affiliation": "Sarepta Therapeutics, Inc.",
+              "role": "STUDY_DIRECTOR"
+            }
+          ],
+          "locations": [
+            {
+              "facility": "Arkansas Children's",
+              "city": "Little Rock",
+              "state": "Arkansas",
+              "zip": "72202",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 34.74648,
+                "lon": -92.28959
+              }
+            },
+            {
+              "facility": "UC San Diego Altman Clinical and Translational Research Institute",
+              "city": "La Jolla",
+              "state": "California",
+              "zip": "92037",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 32.84727,
+                "lon": -117.2742
+              }
+            },
+            {
+              "facility": "UCLA Medical Center",
+              "city": "Los Angeles",
+              "state": "California",
+              "zip": "90095",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 34.05223,
+                "lon": -118.24368
+              }
+            },
+            {
+              "facility": "Lucile Packard Children's Hospital at Stanford",
+              "city": "Palo Alto",
+              "state": "California",
+              "zip": "94304",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 37.44188,
+                "lon": -122.14302
+              }
+            },
+            {
+              "facility": "University of California, Davis",
+              "city": "Sacramento",
+              "state": "California",
+              "zip": "95817",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 38.58157,
+                "lon": -121.4944
+              }
+            },
+            {
+              "facility": "Children's Hospital Colorado",
+              "city": "Aurora",
+              "state": "Colorado",
+              "zip": "80045",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 39.72943,
+                "lon": -104.83192
+              }
+            },
+            {
+              "facility": "University of Florida",
+              "city": "Gainesville",
+              "state": "Florida",
+              "zip": "32608",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 29.65163,
+                "lon": -82.32483
+              }
+            },
+            {
+              "facility": "Lurie Children's Hospital of Chicago",
+              "city": "Chicago",
+              "state": "Illinois",
+              "zip": "60611",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 41.85003,
+                "lon": -87.65005
+              }
+            },
+            {
+              "facility": "University of Iowa Stead Family Children's Hospital",
+              "city": "Iowa City",
+              "state": "Iowa",
+              "zip": "52242",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 41.66113,
+                "lon": -91.53017
+              }
+            },
+            {
+              "facility": "The Johns Hopkins Hospital",
+              "city": "Baltimore",
+              "state": "Maryland",
+              "zip": "21287",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 39.29038,
+                "lon": -76.61219
+              }
+            },
+            {
+              "facility": "Boston Children's Hospital",
+              "city": "Boston",
+              "state": "Massachusetts",
+              "zip": "02115",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 42.35843,
+                "lon": -71.05977
+              }
+            },
+            {
+              "facility": "Washington University of St. Louis",
+              "city": "St Louis",
+              "state": "Missouri",
+              "zip": "63110",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 38.62727,
+                "lon": -90.19789
+              }
+            },
+            {
+              "facility": "Columbia University/NYPH",
+              "city": "New York",
+              "state": "New York",
+              "zip": "10032",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 40.71427,
+                "lon": -74.00597
+              }
+            },
+            {
+              "facility": "University of Rochester",
+              "city": "Rochester",
+              "state": "New York",
+              "zip": "14642",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 43.15478,
+                "lon": -77.61556
+              }
+            },
+            {
+              "facility": "Duke University Medical Center, Lenox Baker Children's Hospital",
+              "city": "Durham",
+              "state": "North Carolina",
+              "zip": "27705",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 35.99403,
+                "lon": -78.89862
+              }
+            },
+            {
+              "facility": "Nationwide Children's Hospital",
+              "city": "Columbus",
+              "state": "Ohio",
+              "zip": "43210",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 39.96118,
+                "lon": -82.99879
+              }
+            },
+            {
+              "facility": "Oregon Health & Science University",
+              "city": "Portland",
+              "state": "Oregon",
+              "zip": "97239",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 45.52345,
+                "lon": -122.67621
+              }
+            },
+            {
+              "facility": "The Children's Hospital of Philadelphia",
+              "city": "Philadelphia",
+              "state": "Pennsylvania",
+              "zip": "19104",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 39.95238,
+                "lon": -75.16362
+              }
+            },
+            {
+              "facility": "Vanderbilt University Medical Center",
+              "city": "Nashville",
+              "state": "Tennessee",
+              "zip": "37232",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 36.16589,
+                "lon": -86.78444
+              }
+            },
+            {
+              "facility": "University of Texas Southwestern",
+              "city": "Dallas",
+              "state": "Texas",
+              "zip": "75390",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 32.78306,
+                "lon": -96.80667
+              }
+            },
+            {
+              "facility": "University of Utah Hospital",
+              "city": "Salt Lake City",
+              "state": "Utah",
+              "zip": "84132",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 40.76078,
+                "lon": -111.89105
+              }
+            },
+            {
+              "facility": "Children's Hospital of the King's Daughters",
+              "city": "Norfolk",
+              "state": "Virginia",
+              "zip": "23510",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 36.84681,
+                "lon": -76.28522
+              }
+            },
+            {
+              "facility": "Children's Wisconsin",
+              "city": "Milwaukee",
+              "state": "Wisconsin",
+              "zip": "53226",
+              "country": "United States",
+              "geoPoint": {
+                "lat": 43.0389,
+                "lon": -87.90647
+              }
+            },
+            {
+              "facility": "University Hospital Ghent",
+              "city": "Ghent",
+              "zip": "9000",
+              "country": "Belgium",
+              "geoPoint": {
+                "lat": 51.05,
+                "lon": 3.71667
+              }
+            },
+            {
+              "facility": "LMU - Klinikum der Universitaet Muenchen - Kinderklinik und",
+              "city": "Bayern",
+              "zip": "80337",
+              "country": "Germany",
+              "geoPoint": {
+                "lat": 47.795,
+                "lon": 12.53381
+              }
+            },
+            {
+              "facility": "Universitätsklinikum Essen - Klinik für Kinderheilkunde I",
+              "city": "Essen",
+              "zip": "45147",
+              "country": "Germany",
+              "geoPoint": {
+                "lat": 51.45657,
+                "lon": 7.01228
+              }
+            },
+            {
+              "facility": "University Hospital Hamburg- Eppendorf",
+              "city": "Hamburg",
+              "zip": "20251",
+              "country": "Germany",
+              "geoPoint": {
+                "lat": 53.55073,
+                "lon": 9.99302
+              }
+            },
+            {
+              "facility": "Hong Kong Children's Hospital",
+              "city": "Kowloon",
+              "country": "Hong Kong",
+              "geoPoint": {
+                "lat": 22.31667,
+                "lon": 114.18333
+              }
+            },
+            {
+              "facility": "IRCCS Istituto G.Gaslini, U.O.",
+              "city": "Genoa",
+              "zip": "16147",
+              "country": "Italy",
+              "geoPoint": {
+                "lat": 44.40478,
+                "lon": 8.94439
+              }
+            },
+            {
+              "facility": "UOC Neurologia, Fondazione IRCCS Ca' Granda Ospedale Maggiore Policlinico",
+              "city": "Milan",
+              "zip": "20122",
+              "country": "Italy",
+              "geoPoint": {
+                "lat": 42.78235,
+                "lon": 12.59836
+              }
+            },
+            {
+              "facility": "UOC Neuropsichiatria Infantile, Area Salute del Bambino, Fondazione Policlinico Universitario A. Gamelli IRCCS",
+              "city": "Roma",
+              "zip": "00168",
+              "country": "Italy",
+              "geoPoint": {
+                "lat": 44.99364,
+                "lon": 11.10642
+              }
+            },
+            {
+              "facility": "Kobe University Hospital",
+              "city": "Kobe",
+              "zip": "650-0017",
+              "country": "Japan",
+              "geoPoint": {
+                "lat": 34.6913,
+                "lon": 135.183
+              }
+            },
+            {
+              "facility": "National Center for Child Health and Development",
+              "city": "Tokyo",
+              "zip": "157-8535",
+              "country": "Japan",
+              "geoPoint": {
+                "lat": 35.6895,
+                "lon": 139.69171
+              }
+            },
+            {
+              "facility": "Tokyo Women's Medical University Hospital - Pediatrics",
+              "city": "Tokyo",
+              "zip": "162-8666",
+              "country": "Japan",
+              "geoPoint": {
+                "lat": 35.6895,
+                "lon": 139.69171
+              }
+            },
+            {
+              "facility": "National Center of Neurology and Psychiatry",
+              "city": "Tokyo",
+              "zip": "187-8551",
+              "country": "Japan",
+              "geoPoint": {
+                "lat": 35.6895,
+                "lon": 139.69171
+              }
+            },
+            {
+              "facility": "Hospital Universitari i Politécnico La Fe",
+              "city": "Valencia",
+              "state": "Comunidad Valencia",
+              "country": "Spain",
+              "geoPoint": {
+                "lat": 39.47391,
+                "lon": -0.37966
+              }
+            },
+            {
+              "facility": "Hospital Sant Joan de Déu",
+              "city": "Barcelona",
+              "zip": "08950",
+              "country": "Spain",
+              "geoPoint": {
+                "lat": 41.38879,
+                "lon": 2.15899
+              }
+            },
+            {
+              "facility": "Kaohsiung Medical University Chung-Ho Memorial Hospital",
+              "city": "Kaohsiung City",
+              "zip": "807",
+              "country": "Taiwan",
+              "geoPoint": {
+                "lat": 22.61626,
+                "lon": 120.31333
+              }
+            },
+            {
+              "facility": "National Taiwan University Hospital",
+              "city": "Taipei",
+              "zip": "100225",
+              "country": "Taiwan",
+              "geoPoint": {
+                "lat": 25.05306,
+                "lon": 121.52639
+              }
+            },
+            {
+              "facility": "Oxford University Hospitals NHS Foundation Trust",
+              "city": "Headington",
+              "state": "Oxford",
+              "zip": "OX3 9DU",
+              "country": "United Kingdom",
+              "geoPoint": {
+                "lat": 51.75737,
+                "lon": -1.21974
+              }
+            },
+            {
+              "facility": "Great Ormond Street Hospital for Children NHS Foundation Trust",
+              "city": "London",
+              "zip": "WC1N3JK",
+              "country": "United Kingdom",
+              "geoPoint": {
+                "lat": 51.50853,
+                "lon": -0.12574
+              }
+            },
+            {
+              "facility": "The Newcastle Upon Tyne NHS Hospital NHS Foundation Trust, Royal Victoria Infirmary",
+              "city": "Newcastle upon Tyne",
+              "zip": "NE1 4LP",
+              "country": "United Kingdom",
+              "geoPoint": {
+                "lat": 54.97328,
+                "lon": -1.61396
+              }
+            }
+          ]
+        },
+        "referencesModule": {
+          "references": [
+            {
+              "pmid": "39385046",
+              "type": "RESULT",
+              "citation": "Mendell JR, Muntoni F, McDonald CM, Mercuri EM, Ciafaloni E, Komaki H, Leon-Astudillo C, Nascimento A, Proud C, Schara-Schmidt U, Veerapandiyan A, Zaidman CM, Guridi M, Murphy AP, Reid C, Wandel C, Asher DR, Darton E, Mason S, Potter RA, Singh T, Zhang W, Fontoura P, Elkins JS, Rodino-Klapac LR. AAV gene therapy for Duchenne muscular dystrophy: the EMBARK phase 3 randomized trial. Nat Med. 2025 Jan;31(1):332-341. doi: 10.1038/s41591-024-03304-z. Epub 2024 Oct 9."
+            },
+            {
+              "pmid": "41518520",
+              "type": "DERIVED",
+              "citation": "Mendell JR, Muntoni F, McDonald CM, Mercuri EM, Ciafaloni E, Komaki H, Leon-Astudillo C, Nascimento A, Proud C, Schara-Schmidt U, Veerapandiyan A, Zaidman CM, Furgerson M, Ding K, Singh P, Potter R, Asher DR, Murphy AP, Reid C, Hooper G, Torre CO, Manfrini M, Rodino-Klapac LR. Two-Year Outcomes Following Delandistrogene Moxeparvovec Treatment in Ambulatory Patients with Duchenne Muscular Dystrophy: Phase 3 EMBARK Trial. Neurol Ther. 2026 Apr;15(2):545-559. doi: 10.1007/s40120-025-00879-8. Epub 2026 Jan 10."
+            },
+            {
+              "pmid": "41182527",
+              "type": "DERIVED",
+              "citation": "Audhya I, Nacson AB, Gooch K, Basnyat B, Slota C, Martin S, Murphy A, Lansdall CJ, Ciobanu T, Nascimento A, Veerapandiyan A. Caregiver-reported Patient Experiences with Duchenne Muscular Dystrophy: Qualitative In-trial Interviews 1 Year After Delandistrogene Moxeparvovec in the Pivotal EMBARK Trial. Neurol Ther. 2026 Feb;15(1):41-60. doi: 10.1007/s40120-025-00842-7. Epub 2025 Nov 3."
+            },
+            {
+              "pmid": "40354061",
+              "type": "DERIVED",
+              "citation": "Vandenborne K, Walter GA, Straub V, Willcocks RJ, Forbes SC, Mercuri EM, Muntoni F, Ding K, Ennamuri S, Reid C, Murphy AP, Manfrini M, Mendell JR, Elkins JS, Rodino-Klapac LR. Quantitative Muscle Magnetic Resonance Outcomes in Patients With Duchenne Muscular Dystrophy: An Exploratory Analysis From the EMBARK Randomized Clinical Trial. JAMA Neurol. 2025 Jul 1;82(7):734-744. doi: 10.1001/jamaneurol.2025.0992."
+            },
+            {
+              "pmid": "39589719",
+              "type": "DERIVED",
+              "citation": "McDonald CM, Elkins JS, Dharmarajan S, Gooch K, Ciobanu T, Lansdall CJ, Murphy AP, McDougall F, Mercuri EM, Audhya I; EMBARK Study Group. Caregiver Global Impression Observations from EMBARK: A Phase 3 Study Evaluating Delandistrogene Moxeparvovec in Ambulatory Patients with Duchenne Muscular Dystrophy. Neurol Ther. 2025 Feb;14(1):211-225. doi: 10.1007/s40120-024-00685-8. Epub 2024 Nov 26."
+            }
+          ],
+          "seeAlsoLinks": [
+            {
+              "label": "SRP-9001-301 Plain Language Study Summary",
+              "url": "https://www.sarepta.com/sites/sarepta-corporate/files/2025-06/SRP-9001-301_English_PLSS.pdf"
+            }
+          ]
+        }
+      },
+      "resultsSection": {
+        "participantFlowModule": {
+          "preAssignmentDetails": "126 participants were enrolled in the study. 1 of the 126 participants was enrolled via a country-specific protocol addendum. Data are presented below for the 125 participants enrolled via the global protocol.",
+          "groups": [
+            {
+              "id": "FG000",
+              "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+              "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+            },
+            {
+              "id": "FG001",
+              "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+              "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+            }
+          ],
+          "periods": [
+            {
+              "title": "Part 1",
+              "milestones": [
+                {
+                  "type": "STARTED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "63"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "62"
+                    }
+                  ]
+                },
+                {
+                  "type": "Received at Least 1 Dose of Study Drug in Part 1",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "63"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "62"
+                    }
+                  ]
+                },
+                {
+                  "type": "COMPLETED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "63"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "62"
+                    }
+                  ]
+                },
+                {
+                  "type": "NOT COMPLETED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "0"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "0"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Part 2",
+              "milestones": [
+                {
+                  "type": "STARTED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "63"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "comment": "Two participants who completed Part 1 discontinued prior to Part 2.",
+                      "numSubjects": "60"
+                    }
+                  ]
+                },
+                {
+                  "type": "Received at Least 1 Dose of Study Drug in Part 2",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "62"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "60"
+                    }
+                  ]
+                },
+                {
+                  "type": "COMPLETED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "63"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "59"
+                    }
+                  ]
+                },
+                {
+                  "type": "NOT COMPLETED",
+                  "achievements": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "0"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "1"
+                    }
+                  ]
+                }
+              ],
+              "dropWithdraws": [
+                {
+                  "type": "Physician Decision",
+                  "reasons": [
+                    {
+                      "groupId": "FG000",
+                      "numSubjects": "0"
+                    },
+                    {
+                      "groupId": "FG001",
+                      "numSubjects": "1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "baselineCharacteristicsModule": {
+          "populationDescription": "Measured in the Modified Intent-to-Treat (mITT) Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization.",
+          "groups": [
+            {
+              "id": "BG000",
+              "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+              "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+            },
+            {
+              "id": "BG001",
+              "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+              "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+            },
+            {
+              "id": "BG002",
+              "title": "Total",
+              "description": "Total of all reporting groups"
+            }
+          ],
+          "denoms": [
+            {
+              "units": "Participants",
+              "counts": [
+                {
+                  "groupId": "BG000",
+                  "value": "63"
+                },
+                {
+                  "groupId": "BG001",
+                  "value": "62"
+                },
+                {
+                  "groupId": "BG002",
+                  "value": "125"
+                }
+              ]
+            }
+          ],
+          "measures": [
+            {
+              "title": "Age, Continuous",
+              "paramType": "MEAN",
+              "dispersionType": "STANDARD_DEVIATION",
+              "unitOfMeasure": "years",
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "5.98",
+                          "spread": "1.06"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "6.08",
+                          "spread": "1.05"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "6.03",
+                          "spread": "1.05"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Sex: Female, Male",
+              "paramType": "COUNT_OF_PARTICIPANTS",
+              "unitOfMeasure": "Participants",
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "title": "Female",
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Male",
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "63"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "62"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "125"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Ethnicity (NIH/OMB)",
+              "paramType": "COUNT_OF_PARTICIPANTS",
+              "unitOfMeasure": "Participants",
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "title": "Hispanic or Latino",
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "15"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "8"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "23"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Not Hispanic or Latino",
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "47"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "53"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "100"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Unknown or Not Reported",
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Race/Ethnicity, Customized",
+              "paramType": "COUNT_OF_PARTICIPANTS",
+              "unitOfMeasure": "Participants",
+              "classes": [
+                {
+                  "title": "American Indian or Alaska Native",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Asian",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "8"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "11"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "19"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Native Hawaiian or Other Pacific Islander",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Black of African American",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "2"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "White",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "49"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "46"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "95"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "More than One Race",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Other or Not Reported",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "BG000",
+                          "value": "5"
+                        },
+                        {
+                          "groupId": "BG001",
+                          "value": "3"
+                        },
+                        {
+                          "groupId": "BG002",
+                          "value": "8"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "outcomeMeasuresModule": {
+          "outcomeMeasures": [
+            {
+              "type": "PRIMARY",
+              "title": "Part 1: Change From Baseline in North Star Ambulatory Assessment (NSAA) Total Score at Week 52",
+              "description": "The NSAA is a healthcare provider administered scale that rates performance of various motor abilities in ambulant children with Duchenne Muscular Dystrophy and is used to monitor disease progression and treatment effects. During assessment, participants are asked to perform 17 different functional activities that are graded as: 2 - \"Normal\" - no obvious modification of activity; 1 - Modified method but achieves goal independent of assistance; 0 - Unable to achieve independently. The NSAA total score is defined as the sum of all 17 items, ranging from 0 (worst) to 34 (best). The response vector consists of the change from baseline in NSAA total score at the post-baseline visit. The model includes the covariates of treatment group, visit, treatment group by visit interaction, age group, baseline NSAA total score, and baseline NSAA total score by visit interaction. All covariates are fixed effects in this analysis. An increase in score indicates an improvement in motor function.",
+              "populationDescription": "Measured in the Modified Intent-to-Treat (mITT) Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "scores on a scale",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "61"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "2.57",
+                          "spread": "0.39"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "1.92",
+                          "spread": "0.39"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.2441",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "0.65",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.45",
+                  "ciUpperLimit": "1.74",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.55"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Quantity of Delandistrogene Moxeparvovec Dystrophin Protein Expression at Week 12 as Measured by Western Blot Adjusted by Muscle Content",
+              "description": "Quantity of delandistrogene moxeparvovec dystrophin protein levels (in muscle biopsy samples) were determined by Western blot at Part 1, Week 12. For this endpoint, 2 blocks of tissues were analyzed by Western blot, each with 2 technical replicates to determine the delandistrogene moxeparvovec dystrophin protein level (percent control). The block average value from 2 technical replicates was computed. The overall average was calculated as the mean of the block average values. The overall average values were used for the analysis. Dystrophin protein was measured and then adjusted based on the percentage of muscle content in the biopsy sample. An increase in protein expression indicates production of the delandistrogene moxeparvovec dystrophin protein.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "MEAN",
+              "dispersionType": "Standard Deviation",
+              "unitOfMeasure": "Percent control",
+              "timeFrame": "Week 12",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "17"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "14"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "34.29",
+                          "spread": "41.04"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0.00",
+                          "spread": "0.00"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "OTHER",
+                  "pValue": "< 0.0001",
+                  "statisticalMethod": "Re-randomization test"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in Time to Rise From the Floor at Week 52",
+              "description": "The time to rise from the floor test quantifies the time required for the participant to stand in an upright position with arms by sides, starting from the supine position with arms by sides. Data are presented for the change from baseline to Week 52 in the time taken (in seconds) to rise from the floor.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "Seconds",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "61"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "-0.27",
+                          "spread": "0.15"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0.37",
+                          "spread": "0.15"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.0025",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "-0.64",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-1.06",
+                  "ciUpperLimit": "-0.23",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.21"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in Time to Complete 10 Meter Walk/Run (10MWR) at Week 52",
+              "description": "The timed 10MWR quantifies the time required for the participant to run or walk 10 meters (on a straight walkway) from a standing position. Data are presented for change from baseline to Week 52 in the time (in seconds) taken to complete the 10MWR.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "Seconds",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "61"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "-0.34",
+                          "spread": "0.10"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0.08",
+                          "spread": "0.10"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.0048",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "-0.42",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.71",
+                  "ciUpperLimit": "-0.13",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.15"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in Time to Complete 100 Meter Walk/Run (100MWR) at Week 52",
+              "description": "The timed 100MWR quantifies the time required for the participant to run or walk 100 meters (on a straight walkway) from a standing position. Data are presented for change from baseline to Week 52 in the time (in seconds) taken to complete the 100MWR.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "Seconds",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "59"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "57"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "-6.57",
+                          "spread": "1.76"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "-3.28",
+                          "spread": "1.80"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.1942",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "-3.29",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-8.28",
+                  "ciUpperLimit": "1.70",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "2.52"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in the Timed Stair Ascend 4 Steps Test at Week 52",
+              "description": "The timed stair ascend 4 steps test quantifies the time required for the participant to ascend 4 standard steps (each step was 6 inches in height). Data presented is the change from baseline to Week 52 in the time (in seconds) to ascend 4 steps.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "Seconds",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "62"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "60"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "-0.44",
+                          "spread": "0.12"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "-0.08",
+                          "spread": "0.13"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.0412",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "-0.36",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.71",
+                  "ciUpperLimit": "-0.01",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.18"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in Stride Velocity 95th Centile (SV95C) at Week 52",
+              "description": "Each participant was provided with wearable devices to collect data on stride velocity. Participants wore a device on each ankle. SV95C data was derived based on stride velocity. Data are presented for change from baseline to Week 52 in SV95C.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "meters (m)/second (s)",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "57"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "61"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "0.06",
+                          "spread": "0.03"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "-0.03",
+                          "spread": "0.03"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.0402",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "0.10",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "0.00",
+                  "ciUpperLimit": "0.19",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.05"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in Patient-Reported Outcomes Measurement Information System (PROMIS) Score in Mobility to Week 52",
+              "description": "PROMIS is a family of instruments developed and validated to assess health-related quality of life, including mobility. Mobility function scores ranged from 1 (worst mobility function) to 5 (best mobility function), where higher scores indicate a better clinical outcome.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "Scores on a scale",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "57"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "59"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "0.05",
+                          "spread": "0.05"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "-0.01",
+                          "spread": "0.05"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.4272",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "0.05",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.08",
+                  "ciUpperLimit": "0.19",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.07"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Change From Baseline in PROMIS Score in Upper Extremity Function to Week 52",
+              "description": "PROMIS is a family of instruments developed and validated to assess health-related quality of life, including upper extremity function. Upper extremity function scores ranged from 1 (not able to do so \\[worst upper extremity function\\]) to 5 (no trouble \\[best upper extremity function\\]), where higher scores indicate a better clinical outcome.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "scores on a scale",
+              "timeFrame": "Baseline, Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "57"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "58"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "0.19",
+                          "spread": "0.07"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0.23",
+                          "spread": "0.07"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.7324",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "-0.04",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.24",
+                  "ciUpperLimit": "0.17",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.10"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Part 1: Number of Skills Gained or Improved at Week 52 as Measured by the NSAA",
+              "description": "The NSAA is a clinician-administered scale that rates performance on various functional activities. As measured by the NSAA, data was collected for the number of skills gained (the average item score was 0 at Baseline and \\> 0 at Part 1 Week 52) or improved (the average item score at Baseline was \\> 0 but less than the average item score at Part 1 Week 52). As pre-specified, data are presented for the combined number of skills gained or improved at Week 52.",
+              "populationDescription": "Measured in the mITT Population, which included all randomized participants who received study treatment, with treatment group designated according to randomization. Here, \"Number of Participants Analyzed\"= number of participants evaluable for this outcome measure.",
+              "reportingStatus": "POSTED",
+              "paramType": "LEAST_SQUARES_MEAN",
+              "dispersionType": "Standard Error",
+              "unitOfMeasure": "number of skills",
+              "timeFrame": "Week 52 (Part 1)",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Delandistrogene Moxeparvovec Followed by Placebo",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Placebo Followed by Delandistrogene Moxeparvovec",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "61"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "4.18",
+                          "spread": "0.31"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "3.99",
+                          "spread": "0.31"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "analyses": [
+                {
+                  "groupIds": [
+                    "OG000",
+                    "OG001"
+                  ],
+                  "nonInferiorityType": "SUPERIORITY",
+                  "pValue": "0.6554",
+                  "statisticalMethod": "Mixed model of repeated measures",
+                  "paramType": "Least squares mean change difference",
+                  "paramValue": "0.19",
+                  "ciPctValue": "95",
+                  "ciNumSides": "TWO_SIDED",
+                  "ciLowerLimit": "-0.67",
+                  "ciUpperLimit": "1.06",
+                  "dispersionType": "STANDARD_ERROR_OF_MEAN",
+                  "dispersionValue": "0.44"
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Parts 1 and 2: Number of Participants With Treatment Emergent Adverse Events (TEAEs) and Serious Adverse Events (SAEs)",
+              "description": "TEAEs were defined as an adverse event (AE) that emerged during treatment, having been absent pre-treatment, or worsened relative to the pretreatment state. SAEs were defined as any adverse event that resulted in death, was life threatening, required or prolonged inpatient hospitalization, persistent or significant disability/incapacity, congenital anomaly/birth defect, or was an important medical event. A summary of all Serious Adverse Events and Other Adverse Events (nonserious) regardless of causality is located in the 'Reported Adverse Events' Section.",
+              "populationDescription": "Measured in the Safety Population in Part 1, which included all participants who received study treatment, with treatment group designated according to the treatment they received. Measured in the SRP-treated population in Part 2, which included all participants who received investigational study treatment (delandistrogene moxeparvovec) in the study.",
+              "reportingStatus": "POSTED",
+              "paramType": "COUNT_OF_PARTICIPANTS",
+              "unitOfMeasure": "Participants",
+              "timeFrame": "Up to 104 weeks",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Part 1: Delandistrogene Moxeparvovec in Part 1 Followed by Placebo in Part 2",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Part 1: Placebo in Part 1 Followed by Delandistrogene Moxeparvovec in Part 2",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG002",
+                  "title": "Part 2: Delandistrogene Moxeparvovec in Part 1 Followed by Placebo in Part 2",
+                  "description": "Participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG003",
+                  "title": "Part 2: Placebo in Part 1 Followed by Delandistrogene Moxeparvovec in Part 2",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "62"
+                    },
+                    {
+                      "groupId": "OG002",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG003",
+                      "value": "60"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "title": "TEAEs",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "62"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "57"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "53"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "56"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "SAEs",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "14"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "5"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "5"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "8"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SECONDARY",
+              "title": "Parts 1 and 2: Number of Participants With Adverse Events of Special Interest (AESI)",
+              "description": "AESIs were defined as adverse events (AEs) of special interest, based on pre-specified criteria and pertain to categories labeled hepatotoxicity, immune-mediated myositis, thrombotic microangiopathy (TMA), hypersensitivity, thrombocytopenia, rhabdomyolysis, and troponin I elevations. The data represent the number of participants who experienced an event within the specified AESI category as observed by the principal investigator (PI), after adjudication. Per prespecified analysis, AESI data were only collected based on the specified AESI categories. A Summary of all SAEs and nonserious AEs (\"Other\"), regardless of causality and regardless of the AESI category, is located in the \"Reported Adverse Events\" section.",
+              "populationDescription": "Measured in the Safety Population in Part 1, which included all participants who received study treatment, with treatment group designated according to the treatment they received. Measured in the SRP-treated population in Part 2, which included all participants who received investigational study treatment (delandistrogene moxeparvovec) in the study.",
+              "reportingStatus": "POSTED",
+              "paramType": "COUNT_OF_PARTICIPANTS",
+              "unitOfMeasure": "Participants",
+              "timeFrame": "Up to 104 weeks",
+              "groups": [
+                {
+                  "id": "OG000",
+                  "title": "Part 1: Delandistrogene Moxeparvovec in Part 1 Followed by Placebo in Part 2",
+                  "description": "Participants received a single intravenous (IV) infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG001",
+                  "title": "Part 1: Placebo in Part 1 Followed by Delandistrogene Moxeparvovec in Part 2",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG002",
+                  "title": "Part 2: Delandistrogene Moxeparvovec in Part 1 Followed by Placebo in Part 2",
+                  "description": "Participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 of Part 1. Then, participants received a single IV infusion of matching placebo on Day 1 in Part 2."
+                },
+                {
+                  "id": "OG003",
+                  "title": "Part 2: Placebo in Part 1 Followed by Delandistrogene Moxeparvovec in Part 2",
+                  "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1. Then, participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2."
+                }
+              ],
+              "denoms": [
+                {
+                  "units": "Participants",
+                  "counts": [
+                    {
+                      "groupId": "OG000",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG001",
+                      "value": "62"
+                    },
+                    {
+                      "groupId": "OG002",
+                      "value": "63"
+                    },
+                    {
+                      "groupId": "OG003",
+                      "value": "60"
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                {
+                  "title": "Hepatotoxicity",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "12"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "14"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Immune-mediated Myositis",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "TMA",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Hypersensitivity",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Thrombocytopenia",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "2"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Rhabdomyolysis",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "0"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Troponin I elevations",
+                  "categories": [
+                    {
+                      "measurements": [
+                        {
+                          "groupId": "OG000",
+                          "value": "2"
+                        },
+                        {
+                          "groupId": "OG001",
+                          "value": "1"
+                        },
+                        {
+                          "groupId": "OG002",
+                          "value": "14"
+                        },
+                        {
+                          "groupId": "OG003",
+                          "value": "8"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "adverseEventsModule": {
+          "frequencyThreshold": "5",
+          "timeFrame": "Up to approximately 104 weeks",
+          "description": "Part 1: data are reported in the Safety Population, which included all participants who received study treatment, with treatment group designated according to the treatment they received. Part 2: data are reported in the SRP-treated population, which included all participants who received investigational study treatment (delandistrogene moxeparvovec) in the study.",
+          "eventGroups": [
+            {
+              "id": "EG000",
+              "title": "Part 1: Delandistrogene Moxeparvovec",
+              "description": "Participants received a single IV infusion of delandistrogene moxeparvovec on Day 1 of Part 1.",
+              "deathsNumAffected": 0,
+              "deathsNumAtRisk": 63,
+              "seriousNumAffected": 14,
+              "seriousNumAtRisk": 63,
+              "otherNumAffected": 62,
+              "otherNumAtRisk": 63
+            },
+            {
+              "id": "EG001",
+              "title": "Part 1: Placebo",
+              "description": "Participants received a single IV infusion of matching placebo on Day 1 of Part 1.",
+              "deathsNumAffected": 0,
+              "deathsNumAtRisk": 62,
+              "seriousNumAffected": 5,
+              "seriousNumAtRisk": 62,
+              "otherNumAffected": 57,
+              "otherNumAtRisk": 62
+            },
+            {
+              "id": "EG002",
+              "title": "Part 2: Placebo",
+              "description": "Participants who received delandistrogene moxeparvovec on Day 1 of Part 1 received a single IV infusion of matching placebo on Day 1 in Part 2.",
+              "deathsNumAffected": 0,
+              "deathsNumAtRisk": 63,
+              "seriousNumAffected": 5,
+              "seriousNumAtRisk": 63,
+              "otherNumAffected": 52,
+              "otherNumAtRisk": 63
+            },
+            {
+              "id": "EG003",
+              "title": "Part 2: Delandistrogene Moxeparvovec",
+              "description": "Participants who received matching placebo on Day 1 in Paty 1 received a single IV infusion of delandistrogene moxeparvovec on Day 1 in Part 2.",
+              "deathsNumAffected": 0,
+              "deathsNumAtRisk": 60,
+              "seriousNumAffected": 8,
+              "seriousNumAtRisk": 60,
+              "otherNumAffected": 55,
+              "otherNumAtRisk": 60
+            }
+          ],
+          "seriousEvents": [
+            {
+              "term": "COVID-19",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Appendicitis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Pneumonia",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Rotavirus infection",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Anal abscess",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Influenza",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Toxic shock syndrome streptococcal",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Gamma-glutamyltransferase increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Hepatic enzyme increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Transaminases increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Vomiting",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Abdominal pain",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Nausea",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Hepatotoxicity",
+              "organSystem": "Hepatobiliary disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Liver injury",
+              "organSystem": "Hepatobiliary disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Craniocerebral injury",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Prescription drug used without a prescription",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Arterial injury",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Upper limb fracture",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Myocarditis",
+              "organSystem": "Cardiac disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Left ventricular dysfunction",
+              "organSystem": "Cardiac disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Pyrexia",
+              "organSystem": "General disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Rhabdomyolysis",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Haemorrhage intracranial",
+              "organSystem": "Nervous system disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Gastroenteritis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Faecaloma",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Forearm fracture",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Headache",
+              "organSystem": "Nervous system disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            }
+          ],
+          "otherEvents": [
+            {
+              "term": "Vomiting",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 39,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 11,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 43,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Nausea",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 24,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 8,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 23,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Abdominal pain upper",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 10,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 9,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 11,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Diarrhoea",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 6,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 13,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 8,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Abdominal pain",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 7,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 8,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Constipation",
+              "organSystem": "Gastrointestinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 5,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "COVID-19",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 15,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 10,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 6,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Upper respiratory tract infection",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 13,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 17,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 10,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 13,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Influenza",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 3,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 5,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Nasopharyngitis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 12,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 5,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Ear infection",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 6,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 6,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 4,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Enterobiasis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Viral infection",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 5,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Gastroenteritis viral",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Conjunctivitis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Pyrexia",
+              "organSystem": "General disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 19,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 14,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 12,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Fatigue",
+              "organSystem": "General disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 6,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 10,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Glutamate dehydrogenase increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 18,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 12,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Gamma-glutamyltransferase increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 12,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Blood creatine phosphokinase increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Decreased appetite",
+              "organSystem": "Metabolism and nutrition disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 20,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 3,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 15,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Irritability",
+              "organSystem": "Psychiatric disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Aggression",
+              "organSystem": "Psychiatric disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Contusion",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 7,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 9,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 5,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Fall",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 7,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Skin abrasion",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Cough",
+              "organSystem": "Respiratory, thoracic and mediastinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 12,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 19,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 12,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 20,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Rhinorrhoea",
+              "organSystem": "Respiratory, thoracic and mediastinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 7,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 7,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Nasal congestion",
+              "organSystem": "Respiratory, thoracic and mediastinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 7,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Oropharyngeal pain",
+              "organSystem": "Respiratory, thoracic and mediastinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Pain in extremity",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 7,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 12,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 8,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 10,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Arthralgia",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 7,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 3,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 3,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 8,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Back pain",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 5,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 5,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Myalgia",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 4,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Muscle spasms",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Rhabdomyolysis",
+              "organSystem": "Musculoskeletal and connective tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Rash",
+              "organSystem": "Skin and subcutaneous tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 6,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 3,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 8,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Headache",
+              "organSystem": "Nervous system disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 8,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 8,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 9,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 10,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Cushingoid",
+              "organSystem": "Endocrine disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 4,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Gastroenteritis",
+              "organSystem": "Infections and infestations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Troponin I increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 6,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 5,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Blood bilirubin increased",
+              "organSystem": "Investigations",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Epistaxis",
+              "organSystem": "Respiratory, thoracic and mediastinal disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 2,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 3,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Ligament sprain",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 3,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 6,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Joint injury",
+              "organSystem": "Injury, poisoning and procedural complications",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Dehydration",
+              "organSystem": "Metabolism and nutrition disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Vitamin D deficiency",
+              "organSystem": "Metabolism and nutrition disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Attention deficit hyperactivity disorder",
+              "organSystem": "Psychiatric disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 3,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 1,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Ecchymosis",
+              "organSystem": "Skin and subcutaneous tissue disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 4,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Proteinuria",
+              "organSystem": "Renal and urinary disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 2,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Ketonuria",
+              "organSystem": "Renal and urinary disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Thrombocytopenia",
+              "organSystem": "Blood and lymphatic system disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 0,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 4,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Seasonal allergy",
+              "organSystem": "Immune system disorders",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 3,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 2,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 4,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 0,
+                  "numAtRisk": 60
+                }
+              ]
+            },
+            {
+              "term": "Skin papilloma",
+              "organSystem": "Neoplasms benign, malignant and unspecified (incl cysts and polyps)",
+              "sourceVocabulary": "MedDRA Version 26.0",
+              "assessmentType": "SYSTEMATIC_ASSESSMENT",
+              "stats": [
+                {
+                  "groupId": "EG000",
+                  "numAffected": 1,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG001",
+                  "numAffected": 1,
+                  "numAtRisk": 62
+                },
+                {
+                  "groupId": "EG002",
+                  "numAffected": 0,
+                  "numAtRisk": 63
+                },
+                {
+                  "groupId": "EG003",
+                  "numAffected": 3,
+                  "numAtRisk": 60
+                }
+              ]
+            }
+          ]
+        },
+        "moreInfoModule": {
+          "certainAgreement": {
+            "piSponsorEmployee": false,
+            "restrictiveAgreement": true
+          },
+          "pointOfContact": {
+            "title": "Sarepta Therapeutics Inc.",
+            "organization": "Sarepta Therapeutics Inc.",
+            "email": "SareptAlly@sarepta.com",
+            "phone": "1-888-727-3782"
+          }
+        }
+      },
+      "documentSection": {
+        "largeDocumentModule": {
+          "largeDocs": [
+            {
+              "typeAbbrev": "Prot_SAP",
+              "hasProtocol": true,
+              "hasSap": true,
+              "hasIcf": false,
+              "label": "Study Protocol and Statistical Analysis Plan",
+              "date": "2024-05-28",
+              "uploadDate": "2024-11-22T11:57",
+              "filename": "Prot_SAP_001.pdf",
+              "size": 1329255
+            }
+          ]
+        }
+      },
+      "derivedSection": {
+        "miscInfoModule": {
+          "versionHolder": "2026-12-04",
+          "submissionTracking": {
+            "firstMcpInfo": {
+              "postDateStruct": {
+                "date": "2024-10-29",
+                "type": "ACTUAL"
+              }
+            }
+          }
+        },
+        "conditionBrowseModule": {
+          "meshes": [
+            {
+              "id": "D020388",
+              "term": "Muscular Dystrophy, Duchenne"
+            },
+            {
+              "id": "D009136",
+              "term": "Muscular Dystrophies"
+            }
+          ],
+          "ancestors": [
+            {
+              "id": "D020966",
+              "term": "Muscular Disorders, Atrophic"
+            },
+            {
+              "id": "D009135",
+              "term": "Muscular Diseases"
+            },
+            {
+              "id": "D009140",
+              "term": "Musculoskeletal Diseases"
+            },
+            {
+              "id": "D009468",
+              "term": "Neuromuscular Diseases"
+            },
+            {
+              "id": "D009422",
+              "term": "Nervous System Diseases"
+            },
+            {
+              "id": "D040181",
+              "term": "Genetic Diseases, X-Linked"
+            },
+            {
+              "id": "D030342",
+              "term": "Genetic Diseases, Inborn"
+            },
+            {
+              "id": "D009358",
+              "term": "Congenital, Hereditary, and Neonatal Diseases and Abnormalities"
+            }
+          ]
+        }
+      },
+      "hasResults": true
+    }
   },
-  "https://press.example.org/releases/placeholder-phase2": {
+  "https://investorrelations.sarepta.com/news-releases/news-release-details/sarepta-therapeutics-announces-topline-results-embark-global-0": {
     "id": "press_release",
-    "title": "Example Bio Inc. Announces Phase 2 Results (placeholder press release)",
-    "text": "PLACEHOLDER PRESS RELEASE (invented for testing; not a real company)\nExample Bio Inc. Announces Positive Topline Results From Phase 2 Study of EXB-101\nExample Bio Inc. today announced that enrollment is complete with 120 patients. We are pleased to report that the trial met its primary endpoint. \"These results are a major step forward,\" said the company's chief executive.",
-    "fetched_at": "2026-12-05T17:00:05Z"
+    "title": "Sarepta Therapeutics Announces Topline Results from EMBARK, a Global Pivotal Study of ELEVIDYS Gene Therapy for Duchenne Muscular Dystrophy (excerpt)",
+    "text": "Excerpt of the Sarepta Therapeutics press release of Oct 30, 2023: three passages copied exactly (read 2026-12-05).\nHeadline: Sarepta Therapeutics Announces Topline Results from EMBARK, a Global Pivotal Study of ELEVIDYS Gene Therapy for Duchenne Muscular Dystrophy\nPrimary-endpoint bullet: In EMBARK, participants treated with ELEVIDYS (delandistrogene moxeparvovec-rokl) showed an increase on the North Star Ambulatory Assessment, a measure of motor function, compared to placebo-treated patients at 52 weeks, although the primary endpoint was not met\nSecondary bullet: Robust, statistically significant results on all key pre-specified secondary endpoints, including time to rise (p=0.0025), and 10-meter walk test (p=0.0048), demonstrated evidence of a clinically meaningful treatment benefit that was similar in magnitude and statistical significance across all age groups",
+    "fetched_at": "2026-12-05T17:00:00Z",
+    "sha256": "94a4f2e3f909efea645deab9101412cfc7b16df22bf3c85734b0160eebbda2d2"
   }
 }

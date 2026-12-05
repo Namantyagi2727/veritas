@@ -17,6 +17,8 @@ from pathlib import Path
 
 import httpx
 
+from backend.agents import registry
+
 SOURCES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
 YOU_SEARCH_URL = "https://ydc-index.io/v1/search"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -123,7 +125,7 @@ class Clients:
         return self._answer("search", key, lambda: self._you_search(query, domains))
 
     def fetch(self, url: str) -> dict:
-        """A page as {id, title, text, fetched_at}."""
+        """A page as {id, title, text, fetched_at, sha256}, plus `record` for a registry record."""
         return self._answer("sources", url, lambda: self._fetch_page(url))
 
     def generate(self, key: str, prompt: str) -> dict:
@@ -147,15 +149,22 @@ class Clients:
         return hits
 
     def _fetch_page(self, url: str) -> dict:
-        response = self.http.get(url)
+        registry_api = registry.api_url_for(url)
+        response = self.http.get(registry_api or url)
         response.raise_for_status()
-        title = re.search(r"(?is)<title[^>]*>(.*?)</title>", response.text)
         try:  # keep the id of a page we already know, so saved model answers still match it
             page_id = self.files.get("sources", url)["id"]
         except NotSaved:
             page_id = "src_" + hashlib.sha1(url.encode()).hexdigest()[:8]
-        return {"id": page_id, "title": html_to_text(title.group(1)) if title else "",
-                "text": html_to_text(response.text)[:MAX_PAGE_CHARS], "fetched_at": now_iso()}
+        page = {"id": page_id, "fetched_at": now_iso(),
+                "sha256": hashlib.sha256(response.content).hexdigest()}
+        if registry_api:
+            study = response.json()
+            return {**page, "title": registry.title_of(study),
+                    "text": registry.excerpt_text(study), "record": study}
+        title = re.search(r"(?is)<title[^>]*>(.*?)</title>", response.text)
+        return {**page, "title": html_to_text(title.group(1)) if title else "",
+                "text": html_to_text(response.text)[:MAX_PAGE_CHARS]}
 
     def _gemini(self, prompt: str) -> dict:
         response = self.http.post(

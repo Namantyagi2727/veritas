@@ -1,46 +1,52 @@
-"""Investigator: finds the sources for a deal (official records first) and reads them."""
+"""Investigator: reads the official record the term sheet names, then searches for other sources."""
 from __future__ import annotations
 
 from collections import Counter
 
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.sources import KIND_LABEL, Source, classify, official_hosts
+from backend.agents.sources import KIND_LABEL, OFFICIAL_DOMAINS, Source, classify
 
 LANE = "investigator"
+MAX_SOURCES = 4  # each source costs one model call
 
 
-def searches(deal: dict):
-    """(name, query, domains) for each search: one aimed at official records, one per claim."""
-    seller = deal["seller"]["name"]
-    yield "registry", f"{seller} {deal['title']} clinical trial registry record", official_hosts()
+def searches(deal: dict, terms: dict | None):
+    """(name, query, domains) for each search: one limited to official sites, one per milestone."""
+    record = (terms or {}).get("registry_record") or {}
+    subject = " ".join(filter(None, [record.get("trial"), record.get("nct_id")])) or deal["title"]
+    yield "official", f"{subject} trial results", list(OFFICIAL_DOMAINS)
     for milestone in deal["milestones"]:
-        yield milestone["id"], f"{seller} {milestone['claim_text']}", None
+        yield milestone["id"], f"{subject} {milestone['description']}", None
 
 
-def find_sources(deal: dict, clients: Clients, emit) -> list[Source]:
-    emit(LANE, "info", "Searching official registries and public sources.")
-    hits: dict[str, dict] = {}
-    for name, query, domains in searches(deal):
+def find_sources(deal: dict, terms: dict | None, clients: Clients, emit) -> list[Source]:
+    emit(LANE, "info", "Reading the official record and searching public sources.")
+    titles: dict[str, str] = {}
+    record_url = ((terms or {}).get("registry_record") or {}).get("api")
+    if record_url:
+        titles[record_url] = "Official registry record"
+    for name, query, domains in searches(deal, terms):
         try:
-            found = clients.search(name, query, domains)
+            hits = clients.search(name, query, domains)
         except NotSaved:
             emit(LANE, "warn", f"No search results available for {name}.")
             continue
-        for hit in found:
-            hits.setdefault(hit["url"], hit)
+        for hit in hits:
+            titles.setdefault(hit["url"], hit["title"])
 
     sources = []
-    for url, hit in hits.items():
+    for url, title in list(titles.items())[:MAX_SOURCES]:
         try:
             page = clients.fetch(url)
         except NotSaved:
             emit(LANE, "warn", f"Could not read {url}.")
             continue
-        sources.append(Source(id=page["id"], url=url, title=page.get("title") or hit["title"],
+        sources.append(Source(id=page["id"], url=url, title=page.get("title") or title,
                               text=page["text"], fetched_at=page["fetched_at"],
-                              kind=classify(url)))
+                              kind=classify(url), sha256=page.get("sha256", ""),
+                              record=page.get("record")))
 
     counts = Counter(source.kind for source in sources)
     found = ", ".join(f"{n} {KIND_LABEL[kind]}" for kind, n in counts.items()) or "nothing"
-    emit(LANE, "info" if sources else "warn", f"Sources found: {found}.")
+    emit(LANE, "info" if sources else "warn", f"Sources read: {found}.")
     return sources

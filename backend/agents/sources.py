@@ -1,26 +1,17 @@
-"""Sources and their kind. The kind comes from the URL's host, by code; a model never sets it."""
+"""Sources and their kind. The kind comes from the URL, by code; a model never sets it.
+
+Which domains are official is Eli's rule, read from policy/terms.json: https only, and the host
+must be a listed domain or a subdomain of one.
+"""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlparse
 
-# A host counts when it is the listed host or a subdomain of it.
-KIND_BY_HOST = {
-    "clinicaltrials.gov": "official_registry",
-    "clinicaltrialsregister.eu": "official_registry",
-    "euclinicaltrials.eu": "official_registry",
-    "trialsearch.who.int": "official_registry",
-    "isrctn.com": "official_registry",
-    "fda.gov": "regulator",
-    "ema.europa.eu": "regulator",
-    "sec.gov": "regulator",
-    "prnewswire.com": "company_pr",
-    "businesswire.com": "company_pr",
-    "globenewswire.com": "company_pr",
-    # Placeholder case in fixtures/sources/deal_001 (invented data); remove with it.
-    "registry.example.org": "official_registry",
-    "press.example.org": "company_pr",
-}
+TERMS_PATH = Path(__file__).resolve().parents[2] / "policy" / "terms.json"
+
 OFFICIAL_KINDS = {"official_registry", "regulator"}
 KIND_LABEL = {
     "official_registry": "official registry record",
@@ -28,6 +19,29 @@ KIND_LABEL = {
     "company_pr": "company press release",
     "secondary": "second-hand source",
 }
+# Neither kind below is ever proof; the split only decides how a source is described.
+PR_WIRES = ("prnewswire.com", "businesswire.com", "globenewswire.com")
+COMPANY_HOST_LABELS = {"investorrelations", "investors", "investor", "ir", "press", "newsroom"}
+COMPANY_PATH_MARKS = ("press-release", "news-release")
+
+
+def load_terms(deal_id: str) -> dict | None:
+    """The term sheet for a deal, or None when policy/terms.json is not about this deal."""
+    try:
+        terms = json.loads(TERMS_PATH.read_text())
+    except (OSError, ValueError):
+        return None
+    return terms if isinstance(terms, dict) and terms.get("deal_id") == deal_id else None
+
+
+def _official_domains() -> dict[str, str]:
+    try:
+        return dict(json.loads(TERMS_PATH.read_text())["sources"]["official_domains"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"clinicaltrials.gov": "official_registry"}
+
+
+OFFICIAL_DOMAINS = _official_domains()
 
 
 @dataclass(frozen=True)
@@ -38,19 +52,26 @@ class Source:
     text: str
     fetched_at: str
     kind: str
+    sha256: str = ""            # of the content as fetched
+    record: dict | None = None  # the full registry record, for field checks by code
+
+
+def _within(host: str, domain: str) -> bool:
+    return host == domain or host.endswith("." + domain)
 
 
 def classify(url: str) -> str:
     try:
-        host = (urlparse(url).hostname or "").lower()
+        parts = urlparse(url)
+        host = (parts.hostname or "").lower()
     except ValueError:
         return "secondary"
-    for known, kind in KIND_BY_HOST.items():
-        if host == known or host.endswith("." + known):
-            return kind
+    if parts.scheme == "https":
+        for domain, kind in OFFICIAL_DOMAINS.items():
+            if _within(host, domain):
+                return kind
+    if (any(_within(host, wire) for wire in PR_WIRES)
+            or host.split(".")[0] in COMPANY_HOST_LABELS
+            or any(mark in parts.path for mark in COMPANY_PATH_MARKS)):
+        return "company_pr"
     return "secondary"
-
-
-def official_hosts() -> list[str]:
-    return [host for host, kind in KIND_BY_HOST.items()
-            if kind in OFFICIAL_KINDS and not host.endswith("example.org")]

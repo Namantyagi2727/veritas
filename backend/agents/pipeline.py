@@ -10,8 +10,10 @@ from backend.agents import extractor, investigator, skeptic
 from backend.agents.clients import Clients, now_iso
 
 
-def run_investigation(deal: dict, emit=None, clients: Clients | None = None) -> dict:
-    """`emit`, if given, is called with each AgentEvent as it happens (for the live stream)."""
+def run_investigation(deal: dict, terms: dict | None = None, emit=None,
+                      clients: Clients | None = None) -> dict:
+    """`terms` is the deal's term sheet (policy/terms.json), if it has one.
+    `emit`, if given, is called with each AgentEvent as it happens (for the live stream)."""
     events = []
 
     def record(lane: str, level: str, msg: str) -> None:
@@ -30,7 +32,7 @@ def run_investigation(deal: dict, emit=None, clients: Clients | None = None) -> 
     clients = clients or Clients(deal["id"])
     clients.on_fallback = on_fallback
 
-    sources = investigator.find_sources(deal, clients, record)
-    facts = extractor.extract(deal, sources, clients, record)
-    facts += skeptic.challenge(deal, sources, facts, clients, record)
+    sources = investigator.find_sources(deal, terms, clients, record)
+    facts = extractor.extract(deal, terms, sources, clients, record)
+    facts += skeptic.challenge(deal, terms, sources, facts, clients, record)
     return {"facts": facts, "sources": [asdict(source) for source in sources], "events": events}

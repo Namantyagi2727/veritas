@@ -1,19 +1,40 @@
 {
-  "extractor_a:registry": {
+  "extractor_a:NCT05096221": {
     "findings": [
-      { "milestone_id": "m1", "status": "met", "quote": "Enrollment: 120 participants (Actual)" },
-      { "milestone_id": "m2", "status": "unknown", "quote": "Study results: No results posted" }
+      {
+        "milestone_id": "m1",
+        "status": "met",
+        "quote": "\"overallStatus\": \"COMPLETED\""
+      },
+      {
+        "milestone_id": "m1",
+        "status": "met",
+        "quote": "\"enrollmentInfo\": {\"count\": 126, \"type\": \"ACTUAL\"}"
+      },
+      {
+        "milestone_id": "m2",
+        "status": "not_met",
+        "quote": "\"pValue\": \"0.2441\", \"statisticalMethod\": \"Mixed model of repeated measures\""
+      }
     ]
   },
   "extractor_a:press_release": {
     "findings": [
-      { "milestone_id": "m1", "status": "met", "quote": "enrollment is complete with 120 patients" },
-      { "milestone_id": "m2", "status": "met", "quote": "We are pleased to report that the trial met its primary endpoint." }
+      {
+        "milestone_id": "m2",
+        "status": "not_met",
+        "quote": "In EMBARK, participants treated with ELEVIDYS (delandistrogene moxeparvovec-rokl) showed an increase on the North Star Ambulatory Assessment, a measure of motor function, compared to placebo-treated patients at 52 weeks, although the primary endpoint was not met"
+      }
     ]
   },
   "skeptic": {
     "challenges": [
-      { "milestone_id": "m2", "source_id": "registry", "status": "unknown", "quote": "Study results: No results posted" }
+      {
+        "milestone_id": "m2",
+        "source_id": "NCT05096221",
+        "status": "not_met",
+        "quote": "\"pValue\": \"0.2441\""
+      }
     ]
   }
 }
