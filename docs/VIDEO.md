@@ -37,7 +37,7 @@ on screen if nobody voices it.
 |---|---|
 | Screen | Payout panel, then the top of the deal page, then the audit trail. |
 | Do | Scroll to Payout. Hold on "$200,000" and "Passed 4 of 4 gate checks". Click "Show gate checks", hold 3 seconds. Click "Approve release". Scroll to the top: the money counts up to "$200,000 released · $300,000 locked", the first tranche fills, its planet moves in next to the vault, all four rings are lit and all four steps are ticked. Hold 3 seconds. Scroll to the audit trail, slowly. Click "Replay" and hold 4 seconds on "Same result" and the evidence line. |
-| Say | "Enrollment is confirmed by the registry, so code computes $200,000 from the term sheet. Four gate checks pass and the investor approves. $300,000 stays locked. Every step is in an append-only log. The evidence snapshot is stored on an Archil disk; replay reads it back, checks its SHA-256 and re-runs the payout engine: same evidence in, same $200,000 out." |
+| Say | "Enrollment is confirmed by the registry, so code computes $200,000 from the term sheet. Four gate checks pass and the investor approves. $300,000 stays locked. Every step of the check and the payout is logged. The evidence snapshot is stored on an Archil disk; replay reads it back, checks its SHA-256 and re-runs the payout engine: same evidence in, same $200,000 out." |
 | Caption | $200,000 released after a person approves. $300,000 stays locked. Replay gives the same result. |
 | If the line reads "Evidence from local files" | Say "replay re-runs the payout engine on the stored evidence snapshot" and do not mention Archil. |
 
