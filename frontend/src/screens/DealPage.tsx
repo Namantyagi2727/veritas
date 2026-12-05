@@ -80,6 +80,11 @@ const EXTRACTOR_LABEL: Record<Fact['extractor'], string> = {
   skeptic: 'Skeptic',
 }
 
+// The fact keeps the exact address that was fetched and hashed (the registry's API). For the reader,
+// the link opens the same study's results page on the registry's website.
+const readableUrl = (url: string) =>
+  url.replace(/^https:\/\/clinicaltrials\.gov\/api\/v2\/studies\/(NCT\d+).*$/, 'https://clinicaltrials.gov/study/$1?tab=results')
+
 type EvidenceItem = { fact: Fact; foundBy: Fact['extractor'][] }
 
 // The official record first, and one entry per quote: when two agents return the
@@ -108,7 +113,7 @@ function Evidence({ fact, foundBy }: EvidenceItem) {
           {SOURCE_LABEL[fact.source_kind]}
         </span>
         <span>says the milestone is {fact.status.replace('_', ' ')}</span>
-        <a href={fact.source_url} target="_blank" rel="noreferrer">
+        <a href={readableUrl(fact.source_url)} target="_blank" rel="noreferrer">
           Open source
         </a>
       </p>
