@@ -225,6 +225,7 @@ export function DealPage({
   const [selectedId, setSelectedId] = useState(deal.milestones[0]?.id)
   const [run, setRun] = useState<RunState>('idle')
   const [laneEvents, setLaneEvents] = useState<Partial<Record<AgentLane, AgentEvent>>>({})
+  const [searchHits, setSearchHits] = useState<AgentEvent | null>(null) // the investigator's "Search hits:" line
   const [fresh, setProposals] = useState<ProposalWithGate[] | null>(null)
   const [approved, setApproved] = useState<Record<string, Payout>>({}) // by milestone id
   const [audit, setAudit] = useState<AuditEvent[] | null>(null)
@@ -295,6 +296,7 @@ export function DealPage({
     setNotice(null)
     setRun('running')
     setLaneEvents({})
+    setSearchHits(null)
     try {
       await startInvestigation(deal.id)
     } catch (err) {
@@ -303,7 +305,10 @@ export function DealPage({
       return
     }
     stopStream.current?.()
-    const onEvent = (e: AgentEvent) => setLaneEvents((prev) => ({ ...prev, [e.lane]: e }))
+    const onEvent = (e: AgentEvent) => {
+      setLaneEvents((prev) => ({ ...prev, [e.lane]: e }))
+      if (e.lane === 'investigator' && e.msg.startsWith('Search hits:')) setSearchHits(e)
+    }
     stopStream.current = streamAgentEvents(deal.id, onEvent, async (completed) => {
       if (!completed) {
         setRun('idle')
@@ -412,7 +417,7 @@ export function DealPage({
             Agents search and quote the official record. They never decide a verdict or an amount.
           </p>
         </div>
-        <AgentLanes events={laneEvents} running={run === 'running'} finished={run !== 'running' && checked} />
+        <AgentLanes events={laneEvents} searchHits={searchHits} running={run === 'running'} finished={run !== 'running' && checked} />
       </section>
 
       {notice && (

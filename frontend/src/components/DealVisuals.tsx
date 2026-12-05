@@ -131,10 +131,12 @@ const shortPaths = (msg: string) =>
 
 export function AgentLanes({
   events,
+  searchHits,
   running,
   finished,
 }: {
   events: Partial<Record<AgentLane, AgentEvent>>
+  searchHits?: AgentEvent | null // what the search returned; stays under the investigator's latest line
   running: boolean
   finished: boolean
 }) {
@@ -144,6 +146,7 @@ export function AgentLanes({
       {LANES.map(({ lane, name, role }) => {
         const e = events[lane]
         const live = running && latest?.lane === lane
+        const hits = lane === 'investigator' && searchHits && searchHits.msg !== e?.msg ? searchHits : null
         return (
           <div key={lane} className={`lane${e ? ' has-event' : ''}${live ? ' live' : ''}${e?.level === 'block' ? ' dropped' : ''}`}>
             <span className="lane-head">
@@ -154,6 +157,11 @@ export function AgentLanes({
             <span className="lane-msg" title={e?.msg}>
               {e ? shortPaths(e.msg) : running ? 'Waiting…' : role}
             </span>
+            {hits && (
+              <span className="lane-msg lane-note" title={hits.msg}>
+                {hits.msg}
+              </span>
+            )}
           </div>
         )
       })}

@@ -3286,3 +3286,10 @@ body::before {
   background: var(--contradicted);
   opacity: 1;
 }
+
+/* Investigator card: the search hits stay under its latest line, quieter */
+.lane .lane-msg.lane-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  -webkit-line-clamp: 6; /* room for the whole search line */
+}

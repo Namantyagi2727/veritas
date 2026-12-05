@@ -121,9 +121,9 @@ The code reads the term sheet and never hard-codes it.
 ## Why these tools
 What each one gave this project that a generic tool would not. Each line describes what the code does today.
 
-**MongoDB Atlas.** Each check is stored as one document: the full ClinicalTrials.gov record as fetched (nested JSON), the facts quoted from it, and each source's SHA-256. The payout engine reads its verdict fields straight from that stored document, so the evidence behind a payout is one record, not rows joined across tables. Verdicts, the sandbox ledger, the audit log and the hash of each evidence snapshot live in the same Atlas cluster and survive a backend restart. Atlas itself refuses a second ledger row for the same milestone (a unique index on `deal_id` and `milestone_id`), so even two servers racing can't pay twice; a repeat approve returns the first payout. Insert-only is still enforced by our code, not by the database. Without `MONGODB_URI` the app uses an in-memory store.
+**MongoDB Atlas.** Each check is stored as one document: the full ClinicalTrials.gov record as fetched (nested JSON), the facts quoted from it, and each source's SHA-256. The payout engine reads its verdict fields straight from that stored document, so the evidence behind a payout is one record, not rows joined across tables. Verdicts, the sandbox ledger, the audit log and the hash of each evidence snapshot live in the same Atlas cluster and survive a backend restart. Atlas itself refuses a second ledger row for the same milestone (a unique index on `deal_id` and `milestone_id`), so even two servers racing can't pay twice; a repeat approve returns the first payout. Atlas also validates every ledger and audit document (a `$jsonSchema` validator on required fields and types), so a malformed row is refused by the database. Insert-only is still enforced by our code, not by the database. Without `MONGODB_URI` the app uses an in-memory store.
 
-**You.com.** The official-sources search is restricted with `include_domains` to the same allow-list of registry and regulator domains the code uses to classify a source as official. The company's own announcement, the document the skeptic sets against the record, is found by You.com search, not from an address we typed in. The registry record itself is fetched directly from the address named in the term sheet. That is on purpose: a search result can add context, but it can never be the thing that releases money.
+**You.com.** The official-sources search is restricted with `include_domains` to the same allow-list of registry and regulator domains the code uses to classify a source as official. The company's own announcement, the document the skeptic sets against the record, is found by You.com search, not from an address we typed in. The registry record itself is fetched directly from the address named in the term sheet. That is on purpose: a search result can add context, but it can never be the thing that releases money. On screen, the Investigator card lists each search hit's domain as "official" or "lead only" and says the search is limited to official domains for proof.
 
 **Gemini (Google DeepMind).** Three model calls per check (`gemini-3.5-flash-lite`, temperature 0, JSON output) take about 2 seconds in our runs, which is what lets a full check run inside a 3-minute demo. We built the system so the model is low-stakes: its status never decides a verdict, its quote of the registry must be a whole line of the fetched record, and code fills in the source. A wrong answer can only keep money locked, never release it.
 
@@ -198,7 +198,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 3:25 PM ET._
+_Last updated 2026-12-05 3:45 PM ET._
 
 | Part | State |
 |---|---|
