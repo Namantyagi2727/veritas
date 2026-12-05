@@ -8,11 +8,12 @@
 // Reading the deal list falls back to demo data if the backend is down. Actions that
 // move money or start work (investigate, propose, approve) never fall back: if they
 // fail, they throw a FriendlyError, so the screen cannot show a release that didn't happen.
+import auditFixture from '../../fixtures/stub/audit.json'
 import dealsFixture from '../../fixtures/stub/deals.json'
 import eventsFixture from '../../fixtures/stub/events.json'
 import payoutFixture from '../../fixtures/stub/payout.json'
 import proposalsFixture from '../../fixtures/stub/proposals.json'
-import type { AgentEvent, DealView, Payout, ProposalWithGate } from './types'
+import type { AgentEvent, AuditEvent, DealView, Payout, ProposalWithGate } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 const USE_API = import.meta.env.VITE_USE_API === '1'
@@ -86,6 +87,12 @@ export async function approvePayout(proposalId: string, approvedBy: string): Pro
     return { ...payout, approved_by: approvedBy }
   }
   return call('POST', `/payouts/${proposalId}/approve`, { approved_by: approvedBy })
+}
+
+// The append-only audit log for one deal, in time order.
+export async function getAudit(dealId: string): Promise<AuditEvent[]> {
+  if (!USE_API) return (auditFixture as AuditEvent[]).filter((e) => e.deal_id === dealId)
+  return call('GET', `/audit?deal_id=${encodeURIComponent(dealId)}`)
 }
 
 // Streams AgentEvents for one investigation run. Calls onDone(true) when the run

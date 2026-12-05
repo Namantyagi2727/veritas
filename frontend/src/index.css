@@ -383,3 +383,60 @@ code {
 .check.failed > span:first-child {
   color: var(--contradicted);
 }
+
+/* Audit trail */
+.audit-panel {
+  margin-top: calc(var(--space) * 3);
+}
+
+.audit-steps {
+  list-style: none;
+  padding: 0;
+  margin: calc(var(--space) * 2) 0 0;
+}
+
+.audit-step {
+  display: flex;
+  gap: calc(var(--space) * 2);
+  padding-bottom: calc(var(--space) * 2);
+  color: var(--text-muted);
+}
+
+.audit-step.reached {
+  color: var(--text);
+}
+
+.audit-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.audit-step.reached .audit-num {
+  background: var(--confirmed);
+  border-color: var(--confirmed);
+  color: #fff;
+}
+
+.audit-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.audit-event {
+  font-size: 14px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.audit-actor {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}

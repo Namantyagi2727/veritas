@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FriendlyError, approvePayout, proposePayouts, startInvestigation, streamAgentEvents } from '../api'
+import { AuditTrail } from '../components/AuditTrail'
 import { PayoutPanel } from '../components/PayoutPanel'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
@@ -103,6 +104,7 @@ export function DealPage({
   const [payouts, setPayouts] = useState<Record<string, Payout>>({})
   const [approvingId, setApprovingId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [auditKey, setAuditKey] = useState(0)
   const stopStream = useRef<(() => void) | null>(null)
   const evidenceRef = useRef<HTMLDivElement>(null)
 
@@ -140,6 +142,7 @@ export function DealPage({
         await onRefresh()
         setProposals(await proposePayouts(deal.id))
         setRun('done')
+        setAuditKey((k) => k + 1)
       } catch (err) {
         setRun('idle')
         setNotice(friendly(err))
@@ -153,6 +156,7 @@ export function DealPage({
     try {
       const payout = await approvePayout(proposalId, deal.investor.id)
       setPayouts((prev) => ({ ...prev, [proposalId]: payout }))
+      setAuditKey((k) => k + 1)
     } catch (err) {
       setNotice(friendly(err))
     } finally {
@@ -235,6 +239,8 @@ export function DealPage({
         onApprove={approve}
         onShowEvidence={showEvidence}
       />
+
+      <AuditTrail dealId={deal.id} refreshKey={auditKey} />
     </>
   )
 }

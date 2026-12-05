@@ -78,6 +78,17 @@ export type Payout = {
   approved_by: string
 }
 
+// Append-only audit log. `step` is one of the nine flow steps in docs/CONTRACT.md.
+export type AuditEvent = {
+  id: string
+  ts: string
+  deal_id: string
+  step: number
+  actor: string
+  type: string
+  payload: Record<string, unknown>
+}
+
 export type AgentLane = 'investigator' | 'extractor_a' | 'extractor_b' | 'skeptic' | 'gate' | 'payout'
 
 export type AgentEvent = {
