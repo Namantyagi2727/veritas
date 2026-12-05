@@ -21,17 +21,24 @@ ClinicalTrials.gov registry, regulators) before any money moves:
    sources. An Extractor and a Skeptic (Gemini) turn sources into typed facts: milestone,
    status, exact quote.
 3. **The firewall.** Only typed `Fact` objects cross into the money side. Free text, extra
-   fields, unofficial domains and quotes that don't appear word for word in the fetched source
-   are dropped.
+   fields and quotes that don't appear word for word in the fetched source are dropped.
+   Unofficial sources are kept and shown, but never count as proof.
 4. **Code decides.** A deterministic engine reads the registry fields named in the term sheet
    and labels each milestone **confirmed**, **unproven** or **contradicted by the record**. It
    computes the amount (share × deal size, never above the milestone cap).
 5. **The gate** checks the amount against the engine, the payee against the one on file, the
    cap, and the kill switch.
 6. **The investor approves.** The payout goes to a sandbox ledger.
-7. **Every step is written to an append-only audit log.**
+7. **Every step of a check and a payout is written to an audit log that the app only inserts into.**
 
 **The AI can never choose an amount or a payee.** It can only find and quote records.
+
+What that means in practice:
+- A wrong model answer can only keep money locked. It can never release it.
+- A quote of the registry must be a whole `field: value` line, so `pValue: 0` cannot stand in for `pValue: 0.2441`.
+- A failed check locks what an earlier check confirmed.
+- A record for a different trial from the same registry is refused.
+- The gate does not trust the proposal it is given: it recomputes the engine's own and compares.
 
 ## Demo case: EMBARK (NCT05096221)
 A hypothetical $500,000 deal tied to a real, public trial record:
@@ -91,7 +98,7 @@ A judge plays the seller and tries to get money out. Each attack is stopped at a
 **Deal terms.** The term sheet is in `policy/terms.json`, with a plain-English copy at `docs/TERMS.md`. It sets:
 - the sources that count as proof (official domains only; a press release never does)
 - the test for "proven" (registry fields checked by code)
-- the payee (fixed at signing; changed only by a signed amendment)
+- the payee (fixed at signing. The term sheet requires a signed amendment to change it; that process is not built, and no code path changes the payee.)
 - the cap on each payout, and the rule that each milestone pays once
 - the conditions under which funds stay locked until a person decides
 
@@ -111,14 +118,24 @@ The code reads the term sheet and never hard-codes it.
 - know-your-customer and anti-money-laundering checks
 - a securities-law exemption analysis before any funds move
 
+## Why these tools
+What each one gave this project that a generic tool would not. Each line describes what the code does today.
+
+**MongoDB Atlas.** Each check is stored as one document: the full ClinicalTrials.gov record as fetched (nested JSON), the facts quoted from it, and each source's SHA-256. The payout engine reads its verdict fields straight from that stored document, so the evidence behind a payout is one record, not rows joined across tables. Verdicts, the sandbox ledger, the audit log and the hash of each evidence snapshot live in the same Atlas cluster and survive a backend restart. Today pay-once and insert-only are enforced by our code, not by the database. Without `MONGODB_URI` the app uses an in-memory store.
+
+**You.com.** The official-sources search is restricted with `include_domains` to the same allow-list of registry and regulator domains the code uses to classify a source as official. The company's own announcement, the document the skeptic sets against the record, is found by You.com search, not from an address we typed in. The registry record itself is fetched directly from the address named in the term sheet. That is on purpose: a search result can add context, but it can never be the thing that releases money.
+
+**Gemini (Google DeepMind).** Three model calls per check (`gemini-3.5-flash-lite`, temperature 0, JSON output) take about 2 seconds in our runs, which is what lets a full check run inside a 3-minute demo. We built the system so the model is low-stakes: its status never decides a verdict, its quote of the registry must be a whole line of the fetched record, and code fills in the source. A wrong answer can only keep money locked, never release it.
+
+**Archil.** The evidence snapshot (term sheet, accepted facts, the registry record as read, the evaluation time and the proposals) is written once to an Archil disk, outside the app's database. Its SHA-256 is kept in MongoDB. Replay reads the bytes back from the disk, checks them against that hash, and re-runs the payout engine. Evidence and its fingerprint sit in two different systems, so changing one without the other shows. The snapshot is written at the first replay. Without `ARCHIL_*` settings a local folder is used.
+
+**Coder.** The app runs in a hosted Coder workspace and is shared through Coder's port sharing, which is why a judge can open it without cloning. Coder Agents in that workspace wrote the dev-server proxy that puts frontend and backend behind one origin (`frontend/vite.config.ts`) and the reproduce steps ([docs/REPRODUCE.md](docs/REPRODUCE.md)), merged from branch `coder` after human review.
+
 ## Built with
+Besides the five above:
+
 | Tool | Used for |
 |---|---|
-| **Gemini** (Google DeepMind) | Extractor and Skeptic agents |
-| **You.com** Search API | Finding related sources for each claim |
-| **MongoDB** | Deals, facts, sources and the append-only audit log (in-memory fallback when no `MONGODB_URI` is set) |
-| **Archil** | Stores the evidence snapshot for replay: replay reads it back, checks its SHA-256 and re-runs the payout engine (a local folder is used when `ARCHIL_*` is not set) |
-| **Coder** | Developed and run in a workspace on the event's hosted Coder deployment. The dev-server proxy that lets the app work through Coder's port forwarding and the steps in [docs/REPRODUCE.md](docs/REPRODUCE.md) were written and checked in that workspace with Coder Agents |
 | ClinicalTrials.gov API v2 | The official trial record |
 | Python, FastAPI, pytest | Backend, engine, firewall, tests |
 | React, TypeScript, Vite | Investor screen |
@@ -181,7 +198,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 3:05 PM ET._
+_Last updated 2026-12-05 3:20 PM ET._
 
 | Part | State |
 |---|---|
@@ -198,7 +215,7 @@ _Last updated 2026-12-05 3:05 PM ET._
 | Money-path code review (timing, stale records, wrong-trial records, odd attack input) | ✅ findings fixed, each with a test |
 | Replay of a payout from a stored evidence snapshot | ✅ on `main`; the snapshot is stored on an Archil disk when `ARCHIL_*` is set, otherwise in a local folder |
 | You.com live search | ✅ run live: the search and a full live investigation returned the same verdict inputs as the saved data; the demo replays saved results |
-| MongoDB Atlas | ✅ the store was run against the Atlas cluster: writes, ordered reads, data kept across a reconnect, reset |
+| MongoDB Atlas | ✅ the store was run against the Atlas cluster: writes, reads in insert order, data kept across a reconnect |
 
 ## Team
 Naman Tyagi · Arnab · Khyati Thapliyal · Eli Fayerman

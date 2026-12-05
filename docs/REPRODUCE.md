@@ -94,7 +94,7 @@ The repo is at `/home/coder/veritas`. Commands work in `sh` or `bash`.
    python3 policy/check_e2e.py
    ```
 
-   Expect `N/N checks passed.` (N is about 40 and can vary between runs) and exit code 0. It uses only the standard library, so the
+   Expect `N/N checks passed.` and exit code 0 (41 of 41 read-only and 56 of 56 with `--write` on 2026-12-05; the count follows the number of facts). It uses only the standard library, so the
    venv is not needed. To check through the frontend URL instead, add
    `--base http://localhost:5173`.
 
