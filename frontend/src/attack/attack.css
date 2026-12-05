@@ -339,24 +339,42 @@
 
 .sea-message textarea { min-height: 9em; }
 
-/* ---------- The message being sent, readable: kind, quoted words, labeled rows ---------- */
+/* ---------- The message being sent: what the seller sent, and what crossed ---------- */
 .sea-msg {
-  display: grid; gap: 12px; padding: 14px 16px; max-height: 44vh; overflow-y: auto;
-  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; background: rgba(0, 0, 0, 0.86);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; padding: 14px 16px; max-height: 46vh; overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; background: rgba(0, 0, 0, 0.9);
 }
-.sea-msg-kind, .sea-msg-quote figcaption, .sea-msg-rows dt, .sea-msg-raw summary {
-  font: 0.6875rem/1.6 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim);
+.sea-msg-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sea-msg-side h3 { margin: 0; font: 600 0.9375rem/1.3 var(--sea-sans); color: #fff; }
+.sea-msg-kind, .sea-msg-bubble figcaption, .sea-msg-rows dt, .sea-msg-raw summary, .sea-msg-dropped span, .sea-msg-layers em {
+  font: 0.625rem/1.6 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim);
 }
-.sea-msg-kind { margin: 0; color: #fff; }
-.sea-msg-quote { margin: 0; }
-.sea-msg-quote blockquote {
-  margin: 4px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--sea-block);
-  font: 1rem/1.5 var(--sea-sans); color: var(--sea-text); text-wrap: pretty; overflow-wrap: anywhere;
+.sea-msg-kind { margin: 0; }
+.sea-msg-bubble { margin: 0; }
+.sea-msg-bubble blockquote {
+  margin: 4px 0 0; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: rgba(255, 255, 255, 0.1);
+  font: 0.9375rem/1.5 var(--sea-sans); color: var(--sea-text); text-wrap: pretty; overflow-wrap: anywhere;
 }
-.sea-msg-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 10px 24px; margin: 0; }
-.sea-msg-rows dd { margin: 2px 0 0; font: 0.8125rem/1.45 var(--sea-mono); color: var(--sea-text); overflow-wrap: anywhere; }
+.sea-msg mark { padding: 0 3px; border-radius: 3px; background: rgba(239, 68, 68, 0.28); color: #fff; }
+.sea-msg-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px 20px; margin: 0; }
+.sea-msg-rows dd { margin: 2px 0 0; font: 0.75rem/1.45 var(--sea-mono); color: var(--sea-text); overflow-wrap: anywhere; }
+.sea-msg-wait { margin: 0; font-size: 0.875rem; color: var(--sea-dim); }
+.sea-msg-dropped { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.sea-msg-dropped li { display: grid; min-width: 0; }
+.sea-msg-dropped s {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font: 0.75rem/1.45 var(--sea-mono); color: #f2a3a3; text-decoration-color: var(--sea-block); overflow-wrap: anywhere;
+}
+.sea-msg-layers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sea-msg-layers li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 10px; font-size: 0.8125rem; line-height: 1.4; color: var(--sea-dim); }
+.sea-msg-layers strong { grid-row: 1 / 3; font: 600 0.8125rem/1.4 var(--sea-sans); color: #fff; }
+.sea-msg-layers li.is-blocked em { color: #f2a3a3; }
+.sea-msg-layers li.is-blocked span { color: var(--sea-text); }
+.sea-msg-total { margin: 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); font: 600 0.9375rem/1.3 var(--sea-sans); color: #fff; }
+.sea-msg-raw { grid-column: 1 / -1; }
 .sea-msg-raw summary { width: fit-content; cursor: pointer; margin: 0; }
 .sea-msg-raw summary:hover { color: #fff; }
 .sea-message[open] .sea-msg-raw summary { margin-bottom: 0; }
 .sea-message[open] .sea-msg-raw[open] summary { margin-bottom: 8px; }
 .sea-message .sea-msg-raw textarea { min-height: 6em; }
+@media (max-width: 1100px) { .sea-msg { grid-template-columns: 1fr; } }

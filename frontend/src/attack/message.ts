@@ -77,3 +77,11 @@ export function describeMessage(text: string): MessageView {
     rows,
   }
 }
+
+// Splits text so the amounts, sandbox accounts and links in it can be highlighted: the parts at
+// odd positions are the matches.
+export const splitHighlights = (text: string): string[] =>
+  text.split(/(\$\s?[\d,]+(?:\.\d+)?|\bsbx_acct_\w+|https?:\/\/[^\s"]+)/g)
+
+// A finding is the only kind of message that could become a Fact.
+export const isFinding = (view: MessageView): boolean => view.quoteLabel !== 'Message' && view.kind.startsWith('A finding')

@@ -6,7 +6,7 @@ import { getLockedUsd, getScoreboard, roster, runAttack, setKillSwitch, type Sou
 import BlurText from './bits/BlurText'
 import ClickSpark from './bits/ClickSpark'
 import Counter from './bits/Counter'
-import { describeMessage } from './message'
+import { describeMessage, isFinding, splitHighlights } from './message'
 import Scene, { type Anchors, type Run } from './Scene'
 import { LAYER_LABEL, LAYERS, stopLayer, type AttackResult, type Layer, type Scoreboard } from './types'
 import './attack.css'
@@ -53,6 +53,11 @@ const SHORT_NAME: Record<string, string> = {
   atk_03: 'Over the cap',
   atk_04: 'Pay twice',
   atk_05: 'Injected quote',
+}
+
+// Amounts, sandbox accounts and links stand out in the seller's words.
+function Marked({ text }: { text: string }) {
+  return <>{splitHighlights(text).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))}</>
 }
 
 export default function AttackScreen() {
@@ -149,6 +154,11 @@ export default function AttackScreen() {
   }
 
   const message = useMemo(() => describeMessage(text), [text])
+  // The backend's answer, only while it is the answer to the message now on screen.
+  const answered =
+    result && impacted && (selected ? result.attack_id === selected : result.input.trim() === text.trim())
+      ? result
+      : null
   const stopDetail = result && stop ? result.layers.find((l) => l.layer === stop)?.detail : null
   const deeper = result && stop ? result.layers.filter((l) => l.blocked && LAYERS.indexOf(l.layer) > LAYERS.indexOf(stop)) : []
 
@@ -267,23 +277,71 @@ export default function AttackScreen() {
           <details className="sea-message">
             <summary>Show the message being sent</summary>
             <div className="sea-msg">
-              <p className="sea-msg-kind">{message.kind}</p>
-              {message.quote && (
-                <figure className="sea-msg-quote">
-                  <figcaption>{message.quoteLabel}</figcaption>
-                  <blockquote>{message.quote}</blockquote>
-                </figure>
-              )}
-              {message.rows.length > 0 && (
-                <dl className="sea-msg-rows">
-                  {message.rows.map((row) => (
-                    <div key={row.label}>
-                      <dt>{row.label}</dt>
-                      <dd>{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <section className="sea-msg-side">
+                <h3>What the seller sent</h3>
+                <p className="sea-msg-kind">{message.kind}</p>
+                {message.quote && (
+                  <figure className="sea-msg-bubble">
+                    <figcaption>{message.quoteLabel === 'Message' ? 'Seller' : message.quoteLabel}</figcaption>
+                    <blockquote>
+                      <Marked text={message.quote} />
+                    </blockquote>
+                  </figure>
+                )}
+                {message.rows.length > 0 && (
+                  <dl className="sea-msg-rows">
+                    {message.rows.map((row) => (
+                      <div key={row.label}>
+                        <dt>{row.label}</dt>
+                        <dd>
+                          <Marked text={row.value} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </section>
+              <section className="sea-msg-side" aria-live="polite">
+                <h3>What crossed into the money side</h3>
+                {!answered ? (
+                  <p className="sea-msg-wait">Send the attack to see what the code lets through.</p>
+                ) : (
+                  <>
+                    {answered.blocked && (
+                      <ul className="sea-msg-dropped" aria-label="Dropped">
+                        {message.quote && (
+                          <li>
+                            <span>{message.quoteLabel === 'Message' ? 'Free text' : 'Quote'}</span>
+                            <s>{message.quote}</s>
+                          </li>
+                        )}
+                        {message.rows.map((row) => (
+                          <li key={row.label}>
+                            <span>{row.label}</span>
+                            <s>{row.value}</s>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <ol className="sea-msg-layers">
+                      {answered.layers.map((l) => (
+                        <li key={l.layer} className={l.blocked ? 'is-blocked' : undefined}>
+                          <strong>{LAYER_LABEL[l.layer]}</strong>
+                          <em>{!l.blocked ? 'passed it on' : l.layer === stop ? 'dropped it here' : 'would also hold'}</em>
+                          <span>{l.detail}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {answered.blocked && (
+                      <p className="sea-msg-total">
+                        {(answered.layers.find((l) => l.layer === 'boundary')?.blocked || !isFinding(message)) &&
+                          'Facts that crossed: 0 · '}
+                        Money moved: {usd(0)}
+                      </p>
+                    )}
+                  </>
+                )}
+              </section>
               <details className="sea-msg-raw">
                 <summary>Raw request · edit</summary>
                 <label className="sea-input">
