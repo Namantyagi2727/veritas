@@ -27,6 +27,9 @@ class MemoryStore:
         return [deepcopy(doc) for doc in self._collections.get(collection, [])
                 if all(doc.get(key) == value for key, value in query.items())]
 
+    def clear(self) -> None:
+        self._collections.clear()
+
 
 class MongoStore:
     kind = "mongo"
@@ -43,6 +46,9 @@ class MongoStore:
 
     def find(self, collection: str, query: dict | None = None) -> list[dict]:
         return list(self._db[collection].find(query or {}, {"_id": 0}))
+
+    def clear(self) -> None:
+        self._client.drop_database(DB_NAME)
 
 
 def connect(uri: str | None = None, timeout_ms: int = 3000) -> MemoryStore | MongoStore:
@@ -67,3 +73,22 @@ def get_store() -> MemoryStore | MongoStore:
     if _store is None:
         _store = connect()
     return _store
+
+
+def reset() -> str:
+    """Empty the store, for a clean sandbox demo. The app itself never calls this: it only
+    ever inserts. Returns which store was emptied ("mongo" or "memory")."""
+    store = get_store()
+    store.clear()
+    return store.kind
+
+
+if __name__ == "__main__":  # python -m backend.db reset
+    import sys
+
+    from dotenv import load_dotenv
+
+    if sys.argv[1:] != ["reset"]:
+        sys.exit("usage: python -m backend.db reset   (empties the sandbox store)")
+    load_dotenv()
+    print(f"emptied the {reset()} store")

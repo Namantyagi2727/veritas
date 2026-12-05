@@ -27,3 +27,19 @@ def test_no_uri_means_memory_store():
 
 def test_unreachable_mongo_falls_back_to_memory():
     assert db.connect("mongodb://127.0.0.1:1", timeout_ms=200).kind == "memory"
+
+
+def test_clear_empties_the_store():
+    store = db.MemoryStore()
+    store.insert("ledger", {"deal_id": "d1"})
+    store.insert("audit", {"deal_id": "d1"})
+    store.clear()
+    assert store.find("ledger") == [] and store.find("audit") == []
+
+
+def test_reset_clears_the_store_in_use(monkeypatch):
+    store = db.MemoryStore()
+    store.insert("ledger", {"deal_id": "d1"})
+    monkeypatch.setattr(db, "_store", store)
+    assert db.reset() == "memory"
+    assert store.find("ledger") == []
