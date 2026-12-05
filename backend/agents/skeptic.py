@@ -7,7 +7,7 @@ that rests only on a company press release, or on a second-hand source, is flagg
 from __future__ import annotations
 
 from backend.agents.clients import Clients, NotSaved
-from backend.agents.facts import RULES, listed, make_fact, milestones_block
+from backend.agents.facts import RULES, brief, listed, make_fact, milestones_block
 from backend.agents.sources import KIND_LABEL, OFFICIAL_KINDS, Source
 
 LANE = "skeptic"
@@ -73,29 +73,38 @@ def challenge(deal: dict, terms: dict | None, sources: list[Source], facts: list
             if item.get("status") == "met":
                 continue  # support is the extractor's job; the skeptic only challenges
             fact = make_fact(deal, source, item, "skeptic", emit, LANE)
-            if fact:
-                challenges.append(fact)
+            same = ("milestone_id", "status", "quote", "source_url")
+            if fact and not any(all(fact[key] == known[key] for key in same)
+                                for known in facts + challenges):
+                challenges.append(fact)  # a passage the extractor already gave is not added twice
 
+    deciding = {m["id"]: [c["field"] for c in ((m.get("proof") or {}).get("registry_check") or {})
+                          .get("contradicted_if", [])]
+                for m in (terms or {}).get("milestones", [])}
     for milestone in deal["milestones"]:
-        emit(LANE, *_support_check(milestone["id"], facts + challenges))
+        emit(LANE, *_support_check(milestone["id"], facts + challenges,
+                                   deciding.get(milestone["id"], [])))
     return challenges
 
 
-def _support_check(milestone_id: str, facts: list[dict]) -> tuple[str, str]:
-    """(level, message) for one milestone, from where its facts come from."""
+def _support_check(milestone_id: str, facts: list[dict], deciding: list[str]) -> tuple[str, str]:
+    """(level, message) for one milestone, from where its facts come from. `deciding` lists the
+    registry fields the term sheet says contradict the milestone; a quote of one is shown first."""
     mine = [fact for fact in facts if fact["milestone_id"] == milestone_id]
     official = [fact for fact in mine if fact["source_kind"] in OFFICIAL_KINDS]
-    not_met = next((fact for fact in official if fact["status"] == "not_met"), None)
+    against = [fact for fact in official if fact["status"] == "not_met"]
+    not_met = next((fact for fact in against if fact["quote"].startswith(tuple(deciding))),
+                   against[0] if against else None)
     supporters = [fact for fact in mine if fact["status"] == "met"]
 
     if not_met:
         return "block", (f"{milestone_id}: the official record shows this milestone is not met: "
-                         f"{not_met['quote']}")
+                         f"{brief(not_met['quote'])}")
     if any(fact["status"] == "met" for fact in official):
         return "info", f"{milestone_id}: an official record supports this milestone."
     if supporters:
         kinds = sorted({KIND_LABEL[fact["source_kind"]] for fact in supporters})
-        gap = next((f" The official record shows: {fact['quote']}" for fact in official), "")
+        gap = next((f" The official record shows: {brief(fact['quote'])}" for fact in official), "")
         return "warn", (f"{milestone_id}: the only support for this milestone is a "
                         f"{' and a '.join(kinds)}; no official record confirms it.{gap}")
     return "warn", f"{milestone_id}: no source shows this milestone is met."

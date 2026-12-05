@@ -7,6 +7,11 @@
         "quote": "protocolSection.statusModule.overallStatus: COMPLETED"
       },
       {
+        "milestone_id": "m1",
+        "status": "met",
+        "quote": "protocolSection.designModule.enrollmentInfo.type: ACTUAL"
+      },
+      {
         "milestone_id": "m2",
         "status": "not_met",
         "quote": "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
@@ -18,7 +23,7 @@
       {
         "milestone_id": "m1",
         "status": "unknown",
-        "quote": "Sarepta Therapeutics Announces Topline Results from EMBARK, a Global Pivotal Study of ELEVIDYS Gene Therapy for Duchenne Muscular Dystrophy"
+        "quote": ""
       },
       {
         "milestone_id": "m2",

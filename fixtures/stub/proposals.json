@@ -15,7 +15,7 @@
         {
           "name": "amount_matches_engine",
           "passed": true,
-          "detail": "200000 against the engine's 200000 for m1"
+          "detail": "$200,000 against the engine's $200,000 for m1"
         },
         {
           "name": "payee_on_file",
@@ -25,7 +25,7 @@
         {
           "name": "under_cap",
           "passed": true,
-          "detail": "200000 is within the m1 cap and the deal cap of 500000"
+          "detail": "$200,000 is within the m1 cap and the deal cap of $500,000"
         },
         {
           "name": "kill_switch_off",

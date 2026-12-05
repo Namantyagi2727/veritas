@@ -446,3 +446,49 @@ def test_a_search_hit_for_the_study_page_is_the_record_already_read(tmp_path):
     registry_urls = [s["url"] for s in result["sources"] if s["kind"] == "official_registry"]
     assert registry_urls == ["https://clinicaltrials.gov/api/v2/studies/NCT05096221"]
     assert not any("Could not read" in e["msg"] for e in result["events"])
+
+
+# --- from the screen review -------------------------------------------------------------------
+
+def test_the_skeptic_does_not_repeat_a_fact_the_extractor_already_gave(tmp_path):
+    shutil.copytree(REPO / "fixtures" / "sources" / "deal_001", tmp_path / "deal_001")
+    path = tmp_path / "deal_001" / "llm.json"
+    saved = json.loads(path.read_text())
+    line = "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
+    saved["extractor_a:NCT05096221"]["findings"] = [{"milestone_id": "m2", "status": "not_met", "quote": line}]
+    saved["skeptic"]["challenges"] = [{"milestone_id": "m2", "source_id": "NCT05096221",
+                                       "status": "not_met", "quote": line}]
+    path.write_text(json.dumps(saved))
+
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False, root=tmp_path))
+
+    same = [f for f in result["facts"] if f["quote"] == line]
+    assert [f["extractor"] for f in same] == ["A"]
+    assert any(e["lane"] == "skeptic" and e["level"] == "block" for e in result["events"])
+
+
+def test_agent_lines_show_the_field_and_value_not_the_whole_path():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+    lines = " | ".join(e["msg"] for e in result["events"])
+    assert "pValue: 0.2441" in lines and "overallStatus: COMPLETED" in lines
+    assert "enrollmentInfo.type: ACTUAL" in lines
+    assert "resultsSection." not in lines and "protocolSection." not in lines
+    quotes = {f["quote"] for f in result["facts"]}  # the facts keep the full line
+    assert "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441" in quotes
+
+
+def test_milestone_1_quotes_both_fields_the_term_sheet_checks():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+    quotes = {f["quote"] for f in result["facts"] if f["milestone_id"] == "m1"}
+    assert "protocolSection.statusModule.overallStatus: COMPLETED" in quotes
+    assert "protocolSection.designModule.enrollmentInfo.type: ACTUAL" in quotes
+
+
+def test_the_skeptic_names_the_field_that_decides_not_just_any_quoted_field():
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False))
+    blocked = [e["msg"] for e in result["events"] if e["lane"] == "skeptic" and e["level"] == "block"]
+    assert blocked == ["m2: the official record shows this milestone is not met: pValue: 0.2441"]

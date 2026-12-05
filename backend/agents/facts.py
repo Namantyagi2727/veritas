@@ -7,6 +7,7 @@ invent a source, relabel one as official, or attach an amount or a payee.
 from __future__ import annotations
 
 import json
+import re
 
 from backend.agents.sources import Source
 
@@ -52,6 +53,17 @@ def make_fact(deal: dict, source: Source, finding, extractor: str, emit, lane: s
             "fetched_at": source.fetched_at}
 
 
+def brief(quote: str) -> str:
+    """For a registry line `a.b.c.field: value`, just `field: value`. The agent lines use it so
+    the value stays readable; the Fact itself keeps the full path."""
+    match = re.fullmatch(r"(?:[\w.\[\]=]+\.)?([\w\[\]=]+)\.(\w+): (.+)", quote.strip())
+    if not match:
+        return quote
+    parent, field, value = match.groups()
+    vague = field in ("type", "date", "count", "name", "class")  # needs its parent to mean anything
+    return f"{parent}.{field}: {value}" if vague else f"{field}: {value}"
+
+
 def listed(answer, name: str) -> list:
     """The list under `name` in a model answer, or [] when the answer is not shaped that way."""
     items = answer.get(name) if isinstance(answer, dict) else None
@@ -65,9 +77,13 @@ def milestones_block(deal: dict, terms: dict | None) -> str:
     lines = []
     for milestone in deal["milestones"]:
         lines.append(f"- {milestone['id']}: {milestone['description']}")
-        if checks.get(milestone["id"]):
-            lines.append(f"  term sheet check on the registry record: "
-                         f"{json.dumps(checks[milestone['id']])}")
+        check = checks.get(milestone["id"])
+        if check:
+            lines.append(f"  term sheet check on the registry record: {json.dumps(check)}")
+            fields = dict.fromkeys(condition["field"] for condition in
+                                   check.get("all", []) + check.get("contradicted_if", []))
+            lines.append("  fields to quote, one finding each, when the document has them: "
+                         + "; ".join(fields))
     return "\n".join(lines)
 
 
