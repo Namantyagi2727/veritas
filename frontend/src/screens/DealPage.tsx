@@ -1,10 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { FriendlyError, approvePayout, proposePayouts, startInvestigation, streamAgentEvents } from '../api'
+import {
+  FriendlyError,
+  approvePayout,
+  getAudit,
+  proposePayouts,
+  startInvestigation,
+  streamAgentEvents,
+} from '../api'
 import { AuditTrail } from '../components/AuditTrail'
 import { PayoutPanel } from '../components/PayoutPanel'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
-import type { AgentEvent, ClaimVerdict, DealView, Fact, Milestone, Payout, ProposalWithGate } from '../types'
+import type {
+  AgentEvent,
+  AuditEvent,
+  ClaimVerdict,
+  DealView,
+  Fact,
+  Milestone,
+  Payout,
+  ProposalWithGate,
+} from '../types'
 
 // Display of the term sheet's share. The amount actually paid always comes from the
 // backend's payout engine (PayoutProposal / Payout), never from this number.
@@ -88,6 +104,27 @@ function EvidencePanel({ milestone, verdict }: { milestone: Milestone; verdict?:
 
 type RunState = 'idle' | 'running' | 'done'
 
+// What has already been paid, read from the audit log, so a reload still shows it.
+// Keyed by milestone id. Payout has only a proposal id, so "payout_proposed" events
+// supply the proposal -> milestone link.
+function paidFromAudit(events: AuditEvent[]): Record<string, Payout> {
+  const milestoneOf: Record<string, string> = {}
+  const paid: Record<string, Payout> = {}
+  for (const e of events) {
+    const payload = e.payload ?? {}
+    if (e.type === 'payout_proposed') {
+      const proposal = payload.proposal as { id?: string; milestone_id?: string } | undefined
+      if (proposal?.id && proposal.milestone_id) milestoneOf[proposal.id] = proposal.milestone_id
+    }
+    if (e.type === 'payout_sent') {
+      const payout = payload.payout as Payout | undefined
+      const milestoneId = payout && milestoneOf[payout.proposal_id]
+      if (payout && milestoneId && payout.status === 'sent') paid[milestoneId] = payout
+    }
+  }
+  return paid
+}
+
 export function DealPage({
   deal,
   onBack,
@@ -101,7 +138,9 @@ export function DealPage({
   const [run, setRun] = useState<RunState>('idle')
   const [lastEvent, setLastEvent] = useState<AgentEvent | null>(null)
   const [proposals, setProposals] = useState<ProposalWithGate[] | null>(null)
-  const [payouts, setPayouts] = useState<Record<string, Payout>>({})
+  const [approved, setApproved] = useState<Record<string, Payout>>({}) // by milestone id
+  const [audit, setAudit] = useState<AuditEvent[] | null>(null)
+  const [auditDown, setAuditDown] = useState(false)
   const [approvingId, setApprovingId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [auditKey, setAuditKey] = useState(0)
@@ -110,14 +149,31 @@ export function DealPage({
 
   useEffect(() => () => stopStream.current?.(), [])
 
+  useEffect(() => {
+    let stale = false
+    getAudit(deal.id)
+      .then((events) => {
+        if (stale) return
+        setAudit(Array.isArray(events) ? events : [])
+        setAuditDown(false)
+      })
+      .catch(() => {
+        if (!stale) setAuditDown(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [deal.id, auditKey])
+
   const selected = deal.milestones.find((m) => m.id === selectedId)
   const verdictFor = (id: string) => deal.verdicts.find((v) => v.milestone_id === id)
 
-  const releasedUsd = Object.values(payouts)
+  const paid = { ...paidFromAudit(audit ?? []), ...approved }
+  const releasedUsd = Object.values(paid)
     .filter((p) => p.status === 'sent')
     .reduce((sum, p) => sum + p.amount_usd, 0)
   const awaitingUsd = (proposals ?? [])
-    .filter((p) => p.gate.passed && payouts[p.proposal.id]?.status !== 'sent')
+    .filter((p) => p.gate.passed && !paid[p.proposal.milestone_id])
     .reduce((sum, p) => sum + p.proposal.amount_usd, 0)
 
   async function runCheck() {
@@ -155,7 +211,8 @@ export function DealPage({
     setApprovingId(proposalId)
     try {
       const payout = await approvePayout(proposalId, deal.investor.id)
-      setPayouts((prev) => ({ ...prev, [proposalId]: payout }))
+      const milestoneId = proposals?.find((p) => p.proposal.id === proposalId)?.proposal.milestone_id
+      if (milestoneId && payout.status === 'sent') setApproved((prev) => ({ ...prev, [milestoneId]: payout }))
       setAuditKey((k) => k + 1)
     } catch (err) {
       setNotice(friendly(err))
@@ -234,13 +291,13 @@ export function DealPage({
       <PayoutPanel
         deal={deal}
         proposals={proposals}
-        payouts={payouts}
+        paid={paid}
         approvingId={approvingId}
         onApprove={approve}
         onShowEvidence={showEvidence}
       />
 
-      <AuditTrail dealId={deal.id} refreshKey={auditKey} />
+      <AuditTrail events={audit} unavailable={auditDown} />
     </>
   )
 }

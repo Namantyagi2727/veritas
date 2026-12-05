@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react'
-import { getAudit } from '../api'
 import { usd } from '../format'
 import type { AuditEvent } from '../types'
 
-// The nine flow steps, from the "Audit" table in docs/CONTRACT.md.
-const STEPS = [
-  'Investigation started',
-  'Sources read',
-  'Facts checked at the boundary',
-  'Verdict computed by code',
-  'Payout proposed by code',
-  'Gate checked',
-  'Investor approved',
-  'Payout sent to the sandbox ledger',
-  'Attack attempts',
+// The nine stages of a deal's flow, and the audit event types that belong to each
+// ("Audit log" table in docs/CONTRACT.md). AuditEvent.step is only a running number.
+const STAGES: { label: string; types: string[] }[] = [
+  { label: 'Investigation started', types: ['investigation_started'] },
+  { label: 'Sources read', types: ['sources_read'] },
+  { label: 'Facts checked at the boundary', types: ['fact_accepted', 'fact_rejected'] },
+  { label: 'Verdict computed by code', types: ['verdict_computed'] },
+  { label: 'Payout proposed by code', types: ['payout_proposed'] },
+  { label: 'Gate checked', types: ['gate_checked', 'payout_blocked'] },
+  { label: 'Investor approved', types: ['payout_approved'] },
+  { label: 'Payout sent to the sandbox ledger', types: ['payout_sent'] },
+  { label: 'Attack attempts', types: ['attack_blocked', 'attack_passed'] },
 ]
 
 const ACTOR_LABEL: Record<string, string> = {
@@ -27,33 +26,56 @@ const ACTOR_LABEL: Record<string, string> = {
 const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '')
 const obj = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : {}
+const words = (v: unknown) => str(v).replace(/_/g, ' ')
+const money = (v: unknown) => (typeof v === 'number' ? usd(v) : '')
 const short = (hash: unknown) => (typeof hash === 'string' && hash.length > 12 ? `${hash.slice(0, 12)}…` : str(hash))
+const join = (...parts: string[]) => parts.filter(Boolean).join(' · ')
 
 // One readable line per event. Payloads vary by type, so every field is optional here.
 function describe(event: AuditEvent): string {
   const p = obj(event.payload)
-  const fact = obj(p.fact)
-  const milestone = str(p.milestone_id) || str(fact.milestone_id)
-  const amount = typeof p.amount_usd === 'number' ? usd(p.amount_usd) : ''
   switch (event.type) {
     case 'investigation_started':
       return p.live_mode ? 'Run started with live searches.' : 'Run started on saved sources.'
     case 'sources_read': {
       const sources = Array.isArray(p.sources) ? p.sources.map(obj) : []
       return sources.length
-        ? sources.map((s) => `${str(s.kind).replace(/_/g, ' ')} (sha256 ${short(s.sha256)})`).join(' · ')
+        ? sources.map((s) => `${words(s.kind)} (sha256 ${short(s.sha256)})`).join(' · ')
         : 'Sources read.'
     }
-    case 'fact_accepted':
-      return `${milestone}: ${str(fact.status).replace(/_/g, ' ')}, from ${str(fact.source_kind).replace(/_/g, ' ')}. ${str(fact.quote)}`
-    case 'fact_rejected':
-      return `Rejected at the boundary${milestone ? ` (${milestone})` : ''}. ${str(p.reason)}`
-    case 'verdict_computed':
-      return `${milestone}: ${str(p.verdict)}`
-    default: {
-      const parts = [milestone, amount, str(p.proposal_id), str(p.approved_by) && `by ${str(p.approved_by)}`]
-      return parts.filter(Boolean).join(' · ') || event.type.replace(/_/g, ' ')
+    case 'fact_accepted': {
+      const fact = obj(p.fact)
+      return `${str(fact.milestone_id)}: ${words(fact.status)}, from ${words(fact.source_kind)}. ${str(fact.quote)}`
     }
+    case 'fact_rejected':
+      return join('Refused at the boundary', str(obj(p.fact).milestone_id), str(p.reason))
+    case 'verdict_computed':
+      return join(`${str(p.milestone_id)}: ${words(p.verdict)}`, words(p.reason_code), p.sha256 ? `record sha256 ${short(p.sha256)}` : '')
+    case 'payout_proposed': {
+      const proposal = obj(p.proposal)
+      return join(str(proposal.milestone_id), money(proposal.amount_usd), `to ${str(proposal.payee_account_id)}`, str(proposal.computed_by))
+    }
+    case 'gate_checked':
+    case 'payout_blocked': {
+      const gate = obj(p.gate)
+      const checks = Array.isArray(gate.checks) ? gate.checks.map(obj) : []
+      const failed = checks.filter((c) => c.passed === false)
+      return failed.length
+        ? `Blocked: ${failed.map((c) => `${words(c.name)} (${str(c.detail)})`).join('; ')}`
+        : `Passed ${checks.length} of ${checks.length} checks${str(gate.proposal_id) ? ` · ${str(gate.proposal_id)}` : ''}`
+    }
+    case 'payout_approved':
+      return join(str(p.proposal_id), `approved by ${str(p.approved_by)}`)
+    case 'payout_sent': {
+      const payout = obj(p.payout)
+      return join(money(payout.amount_usd), `to ${str(payout.payee_account_id)}`, `${str(payout.ledger)} ledger`)
+    }
+    case 'attack_blocked':
+      return join(str(p.attack_id), `blocked first at the ${words(p.first_blocking_layer)} layer`)
+    case 'attack_passed':
+      return join(str(p.attack_id), 'not blocked')
+    default:
+      return words(event.type)
   }
 }
 
@@ -63,26 +85,8 @@ function latestRun(events: AuditEvent[]): AuditEvent[] {
   return start === -1 ? events : events.slice(start)
 }
 
-export function AuditTrail({ dealId, refreshKey }: { dealId: string; refreshKey: number }) {
-  const [events, setEvents] = useState<AuditEvent[] | null>(null)
-  const [unavailable, setUnavailable] = useState(false)
-
-  useEffect(() => {
-    let stale = false
-    getAudit(dealId)
-      .then((all) => {
-        if (stale) return
-        setEvents(latestRun(Array.isArray(all) ? all : []))
-        setUnavailable(false)
-      })
-      .catch(() => {
-        if (!stale) setUnavailable(true)
-      })
-    return () => {
-      stale = true
-    }
-  }, [dealId, refreshKey])
-
+export function AuditTrail({ events, unavailable }: { events: AuditEvent[] | null; unavailable: boolean }) {
+  const run = latestRun(events ?? [])
   return (
     <section className="card audit-panel">
       <h2 className="eyebrow">Audit trail</h2>
@@ -93,20 +97,20 @@ export function AuditTrail({ dealId, refreshKey }: { dealId: string; refreshKey:
       ) : (
         <>
           <p className="quiet">
-            Every step of the latest run, from the append-only log. Steps not reached yet stay gray.
+            Every step since the latest check, from the append-only log. Steps not reached yet stay gray.
           </p>
           <ol className="audit-steps">
-            {STEPS.map((label, i) => {
-              const stepEvents = events.filter((e) => e.step === i + 1)
-              const reached = stepEvents.length > 0
+            {STAGES.map((stage, i) => {
+              const stageEvents = run.filter((e) => stage.types.includes(e.type))
+              const reached = stageEvents.length > 0
               return (
-                <li key={label} className={reached ? 'audit-step reached' : 'audit-step'}>
+                <li key={stage.label} className={reached ? 'audit-step reached' : 'audit-step'}>
                   <span className="audit-num" aria-hidden="true">
                     {reached ? '✓' : i + 1}
                   </span>
                   <div className="audit-body">
-                    <strong>{label}</strong>
-                    {stepEvents.map((e) => (
+                    <strong>{stage.label}</strong>
+                    {stageEvents.map((e) => (
                       <p key={e.id} className="audit-event">
                         <span className="audit-actor">{ACTOR_LABEL[e.actor] ?? e.actor}</span> {describe(e)}
                       </p>

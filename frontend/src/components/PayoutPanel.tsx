@@ -10,7 +10,7 @@ const CHECK_LABEL: Record<string, string> = {
 }
 
 const LOCKED_REASON: Record<Verdict | 'none', string> = {
-  confirmed: 'Proven. The release amount has not been calculated yet.',
+  confirmed: 'Proven. Run the check to calculate the release amount.',
   unproven: 'Locked. The official record does not yet show this milestone.',
   contradicted: 'Locked. The official record contradicts this claim.',
   none: 'Locked. This claim has not been checked yet.',
@@ -28,13 +28,16 @@ function Row({
   milestone: Milestone
   verdict?: Verdict
   item?: ProposalWithGate
-  payout?: Payout
+  payout?: Payout // set once this milestone has been paid
   busy: boolean
   onApprove: (proposalId: string) => void
   onShowEvidence: (milestoneId: string) => void
 }) {
   const [showChecks, setShowChecks] = useState(false)
   const released = payout?.status === 'sent'
+  // A paid milestone is proposed again with a failing gate ("already paid once");
+  // that is the engine refusing a second payment, not a blocked release.
+  const pending = !released && item
 
   return (
     <li className="payout-row">
@@ -44,27 +47,27 @@ function Row({
       <div className="payout-main">
         <strong>{milestone.description}</strong>
 
-        {!item && <p className="quiet">{LOCKED_REASON[verdict ?? 'none']}</p>}
-
-        {item && released && (
+        {released && (
           <p className="quiet">
             Released to <code>{payout.payee_account_id}</code> on the sandbox ledger, approved by{' '}
-            {payout.approved_by}.
+            {payout.approved_by}. It can be paid only once.
           </p>
         )}
 
-        {item && !released && item.gate.passed && (
+        {!released && !item && <p className="quiet">{LOCKED_REASON[verdict ?? 'none']}</p>}
+
+        {pending && item.gate.passed && (
           <p className="quiet">
             Passed {item.gate.checks.length} of {item.gate.checks.length} gate checks. Waiting for the
             investor.
           </p>
         )}
 
-        {item && !released && !item.gate.passed && (
+        {pending && !item.gate.passed && (
           <p className="blocked-text">Blocked by the gate. Nothing can be paid.</p>
         )}
 
-        {item && (
+        {pending && (
           <>
             <button className="link" onClick={() => setShowChecks((v) => !v)} aria-expanded={showChecks}>
               {showChecks ? 'Hide gate checks' : 'Show gate checks'}
@@ -84,16 +87,16 @@ function Row({
       </div>
 
       <div className="payout-side">
-        {item && (
+        {(released || item) && (
           <button
             className={released ? 'amount-link amount released' : 'amount-link amount'}
             onClick={() => onShowEvidence(milestone.id)}
             title="Show the quote behind this amount"
           >
-            {usd(released ? payout.amount_usd : item.proposal.amount_usd)}
+            {usd(released ? payout.amount_usd : item!.proposal.amount_usd)}
           </button>
         )}
-        {item && !released && item.gate.passed && (
+        {pending && item.gate.passed && (
           <button className="primary" disabled={busy} onClick={() => onApprove(item.proposal.id)}>
             {busy ? 'Approving…' : 'Approve release'}
           </button>
@@ -106,14 +109,14 @@ function Row({
 export function PayoutPanel({
   deal,
   proposals,
-  payouts,
+  paid,
   approvingId,
   onApprove,
   onShowEvidence,
 }: {
   deal: DealView
   proposals: ProposalWithGate[] | null
-  payouts: Record<string, Payout>
+  paid: Record<string, Payout> // by milestone id
   approvingId: string | null
   onApprove: (proposalId: string) => void
   onShowEvidence: (milestoneId: string) => void
@@ -134,7 +137,7 @@ export function PayoutPanel({
               milestone={m}
               verdict={deal.verdicts.find((v) => v.milestone_id === m.id)?.verdict}
               item={item}
-              payout={item ? payouts[item.proposal.id] : undefined}
+              payout={paid[m.id]}
               busy={item !== undefined && approvingId === item.proposal.id}
               onApprove={onApprove}
               onShowEvidence={onShowEvidence}
