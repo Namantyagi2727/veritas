@@ -98,6 +98,7 @@ The code reads the term sheet and never hard-codes it.
 | **Gemini** (Google DeepMind) | Extractor and Skeptic agents |
 | **You.com** Search API | Finding related sources for each claim |
 | **MongoDB** | Deals, facts, sources and the append-only audit log (in-memory fallback when no `MONGODB_URI` is set) |
+| **Archil** | Stores the evidence snapshot for replay: replay reads it back, checks its SHA-256 and re-runs the payout engine (a local folder is used when `ARCHIL_*` is not set) |
 | ClinicalTrials.gov API v2 | The official trial record |
 | Python, FastAPI, pytest | Backend, engine, firewall, tests |
 | React, TypeScript, Vite | Investor screen |
@@ -134,6 +135,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `backend/investigations.py`, `backend/events.py`, `backend/audit.py` | Runs the agents, applies the boundary, streams events, writes the audit log |
 | `backend/models.py` | Typed boundary (`Fact`) and the other data shapes |
 | `backend/payout/` | Verdict and payout engine, sandbox ledger, approval |
+| `backend/replay.py` | Replay from a stored evidence snapshot |
 | `backend/firewall/` | Gate, kill switch, attacks, scoreboard |
 | `backend/app.py`, `backend/db.py` | API and storage |
 | `backend/tests/`, `tests/` | Tests |
@@ -143,7 +145,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 1:35 PM ET._
+_Last updated 2026-12-05 1:40 PM ET._
 
 | Part | State |
 |---|---|
@@ -158,7 +160,7 @@ _Last updated 2026-12-05 1:35 PM ET._
 | Investor screen: deal, verdict badges, quoted sources, check-claims flow, payout checklist, Approve | ✅ on `main` |
 | Attack screen and scoreboard, audit trail on the deal page | ✅ on `main` |
 | Money-path code review (timing, stale records, wrong-trial records, odd attack input) | ✅ findings fixed, each with a test |
-| Replay of a payout from stored evidence (Archil) | 🔨 stretch, in progress |
+| Replay of a payout from a stored evidence snapshot | ✅ on `main`; the snapshot is stored on an Archil disk when `ARCHIL_*` is set, otherwise in a local folder |
 | You.com live search | ⏳ built and tested against a fake network; not yet run live (saved results are used) |
 | MongoDB Atlas connection | ⏳ built; not yet run against a real database |
 
