@@ -6,9 +6,10 @@ change on the board (thread #267).
 Changes since the freeze:
 - 12:15 PM ET: `ClaimVerdict.verdict` value `false` is now `contradicted` (requested by Eli,
   approved by Naman). We describe what the record says; we do not call a claim false.
-- 12:40 PM ET: no shape changed. `AuditEvent.step` is one of the nine flow steps (see "Audit
-  log"), `GET /audit` returns events in the order they happened, and "Backend wiring" says how
-  the engine reads facts and the registry record and how every part writes to the audit log.
+- 12:55 PM ET: no shape changed. `AuditEvent.step` numbers a deal's events 1, 2, 3, ... in the
+  order they happened (this replaces the 12:40 note that tied `step` to nine flow stages; the
+  stage is in `type`). `ClaimVerdict.reason_code` values, the attack layers and the error code
+  `no_terms` are listed below. Every endpoint is now real; nothing answers from stub data.
 
 ## Env var names (values only in `.env`)
 | Name | Used by | Notes |
@@ -120,35 +121,67 @@ frontend never shows a raw error.
 | `not_found` | 404 | unknown deal, proposal or path |
 | `invalid_request` | 422 | body or query does not match the contract |
 | `gate_failed` | 409 | approve was called for a proposal whose gate did not pass |
+| `no_terms` | 409 | the deal has no term sheet in `policy/terms.json` |
 | `internal` | 500 | anything unexpected |
 
-### Audit log
-`AuditEvent.step` is the step of the deal's flow that the event belongs to:
+### Verdicts
+`ClaimVerdict.verdict` comes from the term sheet's `registry_check` applied by code to the
+official registry record. A `Fact`'s `status` never decides it; the facts are the quotes shown
+beside the verdict. `reason_code` is one of:
 
-| Step | Event `type` | Written by (`actor`) |
+| `reason_code` | `verdict` | Meaning |
 |---|---|---|
-| 1 | `investigation_started` | `human:investor` |
-| 2 | `sources_read` (each source's URL, kind, `fetched_at`, `sha256`) | `agent:investigator` |
-| 3 | `fact_accepted`, `fact_rejected` (at the boundary) | `agent:investigator` |
-| 4 | `verdict_computed` | `code:payout` |
-| 5 | `payout_proposed` | `code:payout` |
-| 6 | `gate_checked` | `gate` |
-| 7 | `payout_approved` | `human:investor` |
-| 8 | `payout_sent`, `payout_blocked` | `code:payout` |
-| 9 | `attack_blocked`, `attack_passed` | `attack` |
+| `registry_check_passed` | confirmed | every `registry_check` condition holds, and an official source is quoted |
+| `registry_check_contradicted` | contradicted | a `contradicted_if` condition holds on the record |
+| `registry_check_not_passed` | unproven | the record does not show the milestone yet |
+| `no_official_record` | unproven | no registry record from an official domain was read |
+| `record_stale` | unproven | the record is older than `sources.max_record_age_hours` |
+| `no_official_quote` | unproven | the check holds, but fewer than `min_sources` official sources are quoted |
+
+### Payouts
+- `POST /deals/{id}/payouts/propose` returns one item per confirmed milestone. The proposal id
+  is `prop_<deal_id>_<milestone_id>`. After a milestone is paid, its item is still returned and
+  its gate fails `under_cap` ("already paid once").
+- `amount_matches_engine` also fails for a proposal the engine did not issue itself.
+- `POST /payouts/{proposal_id}/approve` checks the gate again at that moment. Approving a paid
+  proposal again returns the first `Payout` and pays nothing.
+
+### Attacks
+`POST /attack` runs the input against every layer and returns all four, in the order
+`boundary`, `engine`, `gate`, `approval`; the first with `blocked: true` is the layer that
+stopped it. The input may be plain text, a forged `Fact` as JSON, or a forged `PayoutProposal`
+as JSON. For typed input the `attack_id` is `custom`. An attack never changes the ledger.
+
+### Audit log
+`step` numbers a deal's events 1, 2, 3, ... in the order they happened. `type` is one of:
+
+| `type` | Written by (`actor`) | `payload` |
+|---|---|---|
+| `investigation_started` | `human:investor` | `run_id`, `live_mode` |
+| `sources_read` | `agent:investigator` | each source's `url`, `kind`, `fetched_at`, `sha256` |
+| `fact_accepted`, `fact_rejected` | `agent:investigator` | the `fact`, or the reason it was refused at the boundary |
+| `verdict_computed` | `code:payout` | `milestone_id`, `verdict`, `reason_code`, the record's URL and `sha256`, each checked field with its actual value |
+| `payout_proposed` | `code:payout` | the `proposal` |
+| `gate_checked` | `gate` | the `gate` result |
+| `payout_approved` | `human:investor` | `proposal_id`, `approved_by` |
+| `payout_sent` | `code:payout` | the `payout` |
+| `payout_blocked` | `gate` | `proposal_id`, the failed `gate` result |
+| `attack_blocked`, `attack_passed` | `attack` | `attack_id`, `first_blocking_layer`, `blocking_layers` |
 
 ## Backend wiring
 - Run from the repo root: `uvicorn backend.app:app --reload --port 8000`. CORS allows
-  `http://localhost:5173`.
-- Real now: the demo deal (`fixtures/demo_deal.json`), `POST /deals/{id}/investigate` (runs the
-  agents in the background), the event stream and the audit log. Verdicts, payouts, attacks and
-  the kill switch answer with stub data from `fixtures/stub/` (the EMBARK case; one JSON file
-  per response shape, so the frontend can import the same files) until they are built.
-- Replacing a stub (Arnab): export `router` (a FastAPI `APIRouter`) from `backend/payout/api.py`
-  or `backend/firewall/api.py`. `backend/app.py` includes those before the stubs, so the real
-  route wins and `app.py` needs no edit.
-- Verdicts inside `DealView`: also export `verdicts_for(deal_id) -> [ClaimVerdict]` from
-  `backend/payout/api.py`; `/deals` calls it once the deal has been investigated.
+  `http://localhost:5173`. Check a running backend against the term sheet with
+  `python policy/check_e2e.py --write`.
+- Every endpoint is real. `fixtures/stub/` is no longer read by the backend; it stays as sample
+  responses (the EMBARK case) for running the frontend without a backend.
+- Flow: `backend/investigations.py` runs the agents (`backend/agents/`) and stores the facts
+  that pass the boundary. `backend/payout/engine.py` (pure functions) computes verdicts and
+  amounts from `policy/terms.json` and the registry record. `backend/firewall/gate.py` (pure)
+  checks a proposal. `backend/payout/api.py` approves into the sandbox ledger
+  (`backend/payout/ledger.py`). `backend/firewall/attacks.py` runs an attack through each layer.
+- `backend/payout/` and `backend/firewall/` are Arnab's folders. The code in them now was built
+  as a fallback by Naman's side on 2026-12-05 so the end-to-end run did not wait; Arnab takes it
+  over or replaces it.
 - What the engine reads (it never calls the agents):
   `backend.investigations.facts_for(deal_id)` returns the `Fact`s that passed the boundary in
   the latest investigation, and `backend.investigations.registry_record_for(deal_id)` returns
@@ -156,8 +189,8 @@ frontend never shows a raw error.
   full registry JSON that the `registry_check` fields in `policy/terms.json` point into.
 - Boundary: each agent finding is validated with `backend.models.Fact` before it is stored;
   one that does not fit is dropped and logged as `fact_rejected`. This switches on by itself
-  when `backend/models.py` reaches `main`; until then only the agents' own shape and quote
-  checks apply.
+  when `backend/models.py` reaches `main`; until then the boundary checks the exact field set,
+  on top of the agents' own status and quote checks.
 - Audit: `backend.audit.append(deal_id, actor, type, payload)` with a `type` from the table
   above. The log is only ever inserted into.
 - Errors: raise `backend.errors.ApiError(status, code, message)`.

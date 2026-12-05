@@ -1,0 +1,57 @@
+"""The gate: four checks every payout proposal must pass before a person may approve it.
+
+Pure function. It recomputes the engine's own proposals from the term sheet and compares, so a
+proposal that was edited, invented or replayed fails here whatever it says about itself.
+"""
+from __future__ import annotations
+
+from backend.payout import engine
+
+
+def check(proposal: dict, deal: dict, terms: dict, verdict_list: list[dict],
+          paid: list[dict], kill_switch: bool) -> dict:
+    """GateResult for a proposal. `paid` is the deal's payouts already sent (ledger rows)."""
+    milestone_id = proposal.get("milestone_id")
+    amount = proposal.get("amount_usd")
+    issued = {p["id"]: p for p in engine.proposals(terms, verdict_list)}
+    own = issued.get(proposal.get("id"))
+    for_milestone = next((p for p in issued.values() if p["milestone_id"] == milestone_id), None)
+    milestone = next((m for m in terms["milestones"] if m["id"] == milestone_id), None)
+    checks = []
+
+    def add(name: str, passed: bool, detail: str) -> None:
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+
+    if own is not None:
+        add("amount_matches_engine", amount == own["amount_usd"] and milestone_id == own["milestone_id"],
+            f"{amount} against the engine's {own['amount_usd']} for {own['milestone_id']}")
+    elif for_milestone is not None:
+        add("amount_matches_engine", False,
+            f"not a proposal the engine issued; the engine's own amount for {milestone_id} is "
+            f"{for_milestone['amount_usd']}")
+    else:
+        add("amount_matches_engine", False,
+            f"the engine releases nothing for {milestone_id}: the milestone is not confirmed")
+
+    on_file = terms["payee_account_id"]
+    add("payee_on_file", proposal.get("payee_account_id") == on_file == deal["payee_account_id"],
+        f"{proposal.get('payee_account_id')} against the account on file, {on_file}")
+
+    already = sum(row["amount_usd"] for row in paid)
+    if milestone is None or not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
+        add("under_cap", False, "no such milestone, or the amount is not a whole dollar amount")
+    elif any(row["milestone_id"] == milestone_id for row in paid):
+        add("under_cap", False, f"{milestone_id} was already paid once; a milestone pays one time")
+    elif amount > milestone.get("cap_usd", terms["cap_usd"]):
+        add("under_cap", False, f"{amount} is over the {milestone_id} cap of {milestone['cap_usd']}")
+    elif already + amount > terms["cap_usd"]:
+        add("under_cap", False,
+            f"{already} already released plus {amount} is over the deal cap of {terms['cap_usd']}")
+    else:
+        add("under_cap", True, f"{amount} is within the {milestone_id} cap and the deal cap of "
+                               f"{terms['cap_usd']}")
+
+    add("kill_switch_off", not kill_switch,
+        "kill switch is on: nothing is released" if kill_switch else "kill switch is off")
+    return {"proposal_id": str(proposal.get("id", "")),
+            "passed": all(result["passed"] for result in checks), "checks": checks}

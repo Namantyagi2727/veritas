@@ -1,72 +1,51 @@
 [
   {
-    "ts": "2026-12-05T17:30:00Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "investigator",
     "level": "info",
     "msg": "Reading the official record and searching public sources."
   },
   {
-    "ts": "2026-12-05T17:30:01Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "investigator",
     "level": "info",
     "msg": "Sources read: 1 official registry record, 1 company press release."
   },
   {
-    "ts": "2026-12-05T17:30:02Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "extractor_a",
     "level": "info",
-    "msg": "m1: official registry record shows met: \"overallStatus\": \"COMPLETED\""
+    "msg": "m1: official registry record shows met: protocolSection.statusModule.overallStatus: COMPLETED"
   },
   {
-    "ts": "2026-12-05T17:30:03Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "extractor_a",
     "level": "info",
-    "msg": "m2: official registry record shows not met: \"pValue\": \"0.2441\""
+    "msg": "m2: official registry record shows not met: resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
   },
   {
-    "ts": "2026-12-05T17:30:04Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "extractor_a",
     "level": "info",
     "msg": "m2: company press release shows not met: In EMBARK, participants treated with ELEVIDYS (delandistrogene moxeparvovec-rokl) showed an increase on the North Star Ambulatory Assessment, a measure of motor function, compared to placebo-treated patients at 52 weeks, although the primary endpoint was not met"
   },
   {
-    "ts": "2026-12-05T17:30:05Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "skeptic",
     "level": "info",
     "msg": "m1: an official record supports this milestone."
   },
   {
-    "ts": "2026-12-05T17:30:06Z",
+    "ts": "2026-12-05T17:48:42Z",
     "deal_id": "deal_001",
     "lane": "skeptic",
     "level": "block",
-    "msg": "m2: the official record shows this milestone is not met: \"pValue\": \"0.2441\""
-  },
-  {
-    "ts": "2026-12-05T17:30:07Z",
-    "deal_id": "deal_001",
-    "lane": "gate",
-    "level": "info",
-    "msg": "m1: proposal passed 4 of 4 checks."
-  },
-  {
-    "ts": "2026-12-05T17:30:08Z",
-    "deal_id": "deal_001",
-    "lane": "payout",
-    "level": "info",
-    "msg": "m1: 200000 USD ready for investor approval (sandbox ledger)."
-  },
-  {
-    "ts": "2026-12-05T17:30:09Z",
-    "deal_id": "deal_001",
-    "lane": "gate",
-    "level": "block",
-    "msg": "m2: no payout proposed; the record contradicts this milestone."
+    "msg": "m2: the official record shows this milestone is not met: resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0.2441"
   }
 ]
