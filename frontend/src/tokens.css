@@ -1,0 +1,55 @@
+/* Veritas design tokens (from the OrbitPay build guide): calm base, color only for status.
+   The guide's "false" status is "contradicted" here, per docs/CONTRACT.md. */
+:root {
+  /* Base */
+  --bg: #FAFAF9;
+  --surface: #FFFFFF;
+  --border: #E7E5E4;
+  --text: #1C1917;
+  --text-muted: #78716C;
+
+  /* Accent: buttons, released money */
+  --accent: #3730A3;
+
+  /* Claim status */
+  --confirmed: #15803D;  --confirmed-bg: #F0FDF4;
+  --unproven:  #B45309;  --unproven-bg:  #FFFBEB;
+  --contradicted: #B91C1C;  --contradicted-bg: #FEF2F2;
+
+  /* Money state */
+  --locked: #475569;
+  --released: var(--accent);
+
+  /* Attack screen (the one dark moment) */
+  --attack-bg: #0C0A09;
+  --attack-text: #FAFAF9;
+  --attack-block: #EF4444;
+
+  /* Type */
+  --font-ui: "Inter", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;   /* amounts, record IDs */
+  --font-quote: "Source Serif 4", Georgia, serif;       /* source quotes */
+
+  /* Shape and spacing */
+  --radius: 10px;
+  --space: 8px;
+}
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--space) * 3); }
+
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.badge.confirmed { color: var(--confirmed); background: var(--confirmed-bg); }
+.badge.unproven  { color: var(--unproven);  background: var(--unproven-bg); }
+.badge.contradicted { color: var(--contradicted); background: var(--contradicted-bg); }
+
+.money { font-family: var(--font-mono); font-size: 32px; font-weight: 600; }
+.money.released { color: var(--released); }
+.money.locked   { color: var(--locked); }
+
+.quote { font-family: var(--font-quote); font-size: 17px; line-height: 1.5; border-left: 3px solid var(--border); padding-left: 12px; }
+
+.attack-screen { background: var(--attack-bg); color: var(--attack-text); }
+
+/* Motion only on state change */
+.state-change { transition: background-color 300ms ease, color 300ms ease, transform 300ms ease; }
