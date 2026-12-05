@@ -129,7 +129,7 @@ What each one gave this project that a generic tool would not. Each line describ
 
 **Archil.** The evidence snapshot (term sheet, accepted facts, the registry record as read, the evaluation time and the proposals) is written once to an Archil disk, outside the app's database. Its SHA-256 is kept in MongoDB. Replay reads the bytes back from the disk, checks them against that hash, and re-runs the payout engine. Evidence and its fingerprint sit in two different systems, so changing one without the other shows. The snapshot is written at the first replay. Without `ARCHIL_*` settings a local folder is used.
 
-**Coder.** The app runs in a hosted Coder workspace and is shared through Coder's port sharing, which is why a judge can open it without cloning. Coder Agents in that workspace wrote the dev-server proxy that puts frontend and backend behind one origin (`frontend/vite.config.ts`) and the reproduce steps ([docs/REPRODUCE.md](docs/REPRODUCE.md)), merged from branch `coder` after human review. The API keys the workspace uses are kept in Coder Secrets, so no key is in the public repo or typed into a shared terminal.
+**Coder.** The app runs in a hosted Coder workspace and is shared through Coder's port sharing, which is why a judge can open it without cloning. Coder Agents in that workspace wrote the dev-server proxy that puts frontend and backend behind one origin (`frontend/vite.config.ts`) and the reproduce steps ([docs/REPRODUCE.md](docs/REPRODUCE.md)), merged from branch `coder` after human review. API keys live in Coder Secrets and reach the workspace as environment variables; no key is in our public repo or in a file in the workspace.
 
 ## Built with
 Besides the five above:

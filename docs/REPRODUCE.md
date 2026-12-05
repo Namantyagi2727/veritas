@@ -56,10 +56,12 @@ The repo is at `/home/coder/veritas`. Commands work in `sh` or `bash`.
    # {"ok":true,"live_mode":false,"kill_switch":false,"store":"..."}
    ```
 
-   `store` is `mongo` when `MONGODB_URI` is set and reachable, otherwise `memory`. The backend
-   reads `.env` by searching the repo folder and then its parents, so the workspace's
-   `~/.env` is picked up. If it holds a `MONGODB_URI`, the backend (and `check_e2e.py`) writes
-   to that shared database. To run on memory only, start with `MONGODB_URI=` (empty).
+   `store` is `mongo` when `MONGODB_URI` is set and reachable, otherwise `memory`. In the team's
+   workspace the keys (`GEMINI_API_KEY`, `YOU_API_KEY`, `MONGODB_URI`) live in Coder Secrets and
+   reach the backend as environment variables; there is no `.env` file in the workspace. With
+   `MONGODB_URI` set, the backend (and `check_e2e.py`) writes to that shared database. To run
+   on memory only, start with `MONGODB_URI=` (empty). Outside Coder, the backend also reads a
+   `.env` file in the repo folder or its parents.
 
 4. Start the frontend, detached:
 
