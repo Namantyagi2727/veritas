@@ -29,6 +29,7 @@ from backend.db import get_store
 from backend.errors import ApiError
 from backend.payout import engine
 from backend.payout import api as payout_api
+from backend.payout import ledger
 from backend.payout.api import terms_for
 
 router = APIRouter()
@@ -141,8 +142,23 @@ def replay(deal_id: str, store=None) -> dict:
               "proposals": proposals, "matches_original": matches}
     audit.append(deal_id, "code:payout", "replay_checked",
                  {"run_id": snap["run_id"], "evidence": result["evidence"], "matches_original": matches,
-                  "proposal_ids": [p["id"] for p in proposals]})
+                  "proposal_ids": [p["id"] for p in proposals],
+                  "ledger_check": ledger_check(deal_id, proposals)})
     return result
+
+
+def ledger_check(deal_id: str, proposals: list[dict]) -> dict:
+    """Each payout already in the sandbox ledger, compared with what the engine recomputes from
+    the stored evidence: same proposal, same amount, same payee. Read only."""
+    by_id = {p["id"]: p for p in proposals}
+    rows = []
+    for row in ledger.sent(deal_id):
+        proposal = by_id.get(row.get("proposal_id"))
+        same = (proposal is not None and row.get("amount_usd") == proposal["amount_usd"]
+                and row.get("payee_account_id") == proposal["payee_account_id"])
+        rows.append({"proposal_id": row.get("proposal_id"), "amount_usd": row.get("amount_usd"),
+                     "matches": same})
+    return {"rows": rows, "all_match": all(r["matches"] for r in rows)}
 
 
 @router.post("/deals/{deal_id}/replay")
