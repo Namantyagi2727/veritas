@@ -94,3 +94,24 @@ def test_without_the_archil_package_it_falls_back_to_local(monkeypatch):
     monkeypatch.setenv("ARCHIL_API_KEY", "test")
     monkeypatch.setenv("ARCHIL_DISK_ID", "dsk-test")
     assert replay.get_evidence_store().kind == "local"
+
+
+def test_replay_never_pays_or_approves(client):
+    from backend.payout import ledger
+    investigate(client)
+    before = ledger.sent("deal_001")
+    client.post("/deals/deal_001/replay")
+    client.post("/deals/deal_001/replay")
+    assert ledger.sent("deal_001") == before
+    types_ = {e["type"] for e in audit.events_for("deal_001")}
+    assert not types_ & {"payout_approved", "payout_sent", "payout_blocked"}
+
+
+def test_the_backend_does_not_import_archil_until_it_is_configured():
+    import subprocess
+    import sys
+    code = ("import os, sys; os.environ['MONGODB_URI']=''; os.environ.pop('ARCHIL_API_KEY', None); "
+            "sys.modules['archil'] = None; import backend.app; from backend import replay; "
+            "assert replay.get_evidence_store().kind == 'local'; print('ok')")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    assert out.stdout.strip().endswith("ok"), out.stderr

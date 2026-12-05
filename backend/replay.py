@@ -6,6 +6,10 @@ evaluation and the proposals computed then. Every replay reads the snapshot back
 store, checks its sha256, runs the engine again on it (at the stored time) and compares the
 proposals. Same facts in must give the same dollars out.
 
+Replay only reads and recomputes: it never writes to the ledger and never approves. The record
+comes from investigations.registry_source(run, terms) and the verdicts from engine.verdicts,
+the same calls the live path makes, so the same record and staleness rules apply.
+
 Stores: "archil" when ARCHIL_API_KEY and ARCHIL_DISK_ID are set and the archil package is
 installed; otherwise "local" (a folder). The Archil store uses the SDK calls documented at
 docs.archil.com (configure, get_disk, put_object, get_object).
@@ -24,6 +28,7 @@ from backend import audit, investigations
 from backend.db import get_store
 from backend.errors import ApiError
 from backend.payout import engine
+from backend.payout import api as payout_api
 from backend.payout.api import terms_for
 
 router = APIRouter()
@@ -106,7 +111,7 @@ def snapshot(deal_id: str, store=None) -> tuple[str, str]:
     if data is None:
         terms = terms_for(deal_id)
         registry = investigations.registry_source(run, terms)
-        at = datetime.now(timezone.utc)
+        at = payout_api.now()           # the live path's clock, so staleness is judged the same way
         verdict_list, _ = engine.verdicts(terms, registry, run["facts"], at)
         snap = {"deal_id": deal_id, "run_id": run["run_id"], "evaluated_at": at.isoformat(),
                 "terms": terms, "facts": run["facts"], "registry_source": registry,
