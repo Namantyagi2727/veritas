@@ -13,6 +13,7 @@ Agentic Payments
 - **Gemini** (`gemini-3.5-flash-lite`, Generative Language API `generateContent`): the extractors and the skeptic read each source and return a milestone, a status and a quote as JSON. Code checks the quote against the source and fills in everything else. The model never sets a verdict, an amount or a payee.
 - **You.com Search API** (`ydc-index.io/v1/search`): the investigator agent finds the trial registry record and the company's announcements.
 - **MongoDB** (`pymongo`): stores the append-only audit log and deal data. The app falls back to an in-memory store if `MONGODB_URI` is not set.
+- **Archil** (Python SDK `archil`): stores the evidence snapshot behind a replay on an Archil disk. Replay reads it back, checks its SHA-256 against the hash recorded when it was written, and re-runs the payout engine: same facts, same dollars. Without Archil settings, it uses a local folder.
 - **ClinicalTrials.gov API v2:** the official registry record that the term sheet's checks read.
 - **FastAPI + Python:** the backend (agents, firewall boundary, payout engine, gate, sandbox ledger).
 - **React + Vite:** the frontend; the attack screen uses three.js (`@react-three/fiber`) and `motion`.
