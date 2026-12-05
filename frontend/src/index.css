@@ -2735,3 +2735,62 @@ code {
 .solar-next {
   text-align: center;
 }
+
+/* Say what the balls are */
+.planet-tag {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 3px 8px;
+}
+
+.planet-no {
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.solar-legend {
+  position: absolute;
+  left: 16px;
+  bottom: 10px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.solar-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #8fa3b5;
+}
+
+.solar-legend .dot.confirmed { background: var(--confirmed, #3ddc97); }
+.solar-legend .dot.contradicted { background: var(--contradicted, #ff5d6c); }
+.solar-legend .dot.released { background: #7df9ff; }
+
+.money-split .solar-legend span:first-child {
+  flex-basis: 100%;
+}
+
+/* A released tranche docks in front of the vault, so its label never sits on the core */
+.solar-orbit.released .solar-spin {
+  animation: none;
+  transform: rotateZ(180deg);
+}
+
+.solar-orbit.released .solar-anchor {
+  animation: none;
+  transform: rotateZ(-180deg);
+}

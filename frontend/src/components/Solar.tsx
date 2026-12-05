@@ -24,7 +24,7 @@ const ORBIT: Record<TrancheState, number> = {
   blocked: 60,
   confirmed: 60,
   ready: 40,
-  released: 22,
+  released: 48,
 }
 
 const WORD: Record<TrancheState, string> = {
@@ -120,7 +120,7 @@ export function Solar({
                     aria-label={`${p.name}, ${usd(p.amountUsd)}, ${WORD[p.state]}`}
                   >
                     <span className="planet-body" aria-hidden="true" />
-                    <span className="planet-tag amount">{usd(p.amountUsd)}</span>
+                    <span className="planet-tag"><span className="planet-no">Tranche {i + 1}</span><span className="amount">{usd(p.amountUsd)}</span></span>
                   </button>
                 </div>
               </div>
@@ -135,6 +135,12 @@ export function Solar({
         <p className="solar-readout">
           <strong className="amount">{coreTop}</strong>
           <span>{coreBottom}</span>
+        </p>
+        <p className="solar-legend">
+          <span><i className="dot" /> Each ball is one tranche of the funding</span>
+          <span><i className="dot confirmed" /> proven</span>
+          <span><i className="dot contradicted" /> held</span>
+          <span><i className="dot released" /> released</span>
         </p>
         <ul className="solar-layers">
           {LAYERS.map((l, i) => (
