@@ -311,3 +311,10 @@
 .sea-roster { flex-wrap: wrap; }
 
 .sea-intro { top: 114px; }
+
+/* The whole reason shows, and a tried attack is marked by a red edge instead of extra words */
+.sea-caption-detail { -webkit-line-clamp: 5; font-size: 1rem; }
+.sea-chip-out { display: none; }
+.sea-chip:has(.sea-chip-out) { border-color: var(--sea-block); }
+.sea-chip.is-selected:has(.sea-chip-out) { box-shadow: 0 0 0 2px var(--sea-block); }
+.sea-roster { flex-wrap: nowrap; }
