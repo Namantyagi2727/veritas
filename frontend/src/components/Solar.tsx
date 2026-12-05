@@ -18,7 +18,7 @@ const RING = [100, 80, 60, 40]
 // Where a tranche orbits: outside until checked, stopped at the layer that holds it,
 // next to the vault once released.
 const ORBIT: Record<TrancheState, number> = {
-  unchecked: 112,
+  unchecked: 108,
   unproven: 100,
   contradicted: 80,
   blocked: 60,
@@ -39,6 +39,9 @@ const WORD: Record<TrancheState, string> = {
 
 export type Planet = { id: string; name: string; amountUsd: number; state: TrancheState }
 
+// The one thing to press next. With no onClick it is a result, not a button to press.
+export type NextStep = { label: string; hint: string; onClick?: () => void; busy?: boolean }
+
 export function Solar({
   planets,
   lit,
@@ -46,6 +49,7 @@ export function Solar({
   coreTop,
   coreBottom,
   onPick,
+  next,
 }: {
   planets: Planet[]
   lit: number // how many rings, from the outside, have been cleared by something
@@ -53,6 +57,7 @@ export function Solar({
   coreTop: string
   coreBottom: string
   onPick: (planetId: string) => void
+  next?: NextStep
 }) {
   const [layer, setLayer] = useState<number | null>(null)
   const [hot, setHot] = useState<string | null>(null)
@@ -72,7 +77,7 @@ export function Solar({
       ? `${hotPlanet.name} · ${usd(hotPlanet.amountUsd)} · ${WORD[hotPlanet.state]}`
       : layer !== null
         ? `${LAYERS[layer].name}. ${LAYERS[layer].info}`
-        : 'Each tranche has to clear four layers before the vault opens. Point at a ring or a tranche.'
+        : (next?.hint ?? 'Each tranche has to pass four rings before the vault opens. Point at a ring or a tranche.')
 
   return (
     <div
@@ -141,6 +146,15 @@ export function Solar({
           ))}
         </ul>
       </div>
+      {next && (
+        <button
+          className={`solar-next${next.onClick ? '' : ' is-result'}${next.busy ? ' is-busy' : ''}`}
+          onClick={next.onClick}
+          disabled={!next.onClick || next.busy}
+        >
+          {next.label}
+        </button>
+      )}
       <p className="solar-caption" aria-live="polite">
         {caption}
       </p>

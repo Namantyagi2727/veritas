@@ -17,8 +17,8 @@ on screen if nobody voices it.
 
 | | |
 |---|---|
-| Screen | Landing page: headline, the vault with its four layer rings and the two tranches orbiting it, the deal row. |
-| Do | Hold 4 seconds. Point at one ring so its caption shows. Click the EMBARK deal. Hold 3 seconds on "$0 released · $500,000 locked" and the two locked tranches. |
+| Screen | Landing page: the vault with its four layer rings and the two tranches orbiting it, the deal row. |
+| Do | Hold 4 seconds. Point at one ring so its caption shows. Click "Open the deal". Hold 3 seconds on "$0 released · $500,000 locked" and the two locked tranches. |
 | Say | "A seller asks for the next tranche of a $500,000 round and points to positive trial results. Should the money move on a headline, or on the record? Veritas holds the funding and releases each tranche only when the milestone is proven from the official record." |
 | Caption | Should money move on a headline, or on the record? |
 
@@ -27,7 +27,7 @@ on screen if nobody voices it.
 | | |
 |---|---|
 | Screen | Deal page. |
-| Do | Click "Check claims against the record". Do nothing while the three agent cards fill in and the rings sweep. The $200,000 tranche moves in to the Approval ring; the $300,000 one stops, red, at the Engine ring. When the steps "Check the record" and "Verdict" tick, click the second claim (primary endpoint). Hold 5 seconds on "Term sheet against the record": limit 0.05, record 0.2441. Then move the mouse over the fingerprint strip under the title (sha256 of each source). |
+| Do | Click the big "Check the record" button under the rings (the same button then becomes "Approve $200,000"). Do nothing while the three agent cards fill in and the rings sweep. The $200,000 tranche moves in to the Approval ring; the $300,000 one stops, red, at the Engine ring. When the steps "Check the record" and "Verdict" tick, click the second claim (primary endpoint). Hold 5 seconds on "Term sheet against the record": limit 0.05, record 0.2441. Then move the mouse over the fingerprint strip under the title (sha256 of each source). |
 | Say | "AI agents read the ClinicalTrials.gov record and the press release and return exact quotes. They never decide anything. Each source is pinned by its SHA-256. The term sheet requires a p-value below 0.05. The registry's posted primary endpoint has a p-value of 0.2441. Code labels that milestone contradicted by the record." |
 | Caption | AI quotes the record. Code decides: 0.2441 is not below 0.05. |
 

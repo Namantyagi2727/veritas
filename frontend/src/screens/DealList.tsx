@@ -7,7 +7,7 @@ export function DealList({ deals, onOpen }: { deals: DealView[]; onOpen: (id: st
   if (deals.length === 0) return <p className="quiet">No deals are listed yet.</p>
   return (
     <section>
-      <div className="hero">
+      <div className="hero hero-system">
         <Solar
           planets={deals.flatMap((d) =>
             d.milestones.map((m) => ({
@@ -22,29 +22,13 @@ export function DealList({ deals, onOpen }: { deals: DealView[]; onOpen: (id: st
           coreTop={usd(deals.reduce((sum, d) => sum + d.total_amount_usd, 0))}
           coreBottom="held"
           onPick={(id) => onOpen(id.split('/')[0])}
+          next={{
+            label: 'Open the deal',
+            hint: 'Funding moves only when the official record proves the milestone. Each tranche has to pass four rings to leave the vault.',
+            onClick: () => onOpen(deals[0].id),
+          }}
         />
-        <p className="eyebrow">Staged funding · verified</p>
-        <h1>
-          Funding moves when the record <em>proves it.</em>
-        </h1>
-        <p className="lede">
-          Veritas holds an investor's staged funding and releases each tranche only when the milestone is proven
-          from the official record.
-        </p>
-        <ol className="principles">
-          <li>
-            <strong>AI investigates</strong>
-            <span>Agents read the sources and return exact quotes.</span>
-          </li>
-          <li>
-            <strong>Code decides the money</strong>
-            <span>Verdicts and amounts come from the term sheet, never from a model.</span>
-          </li>
-          <li>
-            <strong>The investor approves</strong>
-            <span>Nothing is paid without a person's sign-off.</span>
-          </li>
-        </ol>
+        <p className="creed">AI investigates · Code decides the money · The investor approves</p>
       </div>
       <h2 className="eyebrow">Deals</h2>
       <ul className="deal-rows">

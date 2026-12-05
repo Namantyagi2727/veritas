@@ -2585,3 +2585,153 @@ code {
 .solar-plane {
   pointer-events: none;
 }
+
+/* One button for the whole flow, under the system */
+.solar-next {
+  margin: 0 16px 12px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #02060c;
+  background: #7df9ff;
+  box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.5), 0 0 34px rgba(31, 182, 255, 0.45);
+  cursor: pointer;
+  transition: background 0.2s, scale 0.15s var(--ease);
+}
+
+.solar-next:not(:disabled):hover {
+  background: #b6fcff;
+  scale: 1.015;
+}
+
+.solar-next:not(:disabled):active {
+  scale: 0.985;
+}
+
+.solar-next.is-busy {
+  color: var(--water);
+  background: rgba(125, 249, 255, 0.1);
+  box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.35);
+  cursor: progress;
+}
+
+.solar-next.is-result {
+  color: var(--confirmed, #3ddc97);
+  background: rgba(61, 220, 151, 0.12);
+  box-shadow: 0 0 0 1px rgba(61, 220, 151, 0.45);
+  cursor: default;
+}
+
+/* Demo Mac fixes: nothing cut at the panel edge, names in full, money on one line */
+.solar-plane {
+  width: min(72%, 400px);
+}
+
+.solar-stage {
+  min-height: 320px;
+}
+
+.money-split .money {
+  font-size: 36px;
+}
+
+.money-split .money-word,
+.money-split .money-sep {
+  font-size: 16px;
+}
+
+.money-split .money-line {
+  white-space: nowrap;
+}
+
+.money-split .tranche-name {
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.3;
+}
+
+@media (max-width: 1100px) {
+  .money-split .money-line {
+    white-space: normal;
+  }
+}
+
+/* Landing: the system is the page. No marketing headline. */
+.hero.hero-system {
+  display: block;
+  padding: calc(var(--space) * 2) 0 calc(var(--space) * 4);
+}
+
+.hero-system .solar {
+  max-width: none;
+}
+
+.hero-system .solar-stage {
+  min-height: min(56vh, 520px);
+}
+
+.hero-system .solar-plane {
+  width: min(58%, 640px);
+}
+
+.hero-system .solar-readout strong {
+  font-size: 34px;
+}
+
+.hero-system .solar-core {
+  width: 64px;
+  height: 64px;
+}
+
+.hero-system .solar-core svg {
+  width: 26px;
+  height: 26px;
+}
+
+.hero-system .planet-body {
+  width: 24px;
+  height: 24px;
+}
+
+.hero-system .planet-tag {
+  font-size: 12.5px;
+}
+
+.hero-system .solar-next {
+  align-self: center;
+  min-width: 300px;
+  margin-bottom: 16px;
+}
+
+.hero-system .solar-caption {
+  text-align: center;
+  min-height: 0;
+  font-size: 14px;
+}
+
+.creed {
+  margin: 14px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero.hero-system .creed {
+  max-width: none;
+  margin: 16px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.solar-next {
+  text-align: center;
+}

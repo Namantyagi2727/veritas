@@ -18,7 +18,7 @@ import {
   type TrancheState,
 } from '../components/DealVisuals'
 import { PayoutPanel } from '../components/PayoutPanel'
-import { Solar } from '../components/Solar'
+import { Solar, type NextStep } from '../components/Solar'
 import { VerdictBadge } from '../components/VerdictBadge'
 import { SOURCE_LABEL, isOfficial, usd } from '../format'
 import type {
@@ -337,6 +337,32 @@ export function DealPage({
     }
   }
 
+  // One button for the whole flow: check, then approve, then the result.
+  const waiting = (proposals ?? []).find((p) => p.gate.passed && !paid[p.proposal.milestone_id])
+  const lockedUsd = deal.total_amount_usd - releasedUsd
+  const next: NextStep =
+    run === 'running'
+      ? { label: 'Checking the record…', hint: 'AI agents are reading the official record. Code will decide.', busy: true }
+      : waiting
+        ? {
+            label: `Approve ${usd(waiting.proposal.amount_usd)}`,
+            hint: `Proven from the record. Press to release ${usd(waiting.proposal.amount_usd)} on the sandbox ledger.`,
+            onClick: () => void approve(waiting.proposal.id),
+            busy: approvingId !== null,
+          }
+        : releasedUsd > 0
+          ? {
+              label: `Released ${usd(releasedUsd)}`,
+              hint: `Done. ${usd(lockedUsd)} stays locked because the record does not prove it.`,
+            }
+          : {
+              label: checked ? 'Check again' : 'Check the record',
+              hint: checked
+                ? 'Press to check the record again and work out what can be released.'
+                : 'Press the button. Money moves only if the official record proves the milestone.',
+              onClick: () => void runCheck(),
+            }
+
   function showEvidence(milestoneId: string) {
     setSelectedId(milestoneId)
     evidenceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -373,6 +399,7 @@ export function DealPage({
           coreTop={usd(deal.total_amount_usd - releasedUsd)}
           coreBottom="locked in the vault"
           onPick={showEvidence}
+          next={next}
         />
       </div>
 
