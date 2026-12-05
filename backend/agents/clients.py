@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 
@@ -35,6 +36,15 @@ class NotSaved(Exception):
 
 class MissingKey(Exception):
     pass
+
+
+class RedirectedOffSite(Exception):
+    pass
+
+
+def same_site(url_a: str, url_b: str) -> bool:
+    a, b = (urlparse(url_a).hostname or ""), (urlparse(url_b).hostname or "")
+    return bool(a) and (a == b or a.endswith("." + b) or b.endswith("." + a))
 
 
 def live_mode() -> bool:
@@ -61,6 +71,8 @@ def reason_for(exc: Exception) -> str:
         return {402: "no credits left", 429: "rate limit"}.get(status, f"HTTP {status}")
     if isinstance(exc, httpx.TimeoutException):
         return "timeout"
+    if isinstance(exc, RedirectedOffSite):
+        return "redirected to another site"
     return type(exc).__name__
 
 
@@ -152,6 +164,8 @@ class Clients:
         registry_api = registry.api_url_for(url)
         response = self.http.get(registry_api or url)
         response.raise_for_status()
+        if not same_site(str(response.url), registry_api or url):
+            raise RedirectedOffSite(url)  # the source kind was judged from the address we asked
         try:  # keep the id of a page we already know, so saved model answers still match it
             page_id = self.files.get("sources", url)["id"]
         except NotSaved:

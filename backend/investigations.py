@@ -23,6 +23,7 @@ log = logging.getLogger("veritas.investigations")
 
 DEMO_DEAL = Path(__file__).resolve().parent.parent / "fixtures" / "demo_deal.json"
 COLLECTION = "investigations"
+WAIT_S = 90  # how long a request waits for a running investigation
 LANE_OF = {"A": "extractor_a", "B": "extractor_b", "skeptic": "skeptic"}
 FACT_FIELDS = {"deal_id", "milestone_id", "status", "quote", "source_url", "source_kind",
                "extractor", "fetched_at"}
@@ -102,15 +103,21 @@ def _investigate(deal: dict, run: events.Run) -> None:
         log.exception("Investigation %s for %s stopped", run_id, deal_id)
         run.publish({"ts": now_iso(), "deal_id": deal_id, "lane": "investigator",
                      "level": "block", "msg": "The investigation stopped on an internal error."})
+        # A failed run still becomes the latest one: what an earlier run confirmed is locked
+        # until a new investigation succeeds.
+        get_store().insert(COLLECTION, {"run_id": run_id, "deal_id": deal_id, "failed": True,
+                                        "started_at": now_iso(), "finished_at": now_iso(),
+                                        "facts": [], "sources": []})
+        audit.append(deal_id, "agent:investigator", "investigation_failed", {"run_id": run_id})
     finally:
         run.finished.set()
 
 
-def wait(deal_id: str, timeout_s: float = 90) -> None:
-    """Block until the deal's running investigation, if any, has finished."""
+def wait(deal_id: str) -> bool:
+    """Block until the deal's running investigation, if any, has finished.
+    False when it is still running after WAIT_S seconds."""
     run = events.current(deal_id)
-    if run is not None:
-        run.finished.wait(timeout_s)
+    return run is None or run.finished.wait(WAIT_S)
 
 
 def latest(deal_id: str) -> dict | None:
@@ -125,11 +132,17 @@ def facts_for(deal_id: str) -> list[dict]:
     return run["facts"] if run else []
 
 
-def registry_record_for(deal_id: str) -> dict | None:
-    """The latest official registry source: {url, record (full registry JSON), sha256,
-    fetched_at, ...}, or None when no investigation has read one."""
-    run = latest(deal_id)
-    for source in run["sources"] if run else []:
-        if source["kind"] == "official_registry" and source.get("record"):
+def registry_source(run: dict | None, terms: dict | None) -> dict | None:
+    """The registry record the term sheet names, as one investigation read it:
+    {url, record (full registry JSON), sha256, fetched_at, ...}. None when that run did not
+    read it. Another trial's record, even from the same registry, is never returned."""
+    wanted = ((terms or {}).get("registry_record") or {}).get("api")
+    for source in (run or {}).get("sources", []):
+        if wanted and source["url"] == wanted and source.get("record"):
             return source
     return None
+
+
+def registry_record_for(deal_id: str) -> dict | None:
+    """registry_source() for the deal's latest investigation and its term sheet."""
+    return registry_source(latest(deal_id), load_terms(deal_id))

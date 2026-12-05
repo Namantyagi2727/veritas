@@ -66,7 +66,7 @@
 .sea-mark { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; }
 .sea-sandbox { font: 0.75rem/1 var(--sea-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sea-dim); }
 .sea-kill {
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; white-space: nowrap; align-items: center; gap: 10px;
   border: 1px solid var(--sea-line); background: rgba(2, 6, 12, 0.6);
   padding: 8px 14px 8px 10px; border-radius: 999px;
   color: var(--sea-text); font: 600 0.875rem/1 var(--sea-sans); cursor: pointer;
@@ -83,7 +83,7 @@
 .sea-score { margin: 0 0 0 auto; display: flex; gap: 30px; align-items: flex-end; }
 .sea-score > div { display: flex; flex-direction: column; align-items: flex-end; transition: color 400ms var(--sea-ease); }
 .sea-score dt { font: 0.6875rem/1 var(--sea-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sea-dim); margin-bottom: 6px; }
-.sea-score dd { margin: 0; display: flex; align-items: baseline; gap: 6px; }
+.sea-score dd { margin: 0; display: flex; white-space: nowrap; align-items: baseline; gap: 6px; }
 .sea-score .is-hit { color: var(--sea-block); }
 .sea-score .is-hit dt { color: var(--sea-block); }
 .sea-score-total { padding-left: 28px; border-left: 1px solid var(--sea-line); }
@@ -107,7 +107,7 @@
 .sea-vault span { font: 0.6875rem/1.3 var(--sea-mono); color: var(--sea-dim); letter-spacing: 0.06em; }
 .sea-vault strong { font-size: 0.9375rem; font-weight: 600; color: var(--sea-cyan); }
 
-.sea-caption { position: absolute; z-index: 2; left: 40px; top: 132px; width: min(30rem, 34vw); pointer-events: none; }
+.sea-caption { position: absolute; z-index: 2; left: 40px; top: 132px; width: min(28rem, 30vw); pointer-events: none; }
 .sea-caption[hidden] { display: none; }
 /* The app shell puts its "Back to the deal" link (.attack-exit) just before this screen; make room for it. */
 .attack-exit + .attack-scene .sea-top { padding-top: 44px; }
@@ -117,7 +117,7 @@
   content: ''; position: absolute; z-index: -1; inset: -48px -72px -40px -40px;
   background: radial-gradient(closest-side, rgba(2, 6, 12, 0.88), rgba(2, 6, 12, 0.6) 60%, transparent);
 }
-.sea-caption-title { margin: 0; font-size: clamp(2rem, 3.2vw, 2.875rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; color: var(--sea-block); text-wrap: balance; }
+.sea-caption-title { margin: 0; font-size: clamp(1.75rem, 2.5vw, 2.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; color: var(--sea-block); text-wrap: balance; }
 .sea-caption-detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 12px 0 0; font-size: 1.25rem; line-height: 1.4; color: var(--sea-text); text-wrap: pretty; text-shadow: 0 2px 18px rgba(2, 6, 12, 0.9); }
 .sea-caption-also { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(239, 68, 68, 0.35); font-size: 0.9375rem; font-weight: 600; color: #f2a3a3; text-shadow: 0 1px 12px rgba(2, 6, 12, 0.95); animation: sea-rise 600ms 900ms var(--sea-ease) both; }
 
@@ -188,6 +188,22 @@
   .attack-scene *, .attack-scene *::after { transition: none !important; animation: none !important; }
 }
 
+/* Mid widths (1280 projectors): sandbox note on two lines, tighter gaps, chips without outcomes */
+@media (max-width: 1400px) and (min-width: 1101px) {
+  .sea-top { gap: 20px; }
+  .sea-score { gap: 22px; }
+  .sea-sandbox { max-width: 19ch; line-height: 1.35; }
+}
+@media (max-width: 1400px) {
+  .sea-chip-out { display: none; } /* keep the five chips on one row; the rings show the outcome */
+}
+/* Short screens (720p): smaller caption copy so it ends above the left ring labels */
+@media (max-height: 800px) and (min-width: 1101px) {
+  .sea-caption { top: 118px; }
+  .attack-exit + .attack-scene .sea-caption { top: 132px; }
+  .sea-caption-detail { font-size: 1.0625rem; }
+}
+
 @media (max-width: 1100px) {
   .sea-top { flex-wrap: wrap; row-gap: 12px; padding: 18px 20px 0; }
   .sea-score { margin-left: 0; width: 100%; justify-content: space-between; gap: 12px; }
@@ -197,7 +213,6 @@
   .sea-caption { left: 20px; top: 150px; width: min(22rem, 70vw); }
   .sea-caption-title { font-size: 1.75rem; }
   .sea-caption-detail { font-size: 1.0625rem; }
-  .sea-chip-out { display: none; } /* keep the five chips on one row; the rings show the outcome */
 }
 @media (max-width: 560px) {
   .sea-sandbox { display: none; }
@@ -208,5 +223,11 @@
   .sea-banner { left: 20px; right: 20px; max-width: none; }
   .sea-release { min-height: 3.2em; width: 100%; }
   .sea-run strong, .sea-released strong { font-size: 2.25rem; }
-  .sea-label-name { font-size: 0.75rem; letter-spacing: 0.28em; }
+  /* Too narrow for ring labels: the caption names the layer, the score row lights it */
+  .sea-label { display: none; }
+  .sea-caption, .attack-exit + .attack-scene .sea-caption { top: 248px; width: auto; right: 20px; }
+  .sea-score { gap: 8px; }
+  .sea-score dt { letter-spacing: 0.06em; }
+  .sea-score dd .counter, .sea-score-total dd .counter { font-size: 1.5rem !important; }
+  .sea-of { font-size: 0.875rem; }
 }

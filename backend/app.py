@@ -35,6 +35,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Veritas", lifespan=lifespan)
 app.state.kill_switch = False
+
+
+@app.middleware("http")  # registered before CORS, so it runs inside it
+async def answer_unexpected_errors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:
+        log.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return error_response(500, "internal", "Something went wrong on the server.")
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

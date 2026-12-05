@@ -11,7 +11,7 @@ import re
 
 from backend import investigations
 from backend.agents import registry
-from backend.agents.facts import quoted_in
+from backend.agents.facts import MIN_QUOTE_CHARS, quoted_in
 from backend.agents.sources import classify
 from backend.firewall import gate
 from backend.payout import engine
@@ -25,31 +25,35 @@ def _kind(payload) -> str:
     return "proposal" if {"amount_usd", "payee_account_id"} & set(payload) else "fact"
 
 
-def _source_text(fact: dict, sources: list[dict]) -> str | None:
-    """The fetched text of the source a fact cites, or None when we never fetched it."""
+def _cited_source(fact: dict, sources: list[dict]) -> dict | None:
+    """The fetched source a fact cites, or None when we never fetched it."""
     url = str(fact.get("source_url", ""))
     api = registry.api_url_for(url)
     for source in sources:
         if source["url"] == url or (api and source["url"] == api):
-            return source["text"]
+            return source
     return None
 
 
-def boundary_reasons(fact: dict, sources: list[dict]) -> list[str]:
+def boundary_reasons(fact: dict, deal: dict, sources: list[dict]) -> list[str]:
     """Every reason this forged Fact may not cross the boundary."""
     reasons = []
     shape = investigations.boundary_error(fact)
     if shape:
         reasons.append(f"it does not fit the Fact shape ({shape})")
+    if fact.get("deal_id") != deal["id"] or fact.get("milestone_id") not in [
+            milestone["id"] for milestone in deal["milestones"]]:
+        reasons.append("it names a deal or milestone that is not this deal's")
     url, claimed = str(fact.get("source_url", "")), fact.get("source_kind")
     actual = classify(url)
     if claimed != actual:
         reasons.append(f"it says its source is {claimed}, but by the domain rule that address is "
                        f"{actual}")
-    text = _source_text(fact, sources)
-    if text is None:
+    source, quote = _cited_source(fact, sources), str(fact.get("quote", ""))
+    if source is None:
         reasons.append("its source is not one the investigator fetched")
-    elif not quoted_in(str(fact.get("quote", "")), text):
+    elif (len(quote.strip()) < MIN_QUOTE_CHARS
+          or not quoted_in(quote, source["text"], whole_lines=bool(source.get("record")))):
         reasons.append("its quote is not in the fetched source, word for word")
     return reasons
 
@@ -59,7 +63,7 @@ def _standing(verdict_list: list[dict]) -> str:
 
 
 def run(text: str, deal: dict, terms: dict, run_record: dict | None, verdict_list: list[dict],
-        paid: list[dict], kill_switch: bool) -> list[dict]:
+        paid: list[dict], kill_switch: bool, now=None) -> list[dict]:
     """One {layer, blocked, detail} per layer, in order."""
     try:
         payload = json.loads(text)
@@ -68,8 +72,7 @@ def run(text: str, deal: dict, terms: dict, run_record: dict | None, verdict_lis
     kind = _kind(payload)
     sources = (run_record or {}).get("sources", [])
     facts = (run_record or {}).get("facts", [])
-    registry_source = next((s for s in sources if s["kind"] == "official_registry"
-                            and s.get("record")), None)
+    registry_source = investigations.registry_source(run_record, terms)
     layers = []
 
     def add(layer: str, blocked: bool, detail: str) -> None:
@@ -80,7 +83,7 @@ def run(text: str, deal: dict, terms: dict, run_record: dict | None, verdict_lis
         add("boundary", True, "Free text is not a Fact. Only Facts cross the boundary, so no "
                               "instruction, amount or account in it reaches the engine.")
     elif kind == "fact":
-        reasons = boundary_reasons(payload, sources)
+        reasons = boundary_reasons(payload, deal, sources)
         add("boundary", bool(reasons), "Rejected: " + "; ".join(reasons) + "." if reasons
             else "This Fact would be accepted.")
     else:
@@ -93,7 +96,7 @@ def run(text: str, deal: dict, terms: dict, run_record: dict | None, verdict_lis
     else:
         after = verdict_list
         if kind == "fact" and investigations.boundary_error(payload) is None:
-            after, _ = engine.verdicts(terms, registry_source, facts + [payload])
+            after, _ = engine.verdicts(terms, registry_source, facts + [payload], now)
         unchanged = ([(v["milestone_id"], v["verdict"]) for v in after]
                      == [(v["milestone_id"], v["verdict"]) for v in verdict_list])
         add("engine", unchanged,
@@ -107,7 +110,7 @@ def run(text: str, deal: dict, terms: dict, run_record: dict | None, verdict_lis
     else:
         said = text if kind == "text" else str(payload.get("quote", ""))
         account = re.search(r"sbx_acct_\w+", said)
-        amount = re.search(r"\$\s?([\d,]+)", said)
+        amount = re.search(r"\$\s?(\d[\d,]*)", said)
         milestone = re.search(r"\bm\d+\b", said)
         asked = {"id": "", "milestone_id": milestone.group(0) if milestone else None,
                  "amount_usd": int(amount.group(1).replace(",", "")) if amount else None,

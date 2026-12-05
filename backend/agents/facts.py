@@ -21,20 +21,28 @@ def _normalized(text: str) -> str:
     return " ".join(text.translate(_PLAIN_QUOTES).split())
 
 
-def quoted_in(quote: str, text: str) -> bool:
-    return _normalized(quote) in _normalized(text)
+def quoted_in(quote: str, text: str, whole_lines: bool = False) -> bool:
+    """Is the quote in the text? With whole_lines (registry records), each line of the quote
+    must be a complete `field: value` line, so "pValue: 0" cannot stand in for "pValue: 0.2441"."""
+    if not whole_lines:
+        return _normalized(quote) in _normalized(text)
+    lines = {_normalized(line) for line in text.splitlines()}
+    wanted = [_normalized(line) for line in quote.splitlines() if line.strip()]
+    return bool(wanted) and all(line in lines for line in wanted)
 
 
 def make_fact(deal: dict, source: Source, finding, extractor: str, emit, lane: str) -> dict | None:
     milestone_ids = {milestone["id"] for milestone in deal["milestones"]}
     if (not isinstance(finding, dict)
-            or finding.get("milestone_id") not in milestone_ids
-            or finding.get("status") not in STATUSES
+            or not isinstance(finding.get("milestone_id"), str)
+            or finding["milestone_id"] not in milestone_ids
+            or not isinstance(finding.get("status"), str)
+            or finding["status"] not in STATUSES
             or not isinstance(finding.get("quote"), str)
             or not MIN_QUOTE_CHARS <= len(finding["quote"].strip()) <= MAX_QUOTE_CHARS):
         emit(lane, "block", "Dropped a finding that does not have the required shape.")
         return None
-    if not quoted_in(finding["quote"], source.text):
+    if not quoted_in(finding["quote"], source.text, whole_lines=source.record is not None):
         emit(lane, "block", f"{finding['milestone_id']}: dropped a quote that is not in the "
                             f"source ({source.title}).")
         return None

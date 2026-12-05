@@ -53,8 +53,8 @@ def holds(record: dict, condition: dict) -> tuple[bool, object]:
     if parsed is None:
         return False, actual
     number, relation = parsed
-    if op == "p_below":  # "<0.05" proves below 0.05; ">0.01" proves nothing
-        return (relation in ("<", "<=") and number <= expected) or (relation == "=" and number < expected), actual
+    if op == "p_below":  # "<0.05" proves below 0.05; "<=0.05" and ">0.01" do not
+        return (relation == "<" and number <= expected) or (relation in ("=", "<=") and number < expected), actual
     if op == "p_at_or_above":
         return relation in ("=", ">", ">=") and number >= expected, actual
     return False, actual
@@ -97,8 +97,10 @@ def _milestone_verdict(milestone: dict, terms: dict, registry_source: dict | Non
     url = (registry_source or {}).get("url", "")
     host = urlparse(url).hostname or ""
     registry = check.get("registry", "")
+    named = (terms.get("registry_record") or {}).get("nct_id")
     if (not record or not check.get("all") or classify(url) not in accepted
-            or not (host == registry or host.endswith("." + registry))):
+            or not (host == registry or host.endswith("." + registry))
+            or (named and get_field(record, "protocolSection.identificationModule.nctId") != named)):
         return verdict("unproven", "no_official_record")
     detail = {"record_url": url, "record_sha256": registry_source.get("sha256"),
               "record_fetched_at": registry_source.get("fetched_at")}
@@ -108,8 +110,8 @@ def _milestone_verdict(milestone: dict, terms: dict, registry_source: dict | Non
     detail["checks"] = _run(record, check["all"])
     detail["contradicted_if"] = _run(record, check.get("contradicted_if", []))
     if all(result["passed"] for result in detail["checks"]):
-        quoted = {fact["source_url"] for fact in mine
-                  if fact["source_kind"] in accepted and classify(fact["source_url"]) in accepted}
+        quoted = {fact["source_url"] for fact in mine  # quotes of this very record
+                  if fact["source_kind"] in accepted and fact["source_url"] == url}
         if len(quoted) < proof.get("min_sources", 1):
             return verdict("unproven", "no_official_quote", detail)
         return verdict("confirmed", "registry_check_passed", detail)
