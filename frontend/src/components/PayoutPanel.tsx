@@ -17,6 +17,7 @@ const LOCKED_REASON: Record<Verdict | 'none', string> = {
 }
 
 function Row({
+  deal,
   milestone,
   verdict,
   item,
@@ -25,6 +26,7 @@ function Row({
   onApprove,
   onShowEvidence,
 }: {
+  deal: DealView
   milestone: Milestone
   verdict?: Verdict
   item?: ProposalWithGate
@@ -50,7 +52,8 @@ function Row({
         {released && (
           <p className="quiet">
             Released to <code>{payout.payee_account_id}</code> on the sandbox ledger, approved by{' '}
-            {payout.approved_by}. It can be paid only once.
+            {payout.approved_by === deal.investor.id ? deal.investor.name : payout.approved_by}. It can be paid
+            only once.
           </p>
         )}
 
@@ -134,6 +137,7 @@ export function PayoutPanel({
           return (
             <Row
               key={m.id}
+              deal={deal}
               milestone={m}
               verdict={deal.verdicts.find((v) => v.milestone_id === m.id)?.verdict}
               item={item}

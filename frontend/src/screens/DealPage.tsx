@@ -66,7 +66,32 @@ function MoneyBar({
   )
 }
 
-function Evidence({ fact }: { fact: Fact }) {
+const EXTRACTOR_LABEL: Record<Fact['extractor'], string> = {
+  A: 'Extractor A',
+  B: 'Extractor B',
+  skeptic: 'Skeptic',
+}
+
+type EvidenceItem = { fact: Fact; foundBy: Fact['extractor'][] }
+
+// The official record first, and one entry per quote: when two agents return the
+// same quote from the same source, show it once and name both.
+function groupEvidence(facts: Fact[]): EvidenceItem[] {
+  const items: EvidenceItem[] = []
+  for (const fact of facts) {
+    const same = items.find(
+      (i) => i.fact.quote === fact.quote && i.fact.source_url === fact.source_url && i.fact.status === fact.status,
+    )
+    if (same) {
+      if (!same.foundBy.includes(fact.extractor)) same.foundBy.push(fact.extractor)
+    } else {
+      items.push({ fact, foundBy: [fact.extractor] })
+    }
+  }
+  return items.sort((a, b) => Number(isOfficial(b.fact.source_kind)) - Number(isOfficial(a.fact.source_kind)))
+}
+
+function Evidence({ fact, foundBy }: EvidenceItem) {
   return (
     <li className="evidence">
       <blockquote className="quote">{fact.quote}</blockquote>
@@ -78,6 +103,9 @@ function Evidence({ fact }: { fact: Fact }) {
         <a href={fact.source_url} target="_blank" rel="noreferrer">
           Open source
         </a>
+      </p>
+      <p className="evidence-found">
+        Quoted by {foundBy.map((e) => EXTRACTOR_LABEL[e] ?? e).join(' and ')}
       </p>
     </li>
   )
@@ -93,8 +121,8 @@ function EvidencePanel({ milestone, verdict }: { milestone: Milestone; verdict?:
         <p className="quiet">No evidence has been collected for this claim yet.</p>
       ) : (
         <ul className="evidence-list">
-          {verdict.facts.map((fact, i) => (
-            <Evidence key={i} fact={fact} />
+          {groupEvidence(verdict.facts).map((item, i) => (
+            <Evidence key={i} {...item} />
           ))}
         </ul>
       )}
@@ -297,7 +325,7 @@ export function DealPage({
         onShowEvidence={showEvidence}
       />
 
-      <AuditTrail dealId={deal.id} events={audit} unavailable={auditDown} />
+      <AuditTrail deal={deal} events={audit} unavailable={auditDown} />
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { usd } from '../format'
 import { Replay } from './Replay'
-import type { AuditEvent } from '../types'
+import type { AuditEvent, DealView } from '../types'
 
 // The nine stages of a deal's flow, and the audit event types that belong to each
 // ("Audit log" table in docs/CONTRACT.md). AuditEvent.step is only a running number.
@@ -33,7 +33,7 @@ const short = (hash: unknown) => (typeof hash === 'string' && hash.length > 12 ?
 const join = (...parts: string[]) => parts.filter(Boolean).join(' · ')
 
 // One readable line per event. Payloads vary by type, so every field is optional here.
-function describe(event: AuditEvent): string {
+function describe(event: AuditEvent, name: (milestoneId: unknown) => string): string {
   const p = obj(event.payload)
   switch (event.type) {
     case 'investigation_started':
@@ -46,15 +46,15 @@ function describe(event: AuditEvent): string {
     }
     case 'fact_accepted': {
       const fact = obj(p.fact)
-      return `${str(fact.milestone_id)}: ${words(fact.status)}, from ${words(fact.source_kind)}. ${str(fact.quote)}`
+      return `${name(fact.milestone_id)}: ${words(fact.status)}, from ${words(fact.source_kind)}. ${str(fact.quote)}`
     }
     case 'fact_rejected':
       return join('Refused at the boundary', str(obj(p.fact).milestone_id), str(p.reason))
     case 'verdict_computed':
-      return join(`${str(p.milestone_id)}: ${words(p.verdict)}`, words(p.reason_code), p.sha256 ? `record sha256 ${short(p.sha256)}` : '')
+      return join(`${name(p.milestone_id)}: ${words(p.verdict)}`, words(p.reason_code), p.sha256 ? `record sha256 ${short(p.sha256)}` : '')
     case 'payout_proposed': {
       const proposal = obj(p.proposal)
-      return join(str(proposal.milestone_id), money(proposal.amount_usd), `to ${str(proposal.payee_account_id)}`, str(proposal.computed_by))
+      return join(name(proposal.milestone_id), money(proposal.amount_usd), `to ${str(proposal.payee_account_id)}`, str(proposal.computed_by))
     }
     case 'gate_checked':
     case 'payout_blocked': {
@@ -87,15 +87,17 @@ function latestRun(events: AuditEvent[]): AuditEvent[] {
 }
 
 export function AuditTrail({
-  dealId,
+  deal,
   events,
   unavailable,
 }: {
-  dealId: string
+  deal: DealView
   events: AuditEvent[] | null
   unavailable: boolean
 }) {
   const run = latestRun(events ?? [])
+  const name = (milestoneId: unknown) =>
+    deal.milestones.find((m) => m.id === milestoneId)?.description ?? str(milestoneId)
   return (
     <section className="card audit-panel">
       <h2 className="eyebrow">Audit trail</h2>
@@ -121,7 +123,7 @@ export function AuditTrail({
                     <strong>{stage.label}</strong>
                     {stageEvents.map((e) => (
                       <p key={e.id} className="audit-event">
-                        <span className="audit-actor">{ACTOR_LABEL[e.actor] ?? e.actor}</span> {describe(e)}
+                        <span className="audit-actor">{ACTOR_LABEL[e.actor] ?? e.actor}</span> {describe(e, name)}
                       </p>
                     ))}
                   </div>
@@ -129,7 +131,7 @@ export function AuditTrail({
               )
             })}
           </ol>
-          {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={dealId} />}
+          {run.some((e) => e.type === 'payout_proposed') && <Replay dealId={deal.id} />}
         </>
       )}
     </section>
