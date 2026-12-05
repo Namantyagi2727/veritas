@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, Field
+from pymongo.errors import DuplicateKeyError
 
 from backend import audit, db, events, investigations
 from backend.app import app
@@ -270,6 +271,39 @@ def test_approve_pays_once_into_the_sandbox(client):
     gate_now = client.post("/deals/deal_001/payouts/propose").json()[0]["gate"]
     assert gate_now["passed"] is False
     assert [c["name"] for c in gate_now["checks"] if not c["passed"]] == ["under_cap"]
+
+
+class StandInDb:
+    """Stands in for a Mongo database whose ledger already holds a row for the milestone."""
+
+    def __init__(self):
+        self.memory = db.MemoryStore()
+
+    def __getitem__(self, name):
+        memory = self.memory
+
+        class Collection:
+            def insert_one(self, doc):
+                if name == "ledger":
+                    raise DuplicateKeyError("E11000 duplicate key")
+                memory.insert(name, doc)
+
+            def find(self, query=None, projection=None):
+                return memory.find(name, query)
+
+        return Collection()
+
+
+def test_a_duplicate_ledger_row_from_the_database_is_a_409_not_a_500(client, monkeypatch):
+    store = db.MongoStore.__new__(db.MongoStore)
+    store._db = StandInDb()
+    monkeypatch.setattr(db, "_store", store)
+    investigate(client)
+    client.post("/deals/deal_001/payouts/propose")
+
+    response = client.post("/payouts/prop_deal_001_m1/approve", json={"approved_by": "investor_001"})
+
+    assert_error(response, 409, "already_paid")
 
 
 def test_kill_switch_blocks_the_gate_and_the_approval(client):

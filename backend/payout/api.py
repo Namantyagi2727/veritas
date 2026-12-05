@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from backend import audit, events, investigations
 from backend.agents.sources import load_terms
-from backend.db import get_store
+from backend.db import Duplicate, get_store
 from backend.errors import ApiError
 from backend.firewall import gate
 from backend.payout import engine, ledger
@@ -124,7 +124,11 @@ def approve(proposal_id: str, body: ApproveBody, request: Request):
                       "status": "sent", "approved_by": body.approved_by}
             audit.append(deal["id"], "human:investor", "payout_approved",
                          {"proposal_id": proposal_id, "approved_by": body.approved_by})
-            ledger.record(payout, deal["id"], proposal["milestone_id"])
+            try:
+                ledger.record(payout, deal["id"], proposal["milestone_id"])
+            except Duplicate:  # the database refused a second payout for this milestone
+                raise ApiError(409, "already_paid",
+                               "This milestone has already been paid.") from None
             audit.append(deal["id"], "code:payout", "payout_sent", {"payout": payout})
             return payout
     raise ApiError(404, "not_found", f"No payout proposal with id {proposal_id}.")

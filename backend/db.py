@@ -11,6 +11,9 @@ from copy import deepcopy
 log = logging.getLogger("veritas.db")
 
 
+class Duplicate(Exception):
+    """An insert broke a unique index: the database refused a second row for the same key."""
+
 
 def db_name() -> str:
     """The MongoDB database to use. MONGODB_DB lets a demo or a second environment keep its own
@@ -46,15 +49,31 @@ class MongoStore:
         self._client.admin.command("ping")  # fail now, not on the first request
         self.name = db_name()
         self._db = self._client[self.name]
+        self._ensure_indexes()
+
+    def _ensure_indexes(self) -> None:
+        """Atlas itself enforces pay once per milestone: one ledger row per deal and milestone."""
+        try:
+            self._db["ledger"].create_index([("deal_id", 1), ("milestone_id", 1)], unique=True)
+        except Exception as exc:
+            # Only the error type: the message can contain the connection string. Raising here
+            # would make connect() fall back to the in-memory store without a word.
+            log.warning("Could not create the ledger index (%s)", type(exc).__name__)
 
     def insert(self, collection: str, doc: dict) -> None:
-        self._db[collection].insert_one(deepcopy(doc))  # insert_one adds _id to what it is given
+        from pymongo.errors import DuplicateKeyError
+
+        try:
+            self._db[collection].insert_one(deepcopy(doc))  # insert_one adds _id to what it is given
+        except DuplicateKeyError as exc:
+            raise Duplicate(collection) from exc
 
     def find(self, collection: str, query: dict | None = None) -> list[dict]:
         return list(self._db[collection].find(query or {}, {"_id": 0}))
 
     def clear(self) -> None:
         self._client.drop_database(self.name)
+        self._ensure_indexes()  # dropping the database removed the indexes
 
 
 def connect(uri: str | None = None, timeout_ms: int = 3000) -> MemoryStore | MongoStore:
