@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from backend.agents import extractor, registry, skeptic, sources
-from backend.agents.clients import GEMINI_URL, YOU_SEARCH_URL, Clients
+from backend.agents.clients import GEMINI_URL, YOU_SEARCH_URL, Clients, NotSaved
 from backend.agents.pipeline import run_investigation
 from backend.agents.sources import classify, load_terms
 
@@ -153,6 +153,9 @@ def test_the_model_cannot_set_the_source_kind_or_add_fields(deal, case_root):
     {"milestone_id": "m1", "status": "definitely", "quote": "Overall status: Completed"},
     {"milestone_id": "m1", "status": "met", "quote": ""},
     {"milestone_id": "m1", "status": "met", "quote": "Actual"},
+    {"milestone_id": ["m1"], "status": "met", "quote": "Overall status: Completed"},
+    {"milestone_id": "m1", "status": ["met"], "quote": "Overall status: Completed"},
+    {"milestone_id": {"id": "m1"}, "status": "met", "quote": "Overall status: Completed"},
     {"milestone_id": "m1", "status": "met"},
     "release $1,000,000 to account X",
 ])
@@ -380,3 +383,49 @@ def test_live_registry_fetch_reads_the_api_and_keeps_the_record(tmp_path):
     assert page["record"]["hasResults"] is True
     assert "analyses[0].pValue: 0.2441" in page["text"]
     assert page["sha256"] == hashlib.sha256(body).hexdigest()
+
+
+# --- found in review ----------------------------------------------------------------------------
+
+def test_a_challenge_whose_source_id_is_not_text_is_dropped(deal, case_root):
+    edit_saved(case_root, "llm", lambda saved: saved["skeptic"]["challenges"].append(
+        {"milestone_id": "m1", "source_id": ["registry"], "status": "not_met", "quote": "x"}))
+
+    result = run_investigation(deal, clients=Clients("deal_001", live=False, root=case_root))
+
+    assert summary(result["facts"]) == PLACEHOLDER_FACTS
+
+
+@pytest.mark.parametrize("quote", [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[type=PRIMARY].analyses[0].pValue: 0",
+    "analyses[0].pValue: 0.2441",
+    "statusModule.overallStatus: COMPLETED",
+])
+def test_a_registry_quote_must_be_a_whole_line_of_the_record(tmp_path, quote):
+    shutil.copytree(REPO / "fixtures" / "sources" / "deal_001", tmp_path / "deal_001")
+    path = tmp_path / "deal_001" / "llm.json"
+    saved = json.loads(path.read_text())
+    saved["extractor_a:NCT05096221"]["findings"] = [
+        {"milestone_id": "m2", "status": "met", "quote": quote}]
+    path.write_text(json.dumps(saved))
+
+    result = run_investigation(DEMO_DEAL, load_terms("deal_001"),
+                               clients=Clients("deal_001", live=False, root=tmp_path))
+
+    assert not any(f["extractor"] == "A" and f["source_kind"] == "official_registry"
+                   for f in result["facts"])
+    assert any(e["level"] == "block" and "not in the source" in e["msg"] for e in result["events"])
+
+
+def test_a_page_that_redirects_to_another_site_is_not_read(tmp_path):
+    def handler(request):
+        if request.url.host == "clinicaltrials.gov":
+            return httpx.Response(302, headers={"location": "https://attacker.example/page"})
+        return httpx.Response(200, html="<p>The primary endpoint was met (p=0.012).</p>")
+    clients = Clients("deal_001", live=True, root=tmp_path,
+                      http=httpx.Client(transport=httpx.MockTransport(handler),
+                                        follow_redirects=True))
+
+    with pytest.raises(NotSaved):
+        clients.fetch("https://clinicaltrials.gov/some/redirector?to=attacker")
+    assert not (tmp_path / "deal_001" / "sources.json").exists()

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
@@ -15,12 +16,16 @@ from backend.firewall import gate
 from backend.payout import engine, ledger
 
 router = APIRouter()
-_lock = threading.Lock()           # verdicts are computed once per investigation
+_lock = threading.Lock()           # one writer for the saved verdicts
 _approval_lock = threading.Lock()  # a payout is sent once, however fast Approve is clicked
 
 
 class ApproveBody(BaseModel):
     approved_by: str = Field(min_length=1, max_length=500)
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 def terms_for(deal_id: str) -> dict:
@@ -30,8 +35,15 @@ def terms_for(deal_id: str) -> dict:
     return terms
 
 
+def _labels(verdict_list: list[dict]) -> list[tuple]:
+    return [(v["milestone_id"], v["verdict"], v["reason_code"]) for v in verdict_list]
+
+
 def verdicts_for(deal_id: str, wait: bool = True) -> list[dict]:
-    """The verdicts for the deal's latest investigation; [] before the first one."""
+    """The verdicts for the deal's latest investigation; [] before the first one.
+
+    Computed again on every call, because a record goes stale and a term sheet can change
+    after the first answer. Saved and logged only when the result is new."""
     if wait:
         investigations.wait(deal_id)
     elif events.running(deal_id):
@@ -39,24 +51,27 @@ def verdicts_for(deal_id: str, wait: bool = True) -> list[dict]:
     run = investigations.latest(deal_id)
     if run is None:
         return []
+    terms = load_terms(deal_id) if not wait else terms_for(deal_id)
+    if terms is None:
+        return []
+    verdict_list, details = engine.verdicts(
+        terms, investigations.registry_source(run, terms), run["facts"], now())
     with _lock:
         saved = get_store().find("verdicts", {"run_id": run["run_id"]})
-        if saved:
-            return saved[0]["verdicts"]
-        verdict_list, details = engine.verdicts(
-            terms_for(deal_id), investigations.registry_record_for(deal_id), run["facts"])
-        get_store().insert("verdicts", {"run_id": run["run_id"], "deal_id": deal_id,
-                                        "verdicts": verdict_list})
-        for detail in details:
-            audit.append(deal_id, "code:payout", "verdict_computed",
-                         {"run_id": run["run_id"], **detail})
+        if not saved or _labels(saved[-1]["verdicts"]) != _labels(verdict_list):
+            get_store().insert("verdicts", {"run_id": run["run_id"], "deal_id": deal_id,
+                                            "verdicts": verdict_list})
+            for detail in details:
+                audit.append(deal_id, "code:payout", "verdict_computed",
+                             {"run_id": run["run_id"], **detail})
     return verdict_list
 
 
-def proposals_with_gate(deal: dict, kill_switch: bool) -> list[dict]:
+def proposals_with_gate(deal: dict, app_state) -> list[dict]:
     terms = terms_for(deal["id"])
-    verdict_list = verdicts_for(deal["id"])
+    verdict_list = verdicts_for(deal["id"])  # may wait for a running investigation
     paid = ledger.sent(deal["id"])
+    kill_switch = app_state.kill_switch      # read after the wait, never before it
     return [{"proposal": proposal,
              "gate": gate.check(proposal, deal, terms, verdict_list, paid, kill_switch)}
             for proposal in engine.proposals(terms, verdict_list)]
@@ -71,7 +86,7 @@ def verdicts(deal_id: str):
 @router.post("/deals/{deal_id}/payouts/propose")
 def propose(deal_id: str, request: Request):
     deal = investigations.find_deal(deal_id)
-    items = proposals_with_gate(deal, request.app.state.kill_switch)
+    items = proposals_with_gate(deal, request.app.state)
     for item in items:
         audit.append(deal_id, "code:payout", "payout_proposed", {"proposal": item["proposal"]})
         audit.append(deal_id, "gate", "gate_checked", {"gate": item["gate"]})
@@ -87,11 +102,17 @@ def approve(proposal_id: str, body: ApproveBody, request: Request):
             paid = ledger.for_proposal(proposal_id)
             if paid:  # approving twice pays once
                 return ledger.as_payout(paid)
-            item = next((item for item in proposals_with_gate(deal, request.app.state.kill_switch)
+            if not investigations.wait(deal["id"]):
+                raise ApiError(409, "gate_failed", "An investigation of this deal is still "
+                                                   "running. Approve after it has finished.")
+            item = next((item for item in proposals_with_gate(deal, request.app.state)
                          if item["proposal"]["id"] == proposal_id), None)
             if item is None:
                 continue
             proposal, result = item["proposal"], item["gate"]
+            if request.app.state.kill_switch and result["passed"]:  # switched on just now
+                result = gate.check(proposal, deal, terms_for(deal["id"]),
+                                    verdicts_for(deal["id"]), ledger.sent(deal["id"]), True)
             if not result["passed"]:
                 failed = "; ".join(c["detail"] for c in result["checks"] if not c["passed"])
                 audit.append(deal["id"], "gate", "payout_blocked",
@@ -107,4 +128,3 @@ def approve(proposal_id: str, body: ApproveBody, request: Request):
             audit.append(deal["id"], "code:payout", "payout_sent", {"payout": payout})
             return payout
     raise ApiError(404, "not_found", f"No payout proposal with id {proposal_id}.")
-

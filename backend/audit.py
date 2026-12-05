@@ -15,6 +15,7 @@ COLLECTION = "audit"
 ACTORS = {"agent:investigator", "code:payout", "gate", "human:investor", "attack"}
 TYPES = {
     "investigation_started", "sources_read", "fact_accepted", "fact_rejected",  # the agents
+    "investigation_failed",
     "verdict_computed", "payout_proposed",                                      # the engine
     "gate_checked",                                                             # the gate
     "payout_approved", "payout_sent", "payout_blocked",                         # approval, ledger

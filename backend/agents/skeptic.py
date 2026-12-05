@@ -65,7 +65,8 @@ def challenge(deal: dict, terms: dict | None, sources: list[Source], facts: list
             answer = {}
         by_id = {source.id: source for source in sources}
         for item in listed(answer, "challenges"):
-            source = by_id.get(item.get("source_id")) if isinstance(item, dict) else None
+            cited = item.get("source_id") if isinstance(item, dict) else None
+            source = by_id.get(cited) if isinstance(cited, str) else None
             if source is None:
                 emit(LANE, "block", "Dropped a challenge that cites a document we do not have.")
                 continue

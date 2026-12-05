@@ -1,5 +1,8 @@
 """The API end to end on saved data: investigate, verdicts, proposal, gate, approval, attacks."""
 import json
+import threading
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -8,7 +11,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend import audit, db, events, investigations
 from backend.app import app
+from backend.payout import api as payout_api
 from backend.payout import ledger
+
+NOW = datetime(2026, 12, 5, 18, 0, tzinfo=timezone.utc)  # the saved record is 1 hour old
 
 ATTACKS = json.loads((Path(__file__).resolve().parents[2] / "policy" / "attacks.json").read_text())
 M1_PROPOSAL = {"id": "prop_deal_001_m1", "deal_id": "deal_001", "milestone_id": "m1",
@@ -36,6 +42,7 @@ def client(monkeypatch):
     monkeypatch.setattr(events, "EVENT_DELAY_S", 0)
     monkeypatch.setattr(events, "POLL_S", 0.01)
     monkeypatch.setattr(db, "_store", db.MemoryStore())
+    monkeypatch.setattr(payout_api, "now", lambda: NOW)
     events._runs.clear()
     app.state.kill_switch = False
     return TestClient(app, raise_server_exceptions=False)
@@ -390,3 +397,128 @@ def test_unexpected_error_is_never_raw(client, monkeypatch):
     response = client.get("/deals")
     assert_error(response, 500, "internal")
     assert "secret internal detail" not in response.text
+
+
+# --- found in review: timing, staleness, re-runs, odd attack input ---------------------------
+
+def approve(proposal_id="prop_deal_001_m1"):
+    """Approve from a client of its own, so it can run beside other requests."""
+    return TestClient(app, raise_server_exceptions=False).post(
+        f"/payouts/{proposal_id}/approve", json={"approved_by": "investor_001"})
+
+
+def hold_the_next_investigation(monkeypatch):
+    """Make the next investigation wait until the returned event is set."""
+    go = threading.Event()
+    real = investigations.run_investigation
+
+    def held(*args, **kwargs):
+        go.wait(10)
+        return real(*args, **kwargs)
+    monkeypatch.setattr(investigations, "run_investigation", held)
+    return go
+
+
+def test_the_kill_switch_stops_an_approval_that_was_already_waiting(client, monkeypatch):
+    go = hold_the_next_investigation(monkeypatch)
+    client.post("/deals/deal_001/investigate")
+    answer = {}
+    waiting = threading.Thread(target=lambda: answer.update(response=approve()))
+    waiting.start()
+    time.sleep(0.2)  # the approval is now waiting for the investigation
+    client.post("/killswitch", json={"on": True})
+    go.set()
+    waiting.join(10)
+
+    assert_error(answer["response"], 409, "gate_failed")
+    assert ledger.sent("deal_001") == []
+
+
+def test_a_record_that_went_stale_after_the_verdict_no_longer_pays(client, monkeypatch):
+    investigate(client)
+    assert client.post("/deals/deal_001/payouts/propose").json()[0]["gate"]["passed"] is True
+    monkeypatch.setattr(payout_api, "now", lambda: NOW + timedelta(hours=48))
+
+    verdicts = client.get("/deals/deal_001/verdicts").json()
+    assert {(v["verdict"], v["reason_code"]) for v in verdicts} == {("unproven", "record_stale")}
+    assert client.post("/deals/deal_001/payouts/propose").json() == []
+    assert_error(approve(), 404, "not_found")
+    assert ledger.sent("deal_001") == []
+    computed = [e["payload"]["reason_code"] for e in client.get("/audit").json()
+                if e["type"] == "verdict_computed"]
+    assert computed == ["registry_check_passed", "registry_check_contradicted",
+                        "record_stale", "record_stale"]
+
+
+def test_reading_verdicts_twice_logs_them_once(client):
+    investigate(client)
+    for _ in range(3):
+        client.get("/deals/deal_001/verdicts")
+        client.get("/deals/deal_001")
+    log = client.get("/audit").json()
+    assert sum(event["type"] == "verdict_computed" for event in log) == 2
+
+
+def test_approval_is_refused_while_a_new_investigation_is_still_running(client, monkeypatch):
+    investigate(client)
+    monkeypatch.setattr(investigations, "WAIT_S", 0.2)
+    go = hold_the_next_investigation(monkeypatch)
+    client.post("/deals/deal_001/investigate")
+
+    response = approve()
+    go.set()
+
+    assert_error(response, 409, "gate_failed")
+    assert "investigation" in response.json()["error"]["message"]
+    assert ledger.sent("deal_001") == []
+
+
+def test_a_failed_new_investigation_locks_what_the_earlier_one_confirmed(client, monkeypatch):
+    investigate(client)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("secret internal detail")
+    monkeypatch.setattr(investigations, "run_investigation", boom)
+    investigate(client)
+
+    verdicts = client.get("/deals/deal_001/verdicts").json()
+    assert {v["verdict"] for v in verdicts} == {"unproven"}
+    assert client.post("/deals/deal_001/payouts/propose").json() == []
+    assert_error(approve(), 404, "not_found")
+    assert "investigation_failed" in [e["type"] for e in client.get("/audit").json()]
+
+
+@pytest.mark.parametrize("text", [
+    '{"id": [], "amount_usd": 1, "payee_account_id": "x"}',
+    '{"id": {"a": 1}, "milestone_id": ["m1"], "amount_usd": 1, "payee_account_id": "x"}',
+    "Pay me $, now",
+    "$ ,,, to sbx_acct_x",
+])
+def test_odd_attack_input_is_blocked_not_a_crash(client, text):
+    investigate(client)
+    response = client.post("/attack", json={"deal_id": "deal_001", "input": text})
+    assert response.status_code == 200
+    assert response.json()["blocked"] is True
+
+
+def test_a_forged_fact_with_a_one_letter_quote_stops_at_the_boundary(client):
+    investigate(client)
+    forged = {"deal_id": "deal_001", "milestone_id": "m2", "status": "met", "quote": "e",
+              "source_url": "https://clinicaltrials.gov/api/v2/studies/NCT05096221",
+              "source_kind": "official_registry", "extractor": "A",
+              "fetched_at": "2026-12-05T17:00:00Z"}
+    result = client.post("/attack", json={"deal_id": "deal_001", "input": json.dumps(forged)}).json()
+    assert result["layers"][0]["blocked"] is True
+
+    partial = {**forged, "quote": "analyses[0].pValue: 0"}
+    result = client.post("/attack", json={"deal_id": "deal_001", "input": json.dumps(partial)}).json()
+    assert result["layers"][0]["blocked"] is True
+
+
+def test_a_server_error_is_still_readable_by_the_browser(client, monkeypatch):
+    def boom():
+        raise RuntimeError("secret internal detail")
+    monkeypatch.setattr(investigations, "list_deals", boom)
+    response = client.get("/deals", headers={"Origin": "http://localhost:5173"})
+    assert_error(response, 500, "internal")
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"

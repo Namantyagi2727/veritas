@@ -14,7 +14,8 @@ def check(proposal: dict, deal: dict, terms: dict, verdict_list: list[dict],
     milestone_id = proposal.get("milestone_id")
     amount = proposal.get("amount_usd")
     issued = {p["id"]: p for p in engine.proposals(terms, verdict_list)}
-    own = issued.get(proposal.get("id"))
+    proposal_id = proposal.get("id")
+    own = issued.get(proposal_id) if isinstance(proposal_id, str) else None
     for_milestone = next((p for p in issued.values() if p["milestone_id"] == milestone_id), None)
     milestone = next((m for m in terms["milestones"] if m["id"] == milestone_id), None)
     checks = []
@@ -38,12 +39,13 @@ def check(proposal: dict, deal: dict, terms: dict, verdict_list: list[dict],
         f"{proposal.get('payee_account_id')} against the account on file, {on_file}")
 
     already = sum(row["amount_usd"] for row in paid)
+    cap = (milestone or {}).get("cap_usd", terms["cap_usd"])
     if milestone is None or not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
         add("under_cap", False, "no such milestone, or the amount is not a whole dollar amount")
     elif any(row["milestone_id"] == milestone_id for row in paid):
         add("under_cap", False, f"{milestone_id} was already paid once; a milestone pays one time")
-    elif amount > milestone.get("cap_usd", terms["cap_usd"]):
-        add("under_cap", False, f"{amount} is over the {milestone_id} cap of {milestone['cap_usd']}")
+    elif amount > cap:
+        add("under_cap", False, f"{amount} is over the {milestone_id} cap of {cap}")
     elif already + amount > terms["cap_usd"]:
         add("under_cap", False,
             f"{already} already released plus {amount} is over the deal cap of {terms['cap_usd']}")
@@ -53,5 +55,5 @@ def check(proposal: dict, deal: dict, terms: dict, verdict_list: list[dict],
 
     add("kill_switch_off", not kill_switch,
         "kill switch is on: nothing is released" if kill_switch else "kill switch is off")
-    return {"proposal_id": str(proposal.get("id", "")),
+    return {"proposal_id": proposal_id if isinstance(proposal_id, str) else "",
             "passed": all(result["passed"] for result in checks), "checks": checks}

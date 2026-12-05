@@ -50,7 +50,7 @@ def attack(body: AttackBody, request: Request):
     layers = attacks.run(text, deal, payout_api.terms_for(deal["id"]),
                          investigations.latest(deal["id"]),
                          payout_api.verdicts_for(deal["id"]), ledger.sent(deal["id"]),
-                         request.app.state.kill_switch)
+                         request.app.state.kill_switch, payout_api.now())
     first = next((layer["layer"] for layer in layers if layer["blocked"]), None)
     audit.append(deal["id"], "attack", "attack_blocked" if first else "attack_passed",
                  {"attack_id": attack_id, "first_blocking_layer": first,

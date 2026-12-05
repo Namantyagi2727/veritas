@@ -80,6 +80,7 @@ def test_p_value(text, parsed):
 @pytest.mark.parametrize("op, value, holds", [
     ("p_below", "0.049", True), ("p_below", "0.05", False), ("p_below", "<0.05", True),
     ("p_below", "<0.06", False), ("p_below", ">0.01", False), ("p_below", "NA", False),
+    ("p_below", "<=0.05", False), ("p_below", "<=0.049", True),
     ("p_at_or_above", "0.05", True), ("p_at_or_above", "0.2441", True),
     ("p_at_or_above", ">0.06", True), ("p_at_or_above", "<0.2", False),
     ("p_at_or_above", "0.049", False), ("p_at_or_above", "NA", False),
@@ -225,3 +226,33 @@ def test_the_deal_cap_counts_what_was_already_released(own, verdicts):
 def test_a_deal_whose_payee_differs_from_the_term_sheet_fails(own, verdicts):
     deal = {**DEAL, "payee_account_id": "sbx_acct_other"}
     assert failed(gate.check(own, deal, TERMS, verdicts, [], False)) == ["payee_on_file"]
+
+
+# --- found in review ----------------------------------------------------------------------------
+
+def test_the_record_must_be_the_trial_the_term_sheet_names():
+    other_trial = record_with([lambda r: r["protocolSection"]["identificationModule"]
+                               .update(nctId="NCT04347239")])
+    assert labels(source(other_trial), OFFICIAL_QUOTES) == {
+        "m1": ("unproven", "no_official_record"), "m2": ("unproven", "no_official_record")}
+
+
+def test_a_quote_from_another_registry_page_is_not_this_records_quote():
+    elsewhere = [fact("m1", url="https://clinicaltrials.gov/study/NCT04347239")]
+    assert labels(source(), elsewhere)["m1"] == ("unproven", "no_official_quote")
+
+
+def test_the_gate_copes_with_a_proposal_id_that_is_not_text(own, verdicts):
+    for odd in ([], {"a": 1}, 7, None):
+        result = gate.check({**own, "id": odd}, DEAL, TERMS, verdicts, [], False)
+        assert "amount_matches_engine" in failed(result)
+
+
+def test_the_gate_copes_with_a_term_sheet_without_milestone_caps(verdicts):
+    terms = copy.deepcopy(TERMS)
+    for milestone in terms["milestones"]:
+        del milestone["cap_usd"]
+    forged = {"id": "x", "deal_id": "deal_001", "milestone_id": "m1", "amount_usd": 900000,
+              "payee_account_id": "sbx_acct_seller_001", "computed_by": "payout-engine@v1"}
+    assert failed(gate.check(forged, DEAL, terms, verdicts, [], False)) == [
+        "amount_matches_engine", "under_cap"]

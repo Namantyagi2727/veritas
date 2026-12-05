@@ -134,7 +134,7 @@ The term sheet treats a registry record older than 24 hours as stale and keeps t
 | `docs/CONTRACT.md` | API endpoints and data shapes |
 
 ## Status
-_Last updated 2026-12-05 12:50 PM ET._
+_Last updated 2026-12-05 1:15 PM ET._
 
 | Part | State |
 |---|---|
@@ -145,9 +145,11 @@ _Last updated 2026-12-05 12:50 PM ET._
 | Verdict + payout engine, gate, sandbox ledger, approval | ✅ on `main` |
 | Attack endpoint, scoreboard, kill switch (backend) | ✅ on `main` |
 | Audit log, one numbered event per step | ✅ on `main` (in memory until a `MONGODB_URI` is set) |
-| End-to-end check on saved data (`policy/check_e2e.py --write`) | ✅ 56 of 56 checks pass |
+| End-to-end check on saved data (`policy/check_e2e.py --write`) | ✅ every check passes |
 | Investor screen: deal, verdict badges, quoted sources, check-claims flow, payout checklist, Approve | ✅ on `main` |
-| Attack screen and scoreboard (frontend), audit timeline | 🔨 in progress |
+| Attack screen and scoreboard, audit trail on the deal page | ✅ on `main` |
+| Money-path code review (timing, stale records, wrong-trial records, odd attack input) | ✅ findings fixed, each with a test |
+| Replay of a payout from stored evidence (Archil) | 🔨 stretch, in progress |
 | You.com live search | ⏳ built and tested against a fake network; not yet run live (saved results are used) |
 | MongoDB Atlas connection | ⏳ built; not yet run against a real database |
 

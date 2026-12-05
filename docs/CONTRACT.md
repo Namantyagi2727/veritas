@@ -10,6 +10,11 @@ Changes since the freeze:
   order they happened (this replaces the 12:40 note that tied `step` to nine flow stages; the
   stage is in `type`). `ClaimVerdict.reason_code` values, the attack layers and the error code
   `no_terms` are listed below. Every endpoint is now real; nothing answers from stub data.
+- 1:15 PM ET: no shape changed; rules tightened after a code review. Verdicts are computed
+  again on every read (a record that goes stale stops paying). The record must be the trial the
+  term sheet names. A registry quote must be one whole `field path: value` line. Approval is
+  refused while an investigation of the deal is running, and a failed investigation locks what
+  an earlier one confirmed. New audit type `investigation_failed`.
 - 1:00 PM ET: added the stretch endpoint `POST /deals/{id}/replay` (shape proposed by Khyati in
   board #287, approved by Naman in #289). It is not built yet.
 
@@ -140,14 +145,16 @@ snapshot. Code steps only, never the agents: the same facts in must give the sam
 ### Verdicts
 `ClaimVerdict.verdict` comes from the term sheet's `registry_check` applied by code to the
 official registry record. A `Fact`'s `status` never decides it; the facts are the quotes shown
-beside the verdict. `reason_code` is one of:
+beside the verdict. The record must be the one the term sheet names (`registry_record`), and
+only quotes of that record count as its official quote. Verdicts are computed again each time
+they are read, so they follow the record's age and the term sheet. `reason_code` is one of:
 
 | `reason_code` | `verdict` | Meaning |
 |---|---|---|
 | `registry_check_passed` | confirmed | every `registry_check` condition holds, and an official source is quoted |
 | `registry_check_contradicted` | contradicted | a `contradicted_if` condition holds on the record |
 | `registry_check_not_passed` | unproven | the record does not show the milestone yet |
-| `no_official_record` | unproven | no registry record from an official domain was read |
+| `no_official_record` | unproven | the registry record the term sheet names was not read from an official domain (this is also the result after a failed investigation) |
 | `record_stale` | unproven | the record is older than `sources.max_record_age_hours` |
 | `no_official_quote` | unproven | the check holds, but fewer than `min_sources` official sources are quoted |
 
@@ -156,8 +163,9 @@ beside the verdict. `reason_code` is one of:
   is `prop_<deal_id>_<milestone_id>`. After a milestone is paid, its item is still returned and
   its gate fails `under_cap` ("already paid once").
 - `amount_matches_engine` also fails for a proposal the engine did not issue itself.
-- `POST /payouts/{proposal_id}/approve` checks the gate again at that moment. Approving a paid
-  proposal again returns the first `Payout` and pays nothing.
+- `POST /payouts/{proposal_id}/approve` checks the gate again at that moment, including the
+  kill switch. Approving a paid proposal again returns the first `Payout` and pays nothing.
+  While an investigation of the deal is still running, approve answers `gate_failed`.
 
 ### Attacks
 `POST /attack` runs the input against every layer and returns all four, in the order
@@ -173,6 +181,7 @@ as JSON. For typed input the `attack_id` is `custom`. An attack never changes th
 | `investigation_started` | `human:investor` | `run_id`, `live_mode` |
 | `sources_read` | `agent:investigator` | each source's `url`, `kind`, `fetched_at`, `sha256` |
 | `fact_accepted`, `fact_rejected` | `agent:investigator` | the `fact`, or the reason it was refused at the boundary |
+| `investigation_failed` | `agent:investigator` | `run_id`; earlier verdicts for the deal no longer pay |
 | `verdict_computed` | `code:payout` | `milestone_id`, `verdict`, `reason_code`, the record's URL and `sha256`, each checked field with its actual value |
 | `payout_proposed` | `code:payout` | the `proposal` |
 | `gate_checked` | `gate` | the `gate` result |
