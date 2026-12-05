@@ -65,6 +65,9 @@ export type GateCheck = {
 
 export type GateResult = { proposal_id: string; passed: boolean; checks: GateCheck[] }
 
+// One item of POST /deals/{id}/payouts/propose.
+export type ProposalWithGate = { proposal: PayoutProposal; gate: GateResult }
+
 export type Payout = {
   id: string
   proposal_id: string

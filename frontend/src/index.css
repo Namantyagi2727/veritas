@@ -1,23 +1,5 @@
-:root {
-  --bg: #f6f7f9;
-  --panel: #ffffff;
-  --text: #16202b;
-  --muted: #5d6b7a;
-  --border: #dde2e8;
-  --accent: #1f4fd8;
-  --ok: #0f7a43;
-  --ok-bg: #e3f5ea;
-  --warn: #8a5a00;
-  --warn-bg: #fdf1d3;
-  --bad: #b3261e;
-  --bad-bg: #fce8e6;
-
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
-}
+/* Layout only. Colors, fonts, badges, money and quotes come from tokens.css. */
+@import './tokens.css';
 
 * {
   box-sizing: border-box;
@@ -25,217 +7,379 @@
 
 body {
   margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 h1,
 h2,
-h3,
-p {
+p,
+ul,
+blockquote {
   margin: 0;
 }
 
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .app {
-  max-width: 1100px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 24px;
+  padding: calc(var(--space) * 3);
 }
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
-  gap: 8px 16px;
-  margin-bottom: 24px;
+  margin-bottom: calc(var(--space) * 4);
 }
 
-.topbar h1 {
-  font-size: 1.5rem;
+.brand {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
 }
 
-.topbar p {
-  color: var(--muted);
-  flex: 1 1 320px;
+.quiet {
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
-.source-tag {
-  font-size: 0.8rem;
-  color: var(--muted);
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space);
+}
+
+.amount,
+code {
+  font-family: var(--font-mono);
+}
+
+/* Status colors beyond the three in tokens.css */
+.badge {
+  white-space: nowrap;
+}
+
+.badge.pending {
+  color: var(--text-muted);
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 10px;
-  background: var(--panel);
 }
 
-.layout {
+/* Deal list */
+.deal-rows {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 24px;
+  gap: var(--space);
+}
+
+.deal-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 3);
+  width: 100%;
+}
+
+.deal-row:hover,
+.claim:hover {
+  border-color: var(--text-muted);
+}
+
+.deal-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.deal-row .amount {
+  font-weight: 600;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+}
+
+.dot.confirmed {
+  background: var(--confirmed);
+  border-color: var(--confirmed);
+}
+
+.dot.unproven {
+  background: var(--unproven);
+  border-color: var(--unproven);
+}
+
+.dot.contradicted {
+  background: var(--contradicted);
+  border-color: var(--contradicted);
+}
+
+/* Deal page */
+.back {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.deal-title {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.deal-parties {
+  margin: 4px 0 calc(var(--space) * 3);
+}
+
+.money-bar {
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.money-line {
+  line-height: 1.2;
+  margin-bottom: var(--space);
+}
+
+.money-word,
+.money-sep {
+  font-size: 20px;
+  color: var(--text-muted);
+}
+
+.deal-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: calc(var(--space) * 3);
   align-items: start;
 }
 
 @media (max-width: 760px) {
-  .layout {
+  .deal-columns {
     grid-template-columns: 1fr;
+  }
+
+  .money {
+    font-size: 24px;
   }
 }
 
-h2 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  margin-bottom: 10px;
+.claims {
+  display: grid;
+  gap: var(--space);
 }
 
-.deal-detail > h2:first-child {
-  font-size: 1.25rem;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--text);
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.deal-item {
+.claim {
   display: flex;
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 8px;
-  cursor: pointer;
+  padding: calc(var(--space) * 2);
 }
 
-.deal-item span {
-  font-size: 0.85rem;
-  color: var(--muted);
+.claim.selected {
+  border-color: var(--text);
 }
 
-.deal-item.selected {
-  border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.deal-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin: 0 0 24px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.deal-facts dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.deal-facts dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.milestone {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 12px;
-}
-
-.milestone header {
+.claim-head {
   display: flex;
   justify-content: space-between;
   align-items: start;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: var(--space);
 }
 
-.milestone h3 {
-  font-size: 1.05rem;
+.evidence-panel .claim-text {
+  font-size: 17px;
+  margin-bottom: var(--space);
 }
 
-.claim {
-  color: var(--muted);
-}
-
-.share {
-  font-size: 0.9rem;
-  margin-top: 4px;
-}
-
-.badge {
-  flex: none;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-
-.badge-confirmed {
-  color: var(--ok);
-  background: var(--ok-bg);
-}
-
-.badge-unproven {
-  color: var(--warn);
-  background: var(--warn-bg);
-}
-
-.badge-contradicted {
-  color: var(--bad);
-  background: var(--bad-bg);
-}
-
-.badge-pending {
-  color: var(--muted);
-  background: var(--bg);
-}
-
-.facts {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
+.evidence-list {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--space) * 2.5);
+  margin-top: calc(var(--space) * 2.5);
 }
 
-.fact {
-  border-left: 3px solid var(--border);
-  padding: 4px 0 4px 12px;
+.evidence-panel > .quiet {
+  margin-top: calc(var(--space) * 2);
 }
 
-.fact-met {
-  border-left-color: var(--ok);
-}
-
-.fact-not_met {
-  border-left-color: var(--bad);
-}
-
-.fact blockquote {
-  margin: 0;
-}
-
-.fact-meta {
+.evidence-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 0.8rem;
-  color: var(--muted);
+  gap: 2px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  padding-left: 15px;
 }
 
-.fact-meta a {
-  color: var(--accent);
+.kind.official {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Buttons */
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary:disabled {
+  background: var(--locked);
+  cursor: default;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* The one quiet line of agent activity */
+.run-line {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.agent-line {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-line strong {
+  color: var(--text);
+}
+
+.notice {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--unproven);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+/* Payout checklist */
+.payout-panel {
+  margin-top: calc(var(--space) * 3);
+}
+
+.payout-row {
+  display: flex;
+  gap: calc(var(--space) * 2);
+  align-items: start;
+  padding: calc(var(--space) * 2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.payout-rows {
+  margin-top: calc(var(--space) * 2);
+}
+
+.payout-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.payout-side {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: var(--space);
+}
+
+.tick {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.tick.done {
+  background: var(--confirmed);
+  border-color: var(--confirmed);
+}
+
+.amount-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--locked);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.amount-link.released {
+  color: var(--released);
+}
+
+.blocked-text {
+  color: var(--contradicted);
+  font-size: 14px;
+}
+
+.checks {
+  margin-top: var(--space);
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.check > span:first-child {
+  color: var(--confirmed);
+}
+
+.check.failed > span:first-child {
+  color: var(--contradicted);
 }
